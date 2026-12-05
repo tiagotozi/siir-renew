@@ -1,0 +1,7 @@
+{
+  "name": "siir_core",
+  "version": "0.1.0",
+  "description": "Cálculo de ETo (rede neural do siir e Hargreaves), Kc e balanço hídrico por setor",
+  "frameworks": "*",
+  "platforms": "*"
+}
