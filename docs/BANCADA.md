@@ -29,7 +29,7 @@ As ligações estão em `src/placa.h`. Para usar outra placa, mude só esse arqu
 
 | Função | Pino do ESP32 | Observação |
 | --- | --- | --- |
-| I2C SDA / SCL | 21 / 22 | MCP23017, DS3231, FRAM e OLED no mesmo barramento, 400 kHz |
+| I2C SDA / SCL | 21 / 22 | MCP23017, DS3231, FRAM e OLED no mesmo barramento, 100 kHz (na placa própria o OLED vai para os pinos 5/15) |
 | RS485 RX / TX / DE+RE | 16 / 17 / 4 | Serial2 |
 | DS18B20 | 13 | 1-Wire |
 | Pluviômetro | 27 | Contato para o GND (pull-up interno, filtro de 80 ms) |
@@ -39,6 +39,7 @@ As ligações estão em `src/placa.h`. Para usar outra placa, mude só esse arqu
 | Emergência | 33 | NF para o GND; aberto ou fio rompido = emergência |
 | Botões parar / pular / tela | 25 / 26 / 14 | Para o GND |
 | LEDs verde / azul / vermelho | 18 / 19 / 23 | Com resistor de 330 Ω |
+| Watchdog das saídas | 2 | Na DevKit é o LED azul da placa: piscando = firmware vivo e placas de relé respondendo |
 
 **Saídas** (MCP23017 0x20 = S1..S16, 0x21 = S17..S32, 0x22 = S33..S48):
 
@@ -93,6 +94,8 @@ Cada teste tem o resultado esperado. O controlador registra tudo em **Histórico
 | 4 | Pressão ruim na injeção | Pressão fora da faixa no fim do avanço | Injeção pulada, só água, aplicação pendente |
 | 5 | Bomba a seco | Corrente abaixo do mínimo por 30 s (TC sem fio passando) | Fila suspensa, tudo desligado, LED vermelho piscando; **Retomar** continua |
 | 6 | Emergência | Abrir o jumper da emergência | Todas as saídas desligam na hora; fechar o jumper não religa; **Retomar** religa |
+| 6a | Placa de relés sem resposta | Com um setor ligado, soltar o fio SDA do MCP23017 por 15 s e religar | Alarme "Placa de reles sem resposta", fila suspensa; ao religar o fio, o alarme some e **Retomar** continua |
+| 6b | Botões | Tocar PARAR com a fila rodando; depois segurar PARAR 2 s | Para na hora; segurando 2 s retoma (um toque curto não retoma) |
 | 7 | Queda de energia na água | Tirar o USB/fonte no meio de um setor, religar após 1 min | Retoma o setor e completa o tempo restante |
 | 8 | Queda de energia na injeção | Tirar a energia no meio da injeção, religar | Refaz o avanço e injeta só o que faltava (confira em Fertirrigação) |
 | 9 | Sensor de UR desligado | Desconectar o RS485 por mais de 10 min | Alarme de UR; a ETo do dia sai por Hargreaves (ou pela reserva DS18B20) |
@@ -101,5 +104,5 @@ Cada teste tem o resultado esperado. O controlador registra tudo em **Histórico
 | 12 | Parar e pular pelos botões | Botões físicos durante a fila | Parar desliga tudo; apertar de novo retoma; pular vai ao próximo setor |
 | 13 | Atualização pelo Wi-Fi | Configuração → Atualizar firmware | Para a irrigação, grava, reinicia e retoma |
 
-No PC, `pio test -e native` roda os mesmos cenários em simulação (28 testes do controle).
+No PC, `pio test -e native` roda os mesmos cenários em simulação (32 testes do controle).
 `pio run -e sim -t exec` roda 60 dias de clima real com cano rompido e queda de energia.

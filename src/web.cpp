@@ -8,6 +8,7 @@
 #include <Update.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_task_wdt.h>
 
 #include "config_json.h"
 #include "datas.h"
@@ -18,7 +19,7 @@ using namespace siir;
 
 namespace {
 
-const char* const VERSAO = "0.3.0";
+const char* const VERSAO = "0.4.0";
 
 WebServer servidor(80);
 DNSServer dns;
@@ -75,6 +76,7 @@ const char* nomeMetodo(uint8_t m) {
         case MetodoEto::RedeNeural: return "rede_neural";
         case MetodoEto::Hargreaves: return "hargreaves";
         case MetodoEto::MediaMensal: return "media_mensal";
+        case MetodoEto::Referencia: return "referencia";
         default: return "indisponivel";
     }
 }
@@ -521,14 +523,18 @@ void atualizacaoFim() {
 }
 
 void atualizacaoDados() {
+    // O envio inteiro acontece dentro de uma chamada do servidor (10 a 40 s): sem isto o
+    // watchdog reiniciaria o ESP32 no meio da gravação.
+    esp_task_wdt_reset();
+    HardwareEsp32::batimento();
     HTTPUpload& up = servidor.upload();
     if (up.status == UPLOAD_FILE_START) {
         // Nada pode estar irrigando durante a gravação do firmware.
         sis->ctrl.pararTudo();
         sis->hw.saidasEmRepouso();
-        Update.begin(UPDATE_SIZE_UNKNOWN);
+        if (!Update.begin(UPDATE_SIZE_UNKNOWN)) Update.abort();
     } else if (up.status == UPLOAD_FILE_WRITE) {
-        Update.write(up.buf, up.currentSize);
+        if (Update.isRunning()) Update.write(up.buf, up.currentSize);
     } else if (up.status == UPLOAD_FILE_END) {
         Update.end(true);
     } else if (up.status == UPLOAD_FILE_ABORTED) {
@@ -540,6 +546,25 @@ void naoEncontrado() {
     // Portal cativo: qualquer endereço abre a página.
     servidor.sendHeader("Location", "http://192.168.4.1/", true);
     servidor.send(302, "text/plain", "");
+}
+
+// Senha de fábrica: sorteada pelo gerador aleatório do ESP32 na primeira vez que liga e
+// guardada numa área que a troca de rede não apaga. Cada controlador tem a sua.
+void senhaDeFabrica(char* out, size_t n) {
+    Preferences f;
+    f.begin("fabrica", false);
+    String s = f.getString("senha", "");
+    if (s.length() < 8) {
+        static const char ALFABETO[] = "abcdefghjkmnpqrstuvwxyz23456789";  // sem 0/o, 1/l/i
+        char nova[11];
+        for (int i = 0; i < 10; ++i) nova[i] = ALFABETO[esp_random() % (sizeof(ALFABETO) - 1)];
+        nova[10] = '\0';
+        f.putString("senha", nova);
+        s = nova;
+    }
+    f.end();
+    strncpy(out, s.c_str(), n - 1);
+    out[n - 1] = '\0';
 }
 
 void carregarWifi() {
@@ -556,13 +581,22 @@ void carregarWifi() {
         strncpy(ssid, s.c_str(), sizeof(ssid) - 1);
     }
     if (k.length() < 8) {
-        strncpy(senha, WIFI_SENHA_PADRAO, sizeof(senha) - 1);
+        senhaDeFabrica(senha, sizeof(senha));
     } else {
         strncpy(senha, k.c_str(), sizeof(senha) - 1);
     }
 }
 
 }  // namespace
+
+void restaurarWifiFabrica() {
+    Preferences p;
+    p.begin("wifi", false);
+    p.clear();
+    p.end();
+    reiniciarPendente = true;
+    reiniciarEm = millis() + 3000;
+}
 
 const char* nomeRedeWifi() { return ssid; }
 const char* senhaRedeWifi() { return senha; }

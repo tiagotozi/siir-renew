@@ -22,3 +22,5 @@ void atenderWeb();
 const char* nomeRedeWifi();
 const char* senhaRedeWifi();
 const char* versaoFirmware();
+// Volta nome e senha da rede para os de fábrica e reinicia (botão TELA segurado 10 s).
+void restaurarWifiFabrica();

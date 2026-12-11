@@ -18,6 +18,8 @@ const char* nomeAlarme(CodigoAlarme c) {
         case CodigoAlarme::MemoriaFalha: return "Falha na memoria (FRAM)";
         case CodigoAlarme::SensorPressao: return "Transdutor de pressao sem sinal";
         case CodigoAlarme::SensorCorrente: return "Sensor de corrente sem sinal";
+        case CodigoAlarme::SaidasFalha: return "Placa de reles sem resposta (saidas desligadas)";
+        case CodigoAlarme::BombaSemComando: return "Bomba ligada sem comando (chave em MAN?)";
     }
     return "Alarme";
 }

@@ -35,7 +35,28 @@ const int SAIDAS_POR_EXPANSOR = 16;
 const int SAIDAS_POR_EXPANSOR = 8;
 #endif
 
+const uint32_t REESCRITA_MS = 1000;        // reconfigura os expansores pelo menos 1x por segundo
+const uint32_t FALHA_SAIDAS_MS = 10000;    // sem resposta por 10 s = falha das saídas
+const uint32_t BATIMENTO_MAX_MS = 3000;    // loop parado por 3 s = para de alimentar o watchdog
+
+// Watchdog de hardware: alimentado por uma tarefa à parte, mas só com o loop vivo.
+volatile uint32_t ultimoBatimentoMs = 0;
+volatile bool alimentarWatchdog = false;
+
+void tarefaWatchdog(void*) {
+    bool nivel = false;
+    for (;;) {
+        if (alimentarWatchdog && millis() - ultimoBatimentoMs < BATIMENTO_MAX_MS) {
+            nivel = !nivel;
+            digitalWrite(PINO_WATCHDOG, nivel ? HIGH : LOW);
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+
 }  // namespace
+
+void HardwareEsp32::batimento() { ultimoBatimentoMs = millis(); }
 
 void HardwareEsp32::saidasEmRepouso() {
     ultimas_ = ~0ULL;
@@ -43,24 +64,14 @@ void HardwareEsp32::saidasEmRepouso() {
 }
 
 void HardwareEsp32::iniciar() {
-    // Expansores: todos como saída e em repouso.
-    expansoresOk_ = 0;
-    for (int i = 0; i < NUM_EXPANSORES; ++i) {
-        const uint8_t end = ENDERECOS_EXPANSORES[i];
-        Wire.beginTransmission(end);
-        if (Wire.endTransmission() != 0) continue;
-        ++expansoresOk_;
-#if DRIVER_SAIDAS == SAIDAS_MCP23017
-        // Primeiro o valor de repouso (OLAT), depois a direção (IODIR = 0 = saída).
-        escreverExpansor(i, SAIDAS_ATIVO_BAIXO ? 0xFFFF : 0x0000);
-        Wire.beginTransmission(end);
-        Wire.write(0x00);  // IODIRA (IOCON.BANK = 0: IODIRB vem em seguida)
-        Wire.write(0x00);
-        Wire.write(0x00);
-        Wire.endTransmission();
-#endif
-    }
+    const uint32_t ms = millis();
+    for (int i = 0; i < MAX_EXP; ++i) okDesdeMs_[i] = ms;  // 10 s de tolerância no boot
     saidasEmRepouso();
+
+    pinMode(PINO_WATCHDOG, OUTPUT);
+    digitalWrite(PINO_WATCHDOG, LOW);
+    batimento();
+    xTaskCreatePinnedToCore(tarefaWatchdog, "wdt_saidas", 2048, nullptr, 2, nullptr, 0);
 
     pinMode(PINO_RETORNO_CONTATOR, INPUT_PULLUP);
     pinMode(PINO_EMERGENCIA, INPUT_PULLUP);
@@ -76,34 +87,105 @@ void HardwareEsp32::iniciar() {
     modbus_.iniciar(Serial2, cfg_.geral.sensores.modbusBaud, PINO_RS485_RX, PINO_RS485_TX, PINO_RS485_DE);
 }
 
-bool HardwareEsp32::escreverExpansor(int i, uint16_t valor) {
+bool HardwareEsp32::configurarExpansor(int i, uint16_t valor) {
     const uint8_t end = ENDERECOS_EXPANSORES[i];
-    Wire.beginTransmission(end);
 #if DRIVER_SAIDAS == SAIDAS_MCP23017
-    Wire.write(0x14);  // OLATA, OLATB em seguida
+    // Sempre o valor (OLAT) antes da direção (IODIR): um MCP23017 recém-saído do reset tem
+    // OLAT = 0, que nos módulos ativos em nível baixo LIGARIA todos os relés.
+    Wire.beginTransmission(end);
+    Wire.write(0x14);  // OLATA, OLATB em seguida (IOCON.BANK = 0)
     Wire.write(static_cast<uint8_t>(valor & 0xFF));
     Wire.write(static_cast<uint8_t>(valor >> 8));
-#else
-    Wire.write(static_cast<uint8_t>(valor & 0xFF));
-#endif
+    if (Wire.endTransmission() != 0) return false;
+    Wire.beginTransmission(end);
+    Wire.write(0x00);  // IODIRA, IODIRB: todos como saída
+    Wire.write(0x00);
+    Wire.write(0x00);
     return Wire.endTransmission() == 0;
+#else
+    Wire.beginTransmission(end);
+    Wire.write(static_cast<uint8_t>(valor & 0xFF));
+    return Wire.endTransmission() == 0;
+#endif
+}
+
+bool HardwareEsp32::expansorNecessario(int i) const {
+    for (int b = 0; b < SAIDAS_POR_EXPANSOR; ++b) {
+        const int n = i * SAIDAS_POR_EXPANSOR + b;
+        if (n < MAX_SAIDAS && saidaEmUso(cfg_, n)) return true;
+    }
+    return false;
+}
+
+void HardwareEsp32::recuperarBarramento() {
+    // Um escravo preso com SDA em 0 trava o barramento: 9 pulsos de clock e um STOP o soltam.
+    const uint32_t ms = millis();
+    if (ms - ultimaRecuperacaoMs_ < 5000) return;
+    ultimaRecuperacaoMs_ = ms;
+    ++recuperacoes_;
+    Wire.end();
+    pinMode(PINO_SDA, INPUT_PULLUP);
+    pinMode(PINO_SCL, OUTPUT_OPEN_DRAIN);
+    for (int k = 0; k < 9; ++k) {
+        digitalWrite(PINO_SCL, LOW);
+        delayMicroseconds(10);
+        digitalWrite(PINO_SCL, HIGH);
+        delayMicroseconds(10);
+    }
+    pinMode(PINO_SDA, OUTPUT_OPEN_DRAIN);
+    digitalWrite(PINO_SDA, LOW);
+    delayMicroseconds(10);
+    digitalWrite(PINO_SDA, HIGH);
+    delayMicroseconds(10);
+    Wire.begin(PINO_SDA, PINO_SCL, I2C_FREQ);
 }
 
 void HardwareEsp32::escreverSaidas(Saidas s) {
-    // Reescreve mesmo sem mudança a cada 2 s: corrige um expansor que reiniciou por ruído.
     const uint32_t ms = millis();
-    if (s == ultimas_ && ms - ultimaEscritaMs_ < 2000) return;
+    if (s == ultimas_ && ms - ultimaEscritaMs_ < REESCRITA_MS) return;
     ultimaEscritaMs_ = ms;
     ultimas_ = s;
-    for (int i = 0; i < NUM_EXPANSORES; ++i) {
+
+    bool todosOk = true;
+    bool precisaRecuperar = false;
+    int ok = 0, necessarios = 0;
+    const int n = NUM_EXPANSORES < MAX_EXP ? NUM_EXPANSORES : MAX_EXP;
+    for (int i = 0; i < n; ++i) {
+        // Expansor sem nenhuma saída cadastrada: não é escrito (placa pode nem existir).
+        if (!expansorNecessario(i)) {
+            okDesdeMs_[i] = ms;
+            continue;
+        }
+        ++necessarios;
         uint16_t v = 0;
         for (int b = 0; b < SAIDAS_POR_EXPANSOR; ++b) {
-            const int n = i * SAIDAS_POR_EXPANSOR + b;
-            if (n < MAX_SAIDAS && saidaLigada(s, n)) v |= static_cast<uint16_t>(1u << b);
+            const int k = i * SAIDAS_POR_EXPANSOR + b;
+            if (k < MAX_SAIDAS && saidaLigada(s, k)) v |= static_cast<uint16_t>(1u << b);
         }
         if (SAIDAS_ATIVO_BAIXO) v = static_cast<uint16_t>(~v);
-        escreverExpansor(i, v);
+        if (configurarExpansor(i, v)) {
+            okDesdeMs_[i] = ms;
+            falhas_[i] = 0;
+            ++ok;
+        } else {
+            todosOk = false;
+            if (falhas_[i] < 255) ++falhas_[i];
+            if (falhas_[i] >= 3) precisaRecuperar = true;
+        }
     }
+    if (precisaRecuperar) recuperarBarramento();
+
+    expansoresOk_ = ok;
+    expansoresNecessarios_ = necessarios;
+    bool persistente = false;
+    for (int i = 0; i < n; ++i)
+        if (ms - okDesdeMs_[i] > FALHA_SAIDAS_MS) persistente = true;
+    saidasOk_ = !persistente;
+    // Só alimenta o watchdog com TODAS as placas confirmando a escrita. Se uma escrita falha
+    // (mesmo a de desligar), não dá para saber o que a placa está segurando: o watchdog a
+    // reinicia e ela volta desligada. Quando o I2C voltar, a próxima escrita dá certo
+    // (reescrita a cada 1 s, entre os pulsos de reset) e a alimentação recomeça.
+    alimentarWatchdog = todosOk;
 }
 
 double HardwareEsp32::medirCorrenteRms(bool& ok) {
@@ -161,6 +243,7 @@ LeituraEntradas HardwareEsp32::lerEntradas() {
 
     l.contatorLigado = digitalRead(PINO_RETORNO_CONTATOR) == LOW;
     l.emergenciaAtiva = digitalRead(PINO_EMERGENCIA) == HIGH;
+    l.saidasOk = saidasOk_;
     return l;
 }
 

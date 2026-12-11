@@ -57,6 +57,11 @@ struct ConfigGeral {
     uint8_t diasMaxPendente = 3;           // fertirrigação pendente expira depois disso
     bool modoManual = false;               // fila com tempo fixo por setor (H7)
 
+    // ETo de referência (mm/dia) por mês, usada quando não há sensor de clima nem média
+    // aprendida. Padrão: aproximação para o norte do ES (Linhares: ~153 mm em janeiro,
+    // ~84 mm em junho, ~1440 mm/ano; Incaper, Ramos et al., 2010). Ajuste para a região.
+    float etoReferencia[12] = {4.9f, 4.8f, 4.4f, 3.8f, 3.2f, 2.8f, 2.9f, 3.4f, 3.9f, 4.3f, 4.4f, 4.7f};
+
     // Saídas das funções auxiliares (índice 0 = S1).
     uint8_t saidaBomba = SAIDA_BOMBA;
     uint8_t saidaInjetora = SAIDA_INJETORA;
@@ -136,5 +141,7 @@ inline int saidaTanque(const ConfigGeral& g, int tanque) { return g.saidaTanque[
 inline int saidaAgitador(const ConfigGeral& g, int tanque) { return g.saidaAgitador[tanque]; }
 // true se a saída "n" é de alguma função auxiliar (bomba, injeção, tanques...).
 bool saidaAuxiliar(const ConfigGeral& g, int n);
+// Saída usada por um setor instalado ou por uma função auxiliar.
+bool saidaEmUso(const Config& c, int n);
 
 }  // namespace siir

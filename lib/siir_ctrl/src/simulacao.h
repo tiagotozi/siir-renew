@@ -20,6 +20,8 @@ public:
     bool sensorCorrenteOk = true;
     bool emergencia = false;
     bool contatorObedece = true;
+    bool contatorForcado = false;   // contator fechado sem comando (chave em MAN, relé colado)
+    bool saidasOk = true;           // placa de relés respondendo
     LeituraClima clima;
     uint32_t pulsosPendentes = 0;
 

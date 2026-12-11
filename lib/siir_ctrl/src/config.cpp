@@ -79,6 +79,13 @@ int validarConfig(Config& c) {
     n += limitarInt<uint16_t>(g.retroDuracaoSeg, 5, 900);
     n += limitarInt<uint16_t>(g.paradaLongaDias, 1, 60);
     n += limitarInt<uint8_t>(g.diasMaxPendente, 0, 30);
+    for (int m = 0; m < 12; ++m) {
+        double v = g.etoReferencia[m];
+        if (limitar(v, 0.0, 12.0)) {
+            g.etoReferencia[m] = static_cast<float>(v);
+            ++n;
+        }
+    }
     n += limitar(g.sensores.pressaoFundoEscalaBar, 0.5, 100.0);
     n += limitar(g.sensores.correnteAmperePorVolt, 0.1, 1000.0);
     n += limitar(g.sensores.modbusEscala, 0.0001, 100.0);
@@ -170,6 +177,13 @@ int validarConfig(Config& c) {
         if (ap.id >= c.proximoIdAplicacao) c.proximoIdAplicacao = static_cast<uint16_t>(ap.id + 1);
     }
     return n;
+}
+
+bool saidaEmUso(const Config& c, int n) {
+    if (saidaAuxiliar(c.geral, n)) return true;
+    for (int i = 0; i < c.numSetores && i < MAX_SETORES; ++i)
+        if (c.setores[i].saida == n) return true;
+    return false;
 }
 
 bool saidaAuxiliar(const ConfigGeral& g, int n) {

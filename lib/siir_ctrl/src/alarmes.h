@@ -20,9 +20,11 @@ enum class CodigoAlarme : uint8_t {
     MemoriaFalha,           // FRAM não respondeu
     SensorPressao,          // transdutor sem sinal
     SensorCorrente,         // TC sem sinal
+    SaidasFalha,            // placa de relés não responde: tudo desligado pelo watchdog
+    BombaSemComando,        // contator ligado sem comando (chave em MAN ou relé colado)
 };
 
-static const int MAX_CODIGOS_ALARME = 16;
+static const int MAX_CODIGOS_ALARME = 20;
 
 const char* nomeAlarme(CodigoAlarme c);
 

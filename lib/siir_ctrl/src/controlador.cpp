@@ -126,6 +126,17 @@ void Controlador::tick(uint32_t agora, bool relogioValido) {
         alarme(CodigoAlarme::Emergencia, false, agora);  // a fila só volta por comando
     }
 
+    // Placa de relés sem resposta: o watchdog de hardware já derrubou as saídas; a fila
+    // fica suspensa e só volta por comando, depois que a comunicação voltar.
+    if (!entradas_.saidasOk) {
+        if (!alarmes_.ativo(CodigoAlarme::SaidasFalha)) {
+            if (estadoFila() == EstadoFila::Executando) suspender(CodigoAlarme::SaidasFalha, agora);
+            else alarme(CodigoAlarme::SaidasFalha, true, agora);
+        }
+    } else if (alarmes_.ativo(CodigoAlarme::SaidasFalha)) {
+        alarme(CodigoAlarme::SaidasFalha, false, agora);
+    }
+
     if (relogioValido_) {
         processarCalendario(agora);
         const uint32_t minuto = agora / 60;
@@ -152,9 +163,15 @@ void Controlador::tick(uint32_t agora, bool relogioValido) {
     if (saidaLigada(saidas_, cfg_.geral.saidaBomba)) {
         bombaSeg_ += dt;
         e_.bombaSegDesdeRetro += dt;
+        semComandoSeg_ = 0;
     } else {
         bombaSeg_ = 0;
+        // Contator fechado sem comando: chave em MAN, relé colado ou fio trocado.
+        semComandoSeg_ = (cfg_.geral.usaRetornoContator && entradas_.contatorLigado) ? semComandoSeg_ + dt : 0;
     }
+    const bool semComando = semComandoSeg_ >= 10;
+    if (semComando != alarmes_.ativo(CodigoAlarme::BombaSemComando))
+        alarme(CodigoAlarme::BombaSemComando, semComando, agora);
 
     e_.ultimoEpoch = agora;
     salvarSe(dt);
@@ -207,7 +224,12 @@ void Controlador::fecharDia(uint32_t data, bool comDados, uint32_t agora) {
         c.dia = dia;
         c.mes = mes;
     }
-    const EtoResultado eto = calcularEto(c, cfg_.geral.latitude, mediaMensal(e_, mes));
+    // Sem sensor e sem média aprendida (instalação nova): tabela de referência do cadastro.
+    double media = mediaMensal(e_, mes);
+    const bool usaReferencia = media < 0.0 && cfg_.geral.etoReferencia[mes - 1] > 0.0f;
+    if (usaReferencia) media = cfg_.geral.etoReferencia[mes - 1];
+    EtoResultado eto = calcularEto(c, cfg_.geral.latitude, media);
+    if (usaReferencia && eto.metodo == MetodoEto::MediaMensal) eto.metodo = MetodoEto::Referencia;
     if (eto.metodo == MetodoEto::RedeNeural || eto.metodo == MetodoEto::Hargreaves)
         atualizarMediaMensal(e_, mes, eto.valor);
     e_.ultimaEto = static_cast<float>(eto.valor);
@@ -319,6 +341,10 @@ void Controlador::montarEIniciar(uint32_t agora, uint32_t hoje) {
     }
     if (entradas_.emergenciaAtiva) {
         e_.fila.estado = static_cast<uint8_t>(EstadoFila::Emergencia);
+    } else if (!entradas_.saidasOk) {
+        alarme(CodigoAlarme::SaidasFalha, true, agora);
+        e_.fila.estado = static_cast<uint8_t>(EstadoFila::Suspensa);
+        e_.suspensaoAteInicio = 1;
     } else {
         e_.fila.estado = static_cast<uint8_t>(EstadoFila::Executando);
         registrar(TipoEvento::FilaIniciada, -1, n, 0, 0, agora);
@@ -705,7 +731,7 @@ bool Controlador::retomar() {
     registrar(TipoEvento::Comando, -1, static_cast<int>(Comando::Retomar), 0, 0, agora_);
     const EstadoFila f = estadoFila();
     if (f != EstadoFila::Parada && f != EstadoFila::Suspensa && f != EstadoFila::Emergencia) return false;
-    if (entradas_.emergenciaAtiva) return false;
+    if (entradas_.emergenciaAtiva || !entradas_.saidasOk) return false;
     alarme(CodigoAlarme::BombaSeco, false, agora_);
     alarme(CodigoAlarme::ContatorSemRetorno, false, agora_);
     e_.suspensaoAteInicio = 0;
@@ -749,6 +775,7 @@ bool Controlador::irrigarAgora(int setor, double minutos) {
     FilaDia& f = e_.fila;
     const EstadoFila ef = estadoFila();
     if (ef == EstadoFila::Suspensa || ef == EstadoFila::Emergencia) return false;
+    if (!entradas_.saidasOk) return false;
     if (f.n >= MAX_ITENS_FILA) return false;
     const ItemFila novo = itemManual(setor, segParaMin(minutos));
 

@@ -41,8 +41,9 @@ LeituraEntradas HardwareSimulado::lerEntradas() {
     l.pressaoBar = bomba ? pressaoBar : 0.0;
     l.correnteOk = sensorCorrenteOk;
     l.correnteA = bomba ? correnteA : 0.0;
-    l.contatorLigado = bomba && contatorObedece;
+    l.contatorLigado = (bomba && contatorObedece) || contatorForcado;
     l.emergenciaAtiva = emergencia;
+    l.saidasOk = saidasOk;
     return l;
 }
 

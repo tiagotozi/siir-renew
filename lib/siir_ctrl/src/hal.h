@@ -17,6 +17,7 @@ struct LeituraEntradas {
     double correnteA = 0.0;
     bool contatorLigado = false;  // contato auxiliar do contator da bomba
     bool emergenciaAtiva = false; // botão de emergência aberto
+    bool saidasOk = true;         // expansores das saídas respondendo (falha persistente = false)
 };
 
 struct LeituraClima {

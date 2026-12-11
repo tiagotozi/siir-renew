@@ -4,6 +4,7 @@
 // sensores -> controlador (retoma o que estava fazendo) -> Wi-Fi e página -> painel.
 #include <Arduino.h>
 #include <Wire.h>
+#include <esp_ota_ops.h>
 #include <esp_task_wdt.h>
 
 #include "config_json.h"
@@ -31,7 +32,9 @@ Painel painel(controlador, relogio, hw);
 Sistema sistema{cfg, controlador, relogio, hw, registro, fram};
 
 const uint32_t WATCHDOG_S = 15;
+const uint32_t CONFIRMAR_FIRMWARE_MS = 120000;
 uint32_t ultimoTickMs = 0;
+bool firmwareConfirmado = false;
 
 void iniciarWatchdog() {
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -47,6 +50,10 @@ void iniciarWatchdog() {
 }
 
 }  // namespace
+
+// Firmware novo chega "a confirmar": se reiniciar antes de 2 min funcionando, o bootloader
+// volta para a versão anterior (quando o núcleo do ESP32 tem a reversão habilitada).
+extern "C" bool verifyRollbackLater() { return true; }
 
 void setup() {
     Serial.begin(115200);
@@ -78,6 +85,7 @@ void setup() {
 
 void loop() {
     esp_task_wdt_reset();
+    HardwareEsp32::batimento();
     atenderWeb();
 
     // O controlador trabalha em segundos; chamá-lo a cada 200 ms basta.
@@ -87,5 +95,10 @@ void loop() {
         controlador.tick(relogio.agora(), relogio.valido());
     }
     painel.atualizar();
+
+    if (!firmwareConfirmado && millis() > CONFIRMAR_FIRMWARE_MS && hw.saidasOk()) {
+        esp_ota_mark_app_valid_cancel_rollback();
+        firmwareConfirmado = true;
+    }
     delay(2);
 }

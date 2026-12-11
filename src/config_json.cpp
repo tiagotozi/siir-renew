@@ -74,6 +74,8 @@ void configParaJson(const Config& c, JsonDocument& doc) {
     g["paradaLongaDias"] = cg.paradaLongaDias;
     g["diasMaxPendente"] = cg.diasMaxPendente;
     g["modoManual"] = cg.modoManual;
+    JsonArray er = g["etoReferencia"].to<JsonArray>();
+    for (int m = 0; m < 12; ++m) er.add(cg.etoReferencia[m]);
     g["saidaBomba"] = cg.saidaBomba;
     g["saidaInjetora"] = cg.saidaInjetora;
     g["saidaRetrolavagem"] = cg.saidaRetrolavagem;
@@ -186,6 +188,9 @@ void configDeJson(Config& c, JsonVariantConst raiz) {
         ler(g, "paradaLongaDias", cg.paradaLongaDias);
         ler(g, "diasMaxPendente", cg.diasMaxPendente);
         ler(g, "modoManual", cg.modoManual);
+        JsonArrayConst er = g["etoReferencia"];
+        for (int m = 0; m < 12 && m < static_cast<int>(er.size()); ++m)
+            if (er[m].is<float>()) cg.etoReferencia[m] = er[m].as<float>();
         ler(g, "saidaBomba", cg.saidaBomba);
         ler(g, "saidaInjetora", cg.saidaInjetora);
         ler(g, "saidaRetrolavagem", cg.saidaRetrolavagem);

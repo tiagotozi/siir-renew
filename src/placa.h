@@ -1,19 +1,43 @@
 // Ligações do ESP32. A placa própria (hardware/placa_cpu) usa exatamente estes pinos;
 // na bancada, os módulos são ligados nos mesmos pinos. Ajuste aqui para outra placa.
 //
-// Barramento I2C (SDA 21, SCL 22):
-//   0x20, 0x21, 0x22  MCP23017: 48 saídas (S1..S48) para módulos de relé
+// Barramento I2C principal (SDA 21, SCL 22):
+//   0x20, 0x21, 0x22  MCP23017: 48 saídas (S1..S48) para as placas de relé
 //   0x68              DS3231 (relógio com bateria)
 //   0x50              FRAM MB85RC256V (32 KB)
-//   0x3C              display OLED SSD1306 128x64
+// Display OLED SSD1306 (0x3C): na placa própria tem barramento próprio (SDA 5, SCL 15), para
+// que um cabo da porta em curto não derrube relés, relógio e memória. Na bancada fica no
+// barramento principal.
 #pragma once
 
 #include <stdint.h>
 
+// Placa própria (hardware/placa_cpu + placa_reles): 1. Bancada com módulos prontos: 0.
+// O ambiente "campo" do platformio.ini compila com PLACA_PROPRIA=1.
+#ifndef PLACA_PROPRIA
+#define PLACA_PROPRIA 0
+#endif
+
 // ---------------------------------------------------------------- I2C
 static const int PINO_SDA = 21;
 static const int PINO_SCL = 22;
-static const uint32_t I2C_FREQ = 400000;  // FRAM, DS3231, MCP23017 e OLED aceitam 400 kHz; reduza com fios longos
+// 100 kHz: o cabo até as placas de relés passa ao lado de contatores. Com pull-up de 2k2,
+// 100 kHz tem folga de sobra no tempo de subida.
+static const uint32_t I2C_FREQ = 100000;
+#if PLACA_PROPRIA
+#define PAINEL_I2C_PROPRIO 1
+static const int PINO_SDA_PAINEL = 5;
+static const int PINO_SCL_PAINEL = 15;
+static const uint32_t I2C_FREQ_PAINEL = 400000;
+#else
+#define PAINEL_I2C_PROPRIO 0
+#endif
+
+// ---------------------------------------------------------------- watchdog das saídas
+// Pulsos para o TPS3823 da placa própria. Sem pulsos por ~1 s (firmware travado, I2C sem
+// resposta), ele segura o reset das placas de relés: todas as saídas desligam por hardware.
+// Na DevKit da bancada é o LED azul da placa: piscando = firmware vivo e relés respondendo.
+static const int PINO_WATCHDOG = 2;
 
 // ---------------------------------------------------------------- saídas
 // Driver das saídas: MCP23017 (padrão) ou PCF8574 (placas tipo KinCony KC868-A32).
@@ -27,7 +51,6 @@ static const int NUM_EXPANSORES = sizeof(ENDERECOS_EXPANSORES) / sizeof(ENDERECO
 
 // Placa de relés própria (hardware/placa_reles, ULN2803): 1 = liga o relé.
 // Módulos de relé prontos (bancada): a maioria liga com nível baixo (0).
-#define PLACA_PROPRIA 0
 static const bool SAIDAS_ATIVO_BAIXO = PLACA_PROPRIA ? false : true;
 
 // ---------------------------------------------------------------- relógio, FRAM, display
@@ -66,4 +89,6 @@ static const int PINO_LED_AZUL = 19;
 static const int PINO_LED_VERMELHO = 23;
 
 // ---------------------------------------------------------------- Wi-Fi
-static const char* const WIFI_SENHA_PADRAO = "irriga1234";
+// A senha de fábrica é derivada do número de série (MAC) de cada controlador: cada quadro
+// tem a sua, mostrada no display (botão TELA) e impressa na etiqueta da porta.
+// Segurar o botão TELA por 10 s volta nome e senha da rede para os de fábrica.

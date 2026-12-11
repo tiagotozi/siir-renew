@@ -170,7 +170,7 @@ let estado=null,cfg=null,aba='agora',setoresNomes=[];
 const NOME_ESTADO={vazia:'Nada para hoje',executando:'Irrigando',parada:'Parada pelo produtor',suspensa:'Suspensa por falha',emergencia:'Emergência',concluida:'Fila concluída',interrompida_chuva:'Interrompida pela chuva',cancelada:'Fila encerrada'};
 const NOME_FASE={pendente:'Aguardando',agua:'Água',injecao:'Injeção',limpeza:'Limpeza',concluido:'Concluído'};
 const NOME_SIT={pendente:'Na fila',em_andamento:'Irrigando',concluido:'Concluído',falha:'Falha',cancelado:'Tirado da fila',pulado:'Pulado',interrompido:'Interrompido',nao_atendido:'Não atendido'};
-const METODO={rede_neural:'rede neural',hargreaves:'Hargreaves (sem UR)',media_mensal:'média do mês',indisponivel:'sem dados'};
+const METODO={rede_neural:'rede neural',hargreaves:'Hargreaves (sem UR)',media_mensal:'média do mês',referencia:'tabela de referência',indisponivel:'sem dados'};
 function aviso(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3500)}
 function mmss(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return(h?h+'h ':'')+String(m).padStart(h?2:1,'0')+'min '+String(ss).padStart(2,'0')+'s'}
 function min(s){return s<=0?'0 min':n(s/60,s<600?1:0)+' min'}
@@ -300,6 +300,9 @@ async function carregarConfig(){
  h+='<div class="card"><h2>Tanques de calda</h2>'+cfg.tanques.map((t,i)=>'<details><summary>'+t.nome+'</summary><div class="grade">'+CAMPOS_TANQUE.map(c=>campo('tq'+i+'_'+c[0],c[1],c[2],t[c[0]])).join('')+'</div></details>').join('')+'</div>';
  h+='<div class="card"><h2>Tabela de Kc (provisória)</h2><p class="fraco">Linha = faixa de idade da lavoura (até N meses); coluna = mês.</p><div style="overflow-x:auto"><table class="kc"><tr><th>Até (meses)</th>'+['J','F','M','A','M','J','J','A','S','O','N','D'].map(m=>'<th>'+m+'</th>').join('')+'</tr>'+
   cfg.kc.valores.map((l,f)=>'<tr><td><input id="kci'+f+'" value="'+cfg.kc.idadeMaxMeses[f]+'"></td>'+l.map((v,m)=>'<td><input id="kc'+f+'_'+m+'" value="'+v+'"></td>').join('')+'</tr>').join('')+'</table></div></div>';
+ const MESES=['J','F','M','A','M','J','J','A','S','O','N','D'];
+ h+='<div class="card"><h2>ETo de referência (mm/dia)</h2><p class="fraco">Usada só quando não há sensor de clima nem média aprendida (instalação nova ou sensor quebrado). O padrão é aproximado para o norte do ES: ajuste para a sua região.</p><table class="kc">'+[0,6].map(k=>'<tr>'+MESES.slice(k,k+6).map(m=>'<th>'+m+'</th>').join('')+'</tr><tr>'+
+  (g.etoReferencia||[]).slice(k,k+6).map((v,m)=>'<td><input id="er'+(k+m)+'" inputmode="decimal" value="'+(Math.round(v*10)/10)+'"></td>').join('')+'</tr>').join('')+'</table></div>';
  h+='<div class="botoes" style="margin-bottom:10px"><button onclick="salvarConfig()">Salvar configuração</button></div>';
  $('formConfig').innerHTML=h;
  setoresNomes=cfg.setores.slice(0,cfg.numSetores).map(s=>s.nome);
@@ -309,6 +312,7 @@ async function salvarConfig(){
  CAMPOS_GERAL.forEach(c=>{const v=lerCampo('g_'+c[0],c[2]);if(v!==undefined)o.geral[c[0]]=v});
  CAMPOS_SENSORES.forEach(c=>{const v=lerCampo('s_'+c[0],c[2]);if(v!==undefined)o.geral.sensores[c[0]]=v});
  CAMPOS_SAIDAS.forEach(c=>{const v=lerCampo('a_'+c[0],c[2]);if(v!==undefined)o.geral[c[0]]=v});
+ const er=[];for(let m=0;m<12;m++){const el=$('er'+m);if(el)er.push(parseFloat(el.value.replace(',','.')))}if(er.length===12&&er.every(v=>!isNaN(v)))o.geral.etoReferencia=er;
  const ns=lerCampo('numSetores','int');if(ns)o.numSetores=ns;
  cfg.setores.forEach((s,i)=>{const x={};if(i<cfg.numSetores)CAMPOS_SETOR.forEach(c=>{const v=lerCampo('st'+i+'_'+c[0],c[2]);if(v!==undefined)x[c[0]]=v});
   if(i>=cfg.numSetores&&ns&&i<ns)x.ativo=true;o.setores.push(x)});

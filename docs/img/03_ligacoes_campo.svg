@@ -7,7 +7,7 @@
 <text x='1178' y='915' font-size='11' font-weight='bold' font-family='Arial,Helvetica,sans-serif'>Controlador de irrigação e fertirrigação</text>
 <text x='1178' y='931' font-size='10' fill='#444' font-family='Arial,Helvetica,sans-serif'>siir-renew · desenho de referência, sem escala</text>
 <line x1='90' y1='150' x2='860' y2='150' stroke='#b3261e' stroke-width='2.2'/>
-<text x='90' y='142' font-size='11' text-anchor='start' font-weight='bold' fill='#b3261e' font-family='Arial,Helvetica,sans-serif'>+ solenoides (X10:+, de F3 24 Vcc ou F5 24 Vca)</text>
+<text x='90' y='142' font-size='11' text-anchor='start' font-weight='bold' fill='#b3261e' font-family='Arial,Helvetica,sans-serif'>+ solenoides (X10:+, de G2 e F3: 24 Vcc · ou T1 e F3: 24 Vca)</text>
 <line x1='90' y1='640' x2='860' y2='640' stroke='#1a4d8f' stroke-width='2.2'/>
 <text x='90' y='658' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>retorno comum (X10:−)</text>
 <rect x='110' y='175' width='750' height='90' rx='6' fill='none' stroke='#666' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -166,7 +166,7 @@
 <text x='908' y='151' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J3 PRESSÃO</text>
 <text x='1018' y='151' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · AI</text>
 <text x='1150' y='151' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Transdutor 4–20 mA, 2 fios,</text>
-<text x='1150' y='166' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>após o filtro</text>
+<text x='1150' y='166' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>após o filtro (limitado a 27 mA)</text>
 <text x='1320' y='151' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>par trançado blindado 2×0,5</text>
 <rect x='900' y='178' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
 <text x='908' y='197' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J4 CORRENTE</text>
@@ -188,33 +188,34 @@
 <text x='1320' y='289' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>3 vias blindado 0,5 mm²</text>
 <rect x='900' y='316' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
 <text x='908' y='335' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J7 CHUVA</text>
-<text x='1018' y='335' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · IN</text>
+<text x='1018' y='335' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24i · IN</text>
 <text x='1150' y='335' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Pluviômetro de báscula</text>
-<text x='1150' y='350' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(contato seco)</text>
+<text x='1150' y='350' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(contato seco, entrada isolada)</text>
 <text x='1320' y='335' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>2 vias 0,5 mm²</text>
 <rect x='900' y='362' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
 <text x='908' y='381' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J8 ENTRADAS</text>
-<text x='1018' y='381' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · CONT · EMERG</text>
+<text x='1018' y='381' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24i · CONT · EMERG</text>
 <text x='1150' y='381' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Retorno K1 33-34 e</text>
-<text x='1150' y='396' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>emergência S0 21-22</text>
+<text x='1150' y='396' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>emergência S0 21-22 (isoladas)</text>
 <text x='1320' y='381' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>ver diagrama 02</text>
 <rect x='900' y='408' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
 <text x='908' y='427' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J9 PAINEL</text>
-<text x='1018' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>flat 12 vias</text>
-<text x='1150' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>OLED, 3 botões e 3 LEDs</text>
-<text x='1150' y='442' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>na porta do quadro</text>
-<text x='1320' y='427' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>flat até 50 cm</text>
+<text x='1018' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>12 vias plugável</text>
+<text x='1150' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>OLED (I2C próprio), 3 botões,</text>
+<text x='1150' y='442' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>3 sinaleiros 24 V 22 mm</text>
+<text x='1320' y='427' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>multivias 0,5 mm², NÃO flat</text>
 <rect x='900' y='454' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
-<text x='908' y='473' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J10 I2C OUT</text>
-<text x='1018' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>JST 6 vias</text>
-<text x='1150' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Placas de relés 1..3</text>
-<text x='1150' y='488' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(em cascata)</text>
-<text x='1320' y='473' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>até 30 cm entre placas</text>
-<text x='900' y='526' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Blindagens: ligadas ao PE só do lado do quadro.</text>
-<text x='900' y='541' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabos de sinal separados dos de 220 V (outro eletroduto</text>
-<text x='900' y='556' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>ou, no mínimo, 20 cm de distância).</text>
-<text x='900' y='571' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>RS485: resistor de terminação de 120 Ω ligado (jumper JP1)</text>
-<text x='900' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>na placa; o sensor no abrigo é o outro extremo.</text>
-<text x='900' y='601' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Entradas de campo com DPS de sinal quando o cabo</text>
-<text x='900' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sai do quadro (abrigo, pluviômetro, transdutor).</text>
+<text x='908' y='473' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J10 RELÉS</text>
+<text x='1018' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>JST-XH 8 vias</text>
+<text x='1150' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Placas de relés 1..3, com o</text>
+<text x='1150' y='488' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>reset do watchdog (pino 8)</text>
+<text x='1320' y='473' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>até 50 cm no total</text>
+<text x='900' y='526' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Todos os bornes são plugáveis: a placa sai sem soltar fios.</text>
+<text x='900' y='541' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Blindagens: ligadas ao PE só do lado do quadro.</text>
+<text x='900' y='556' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabos de sinal separados dos de 220 V (outro eletroduto</text>
+<text x='900' y='571' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>ou, no mínimo, 20 cm de distância).</text>
+<text x='900' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>RS485: resistor de terminação de 120 Ω ligado (jumper JP1)</text>
+<text x='900' y='601' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>na placa; o sensor no abrigo é o outro extremo.</text>
+<text x='900' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Entradas de campo com DPS de sinal quando o cabo</text>
+<text x='900' y='631' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sai do quadro (abrigo, pluviômetro, transdutor).</text>
 </svg>

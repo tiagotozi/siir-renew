@@ -9,8 +9,14 @@ ajustar o cadastro e o que conferir antes de entregar ao produtor.
 
 Levante na propriedade e anote:
 
-- **Bomba:** potência (cv), tensão, corrente de placa, tipo de partida (direta,
-  estrela-triângulo, soft-starter ou inversor) e se o contator aceita bloco auxiliar.
+- **Rede e quadro da bomba:**
+  - rede: trifásica 220 V, 380/220 V ou monofásica;
+  - tensão da bobina do contator (220 V entre fases é o caso dos desenhos);
+  - se já existe relé de falta de fase.
+- **Bomba:**
+  - potência (cv), tensão e corrente de placa;
+  - tipo de partida (direta, estrela-triângulo, soft-starter ou inversor);
+  - se o contator aceita bloco auxiliar.
 - **Solenoides:** tensão e tipo (12 ou 24 V, Vca ou Vcc), quantidade por setor e onde fica o
   painel de comando hidráulico.
 - **Filtro:** tipo e se a retrolavagem é por solenoide.
@@ -34,7 +40,7 @@ Levante na propriedade e anote:
 | Ligação | Cabo | Observação |
 | --- | --- | --- |
 | Quadro da bomba → quadro de automação (220 V) | PP 3 × 2,5 mm² | Circuito exclusivo, com disjuntor no quadro da bomba |
-| Comando de K1 (emergência, seletora, relé S25, retorno) | PP 7 × 1,0 mm² | Até 3 m; ver diagrama 02 |
+| Comando de K1 (L1, L2, emergência, RF, seletora, relé S25, retorno) | PP 7 × 1,0 mm² | Até 3 m; ver diagrama 02 |
 | Solenoides | Multipolar 1,0 mm² (até 30 m) ou 1,5 mm² (até 60 m) | Um condutor por solenoide e um retorno comum |
 | RS485 (abrigo) | 2 pares trançados com blindagem, 0,5 mm² | Um par para A/B, o outro para +24 V/0 V |
 | 4–20 mA (transdutor) | 1 par trançado com blindagem, 0,5 mm² | |
@@ -77,14 +83,21 @@ Corrente aproximada de motores trifásicos de 4 polos (use sempre a da placa do 
 
 Faça com a seletora em **0** até o passo 6.
 
-1. **Energize o quadro.** O LED verde acende, o display mostra a hora e a rede `Irriga-XXXX`
-   aparece no celular.
+1. **Energize o quadro.** O sinaleiro verde acende, o display mostra a hora e a rede
+   `Irriga-XXXX` aparece no celular.
+   - Cada controlador tem a **sua** senha, sorteada na primeira vez que liga. Ela aparece no
+     display: aperte TELA até a tela WI-FI.
+   - Anote a senha na etiqueta da porta.
+   - Se alguém trocar a senha e esquecer, segure TELA por 10 s: nome e senha voltam aos de
+     fábrica (os da etiqueta).
 2. **Relógio.** Na página: acertar pela hora do celular. Confira a hora no display.
 3. **Cadastro geral** (Configuração):
    - nome, latitude da propriedade e horário de início;
    - saídas auxiliares (padrão S25..S33; com uma placa de relés, S9..S16);
    - sensores: fundo de escala do transdutor, "A por V" do TC (tabela acima), dados do sensor
-     RS485.
+     RS485;
+   - fora do norte do ES, ajuste a **ETo de referência** por mês: ela só é usada se a estação
+     de clima nunca funcionou (ou queimou antes de o controlador aprender a média do mês).
 4. **Setores.** Para cada setor:
    - nome, saída, solo (CC, PMP, densidade, raiz), eficiência;
    - emissor (vazão, emissores por planta, espaçamentos), área molhada, data de plantio;
@@ -122,7 +135,11 @@ Faça com a seletora em **0** até o passo 6.
 
 - [ ] Etiqueta do Wi-Fi (nome, senha e QR code) colada na porta
 - [ ] Produtor conectou o próprio celular e abriu a página
-- [ ] Explicados: seletora MAN/0/AUT, botão de emergência, Parar/Retomar, Pular setor
+- [ ] Explicados:
+  - seletora MAN/0/AUT e botão de emergência;
+  - PARAR: um toque para parar; segurar 2 s para retomar;
+  - PULAR: segurar 2 s;
+  - TELA: segurar 10 s volta o Wi-Fi de fábrica.
 - [ ] Explicado o que fazer nos alarmes mais comuns (pressão, bomba a seco, chuva)
 - [ ] Fotografias do quadro aberto, do cabeçal e do abrigo
 - [ ] Cadastro guardado: Configuração → **Baixar cadastro** (arquivo `config.json`). O mesmo

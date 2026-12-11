@@ -15,14 +15,15 @@ Wi-Fi do próprio controlador.
 | Fase | Hardware | Guia |
 | --- | --- | --- |
 | Bancada | DevKit ESP32 + módulos prontos (relés, RTC, FRAM, MCP23017) | BANCADA |
-| Campo | Placa CPU + placas de 16 relés, `PLACA_PROPRIA 1` em `src/placa.h` | hardware, QUADRO, INSTALACAO |
+| Campo | Placa CPU + placas de 16 relés, firmware `pio run -e campo` | hardware, QUADRO, INSTALACAO |
 
 ## Comandos
 
 | O que | Comando |
 | --- | --- |
-| Compilar o firmware | `pio run -e esp32dev` |
-| Gravar no ESP32 (USB) | `pio run -e esp32dev -t upload` |
+| Compilar o firmware (bancada, módulos prontos) | `pio run -e esp32dev` |
+| Compilar para a placa própria (campo) | `pio run -e campo` |
+| Gravar no ESP32 (USB) | `pio run -e esp32dev -t upload` (ou `-e campo`) |
 | Ver as mensagens do ESP32 | `pio device monitor` |
 | Todos os testes no PC | `pio test -e native` |
 | Simulador de 60 dias com clima real | `pio run -e sim -t exec` |
@@ -38,7 +39,7 @@ lib/siir_ctrl/     controle, sem hardware: fila do dia, sequência dos setores,
 src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página
 src/sim/           simulador no PC (não entra no firmware)
 test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
-test/test_ctrl/    28 testes: controle com hardware simulado, segundo a segundo
+test/test_ctrl/    32 testes: controle com hardware simulado, segundo a segundo
 tools/             scripts que geram os pesos da rede e os dados de referência
 docs/              bancada, quadro elétrico, instalação; docs/img = diagramas
 hardware/          esquemáticos KiCad gerados por hardware/gerar_kicad.py
@@ -108,15 +109,18 @@ Se a queda passou do horário da fila seguinte, os setores pendentes ficam como 
    ESP32: sem os outros módulos ele funciona e mostra alarmes.
 2. Grave o firmware com `pio run -e esp32dev -t upload` e abra o monitor
    (`pio device monitor`). Ele mostra o nome e a senha da rede Wi-Fi.
-3. No celular, conecte na rede **Irriga-XXXX** (senha padrão `irriga1234`) e abra
-   **http://192.168.4.1**.
+3. No celular, conecte na rede **Irriga-XXXX** e abra **http://192.168.4.1**. A senha é
+   sorteada na primeira vez que o controlador liga, e cada um tem a sua. Ela aparece no
+   monitor serial e no display (botão TELA). Segurar TELA por 10 s volta para ela.
 4. Toque em **Acertar pela hora do celular**.
 5. Em **Configuração**, ajuste setores, sensores e horário. Sem transdutor ou sensor de
    corrente ligados, desmarque "Usar transdutor de pressão" e "Usar sensor de corrente";
    senão a injeção não é liberada.
 
 As atualizações seguintes podem ir pelo Wi-Fi: **Configuração → Atualizar firmware**, com o
-arquivo `.pio/build/esp32dev/firmware.bin`.
+arquivo `.pio/build/esp32dev/firmware.bin` (ou `.pio/build/campo/firmware.bin` na placa
+própria). Um firmware novo que reiniciar antes de 2 minutos funcionando volta para a versão
+anterior, quando o núcleo do ESP32 tem essa opção habilitada.
 
 ## Histórico
 

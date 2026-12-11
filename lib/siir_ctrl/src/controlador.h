@@ -136,6 +136,7 @@ private:
     uint32_t pressaoAltaSeg_ = 0;
     uint32_t correnteBaixaSeg_ = 0;
     uint32_t contatorSeg_ = 0;
+    uint32_t semComandoSeg_ = 0;    // contator ligado com a saída da bomba desligada
     uint32_t injFalhaSeg_ = 0;
     uint32_t injBloqueioSeg_ = 0;
 

@@ -1,6 +1,8 @@
 Qtd;Referencias;Valor;Footprint;Descricao
 1;C1;100uF 50V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;
 1;C2;100nF;Capacitor_SMD:C_0805_2012Metric;
+1;C3;10uF;Capacitor_SMD:C_0805_2012Metric;
+1;C4;1nF;Capacitor_SMD:C_0805_2012Metric;Filtro de ruido no reset
 1;D1;SMBJ30A;Diode_SMD:D_SMB;TVS 30 V
 1;D10;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 9 ligada
 1;D11;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 10 ligada
@@ -18,24 +20,24 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;D7;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 6 ligada
 1;D8;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 7 ligada
 1;D9;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 8 ligada
-1;J1;ENTRADA;Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical;JST-XH 6 vias da placa CPU (ou da placa anterior)
-1;J10;SAIDA 8;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J11;SAIDA 9;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J12;SAIDA 10;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J13;SAIDA 11;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J14;SAIDA 12;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J15;SAIDA 13;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J16;SAIDA 14;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J17;SAIDA 15;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J18;SAIDA 16;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J2;SAIDA;Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical;JST-XH 6 vias para a proxima placa
-1;J3;SAIDA 1;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J4;SAIDA 2;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J5;SAIDA 3;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J6;SAIDA 4;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J7;SAIDA 5;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J8;SAIDA 6;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
-1;J9;SAIDA 7;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Borne 5,08 mm: COM e NA
+1;J1;ENTRADA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias da placa CPU (ou da placa anterior)
+1;J10;SAIDA 8;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J11;SAIDA 9;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J12;SAIDA 10;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J13;SAIDA 11;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J14;SAIDA 12;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J15;SAIDA 13;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J16;SAIDA 14;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J17;SAIDA 15;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J18;SAIDA 16;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J2;SAIDA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias para a proxima placa
+1;J3;SAIDA 1;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J4;SAIDA 2;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J5;SAIDA 3;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J6;SAIDA 4;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
 1;JP1;END A0;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A0 em 1
 1;JP2;END A1;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A1 em 1
 1;JP3;END A2;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A2 em 1
@@ -45,6 +47,7 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;R3;10k;Resistor_SMD:R_0805_2012Metric;A1 em 0 por padrao
 1;R4;10k;Resistor_SMD:R_0805_2012Metric;A2 em 0 por padrao
 16;R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20;4k7;Resistor_SMD:R_1206_3216Metric;LED indicador do rele
-1;U1;MCP23017-E/SO;Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm;Expansor I2C 16 bits. Placa 1 = 0x20 (jumpers abertos), placa 2 = 0x21 (JP1), placa 3 = 0x22 (JP2)
+16;RV1 RV2 RV3 RV4 RV5 RV6 RV7 RV8 RV9 RV10 RV11 RV12 RV13 RV14 RV15 RV16;S07K275 (NAO MONTAR);Varistor:RV_Disc_D7mm_W4.2mm_P5mm;Varistor no contato: montar so se a saida comandar bobina de 127/220 Vca sem supressor
+1;U1;MCP23017-E/SO;Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm;Expansor I2C 16 bits. Placa 1 = 0x20 (jumpers abertos), placa 2 = 0x21 (JP1), placa 3 = 0x22 (JP2). ~RESET vem do watchdog da CPU: em reset todas as saidas ficam desligadas
 1;U2;ULN2803A;Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm;Driver das bobinas S1..S8 (com diodos internos)
 1;U3;ULN2803A;Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm;Driver das bobinas S9..S16

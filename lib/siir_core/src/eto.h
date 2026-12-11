@@ -10,7 +10,7 @@ double etoRedeNeural(double tmax, double tmin, double urMedia, double ra);
 // Hargreaves-Samani (FAO-56, eq. 52), só com temperatura. Ra em MJ/m²/dia.
 double etoHargreaves(double tmax, double tmin, double ra);
 
-enum class MetodoEto { RedeNeural, Hargreaves, MediaMensal, Indisponivel };
+enum class MetodoEto { RedeNeural, Hargreaves, MediaMensal, Indisponivel, Referencia };
 
 // Dados de clima fechados de um dia.
 struct ClimaDia {

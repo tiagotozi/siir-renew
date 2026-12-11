@@ -31,6 +31,7 @@ const char* nomeMetodo(MetodoEto m) {
         case MetodoEto::RedeNeural: return "rede_neural";
         case MetodoEto::Hargreaves: return "hargreaves";
         case MetodoEto::MediaMensal: return "media_mensal";
+        case MetodoEto::Referencia: return "referencia";
         default: return "indisponivel";
     }
 }

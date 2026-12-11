@@ -560,6 +560,68 @@ void test_sem_ur_usa_hargreaves_e_alarma() {
     TEST_ASSERT_TRUE(b.c->estado().ultimoMetodoEto == static_cast<uint8_t>(MetodoEto::Hargreaves));
 }
 
+void test_sem_nenhum_sensor_de_clima_usa_tabela_de_referencia() {
+    // Instalação nova sem estação (ou estação queimada desde o primeiro dia): o balanço
+    // precisa andar com a ETo de referência do cadastro, senão nunca irriga.
+    Bancada b(1);
+    b.cfg.geral.modoManual = false;
+    b.hw.clima = LeituraClima();  // nada responde
+    b.ligar();
+    b.ate(0, 30, 0);  // fecha 10/12
+    TEST_ASSERT_TRUE(b.c->estado().ultimoMetodoEto == static_cast<uint8_t>(MetodoEto::Referencia));
+    TEST_ASSERT_DOUBLE_WITHIN(1e-4, b.cfg.geral.etoReferencia[11], b.c->estado().ultimaEto);
+    TEST_ASSERT_TRUE(b.c->estado().setores[0].ultimo.etc > 0.0f);
+    TEST_ASSERT_TRUE(b.c->alarmes().ativo(CodigoAlarme::SensorTemperatura));
+}
+
+void test_placa_de_reles_sem_resposta_suspende_e_so_volta_por_comando() {
+    Bancada b;
+    b.ligar();
+    b.ate(18, 3, 0);
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Executando);
+    b.hw.saidasOk = false;
+    b.avancar(1);
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Suspensa);
+    TEST_ASSERT_TRUE(b.c->alarmes().ativo(CodigoAlarme::SaidasFalha));
+    TEST_ASSERT_FALSE(b.ligada(SAIDA_BOMBA));
+    TEST_ASSERT_FALSE(b.c->retomar());          // ainda sem comunicação
+    TEST_ASSERT_FALSE(b.c->irrigarAgora(1, 5));
+    b.avancar(60);
+    b.hw.saidasOk = true;
+    b.avancar(5);
+    TEST_ASSERT_FALSE(b.c->alarmes().ativo(CodigoAlarme::SaidasFalha));
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Suspensa);  // não volta sozinha
+    TEST_ASSERT_TRUE(b.c->retomar());
+    b.avancar(2);
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Executando);
+    TEST_ASSERT_TRUE(b.ligada(SAIDA_BOMBA));
+}
+
+void test_fila_nao_comeca_com_placa_de_reles_sem_resposta() {
+    Bancada b;
+    b.hw.saidasOk = false;
+    b.ligar();
+    b.ate(18, 0, 30);
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Suspensa);
+    TEST_ASSERT_TRUE(b.c->alarmes().ativo(CodigoAlarme::SaidasFalha));
+    TEST_ASSERT_FALSE(b.ligada(SAIDA_BOMBA));
+}
+
+void test_bomba_ligada_sem_comando_alarma() {
+    Bancada b;
+    b.cfg.geral.usaRetornoContator = true;
+    b.ligar();
+    b.avancar(5);
+    b.hw.contatorForcado = true;  // alguém pôs a chave em MAN
+    b.avancar(5);
+    TEST_ASSERT_FALSE(b.c->alarmes().ativo(CodigoAlarme::BombaSemComando));
+    b.avancar(6);
+    TEST_ASSERT_TRUE(b.c->alarmes().ativo(CodigoAlarme::BombaSemComando));
+    b.hw.contatorForcado = false;
+    b.avancar(1);
+    TEST_ASSERT_FALSE(b.c->alarmes().ativo(CodigoAlarme::BombaSemComando));
+}
+
 void test_parada_longa_recomeca_solo_cheio() {
     Bancada b(1);
     b.cfg.geral.modoManual = false;
@@ -654,6 +716,10 @@ int rodarTestes() {
     RUN_TEST(test_persistencia_usa_o_outro_espaco_se_um_corromper);
     RUN_TEST(test_dia_fechado_gera_demanda_no_turno_fixo);
     RUN_TEST(test_sem_ur_usa_hargreaves_e_alarma);
+    RUN_TEST(test_sem_nenhum_sensor_de_clima_usa_tabela_de_referencia);
+    RUN_TEST(test_placa_de_reles_sem_resposta_suspende_e_so_volta_por_comando);
+    RUN_TEST(test_fila_nao_comeca_com_placa_de_reles_sem_resposta);
+    RUN_TEST(test_bomba_ligada_sem_comando_alarma);
     RUN_TEST(test_parada_longa_recomeca_solo_cheio);
     RUN_TEST(test_intertravamento_nunca_violado_em_dez_dias);
     RUN_TEST(test_uma_placa_de_reles_com_saidas_auxiliares_configuradas);
