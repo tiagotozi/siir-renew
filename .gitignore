@@ -10,3 +10,6 @@ __pycache__/
 *-backups/
 *.kicad_prl
 fp-info-cache
+
+# resultados dos scripts do Windows
+tools/windows/saida/
