@@ -1,48 +1,91 @@
-// Firmware do controlador. Por enquanto só demonstra o núcleo de cálculo no ESP32:
-// calcula Ra, ETo e o balanço de um setor de exemplo e imprime na serial.
-// A fila do dia, a sequência dos setores e a fertirrigação entram na etapa 3.
+// Firmware do controlador de irrigação e fertirrigação (ESP32).
+//
+// Ordem do boot: saídas em repouso -> LittleFS e cadastro -> relógio e FRAM ->
+// sensores -> controlador (retoma o que estava fazendo) -> Wi-Fi e página -> painel.
 #include <Arduino.h>
+#include <Wire.h>
+#include <esp_task_wdt.h>
 
-#include "siir_core.h"
+#include "config_json.h"
+#include "controlador.h"
+#include "hw_esp32.h"
+#include "memoria_fram.h"
+#include "painel.h"
+#include "placa.h"
+#include "registro_arquivos.h"
+#include "relogio.h"
+#include "web.h"
 
 using namespace siir;
 
-void setup() {
-    Serial.begin(115200);
-    delay(1500);
+namespace {
 
-    const double latitude = -19.4;  // exemplo: norte do ES
-    ClimaDia clima;
-    clima.dia = 15;
-    clima.mes = 9;
-    clima.temTemperatura = true;
-    clima.tmin = 18.0;
-    clima.tmax = 31.0;
-    clima.temUr = true;
-    clima.urMedia = 65.0;
+// Tudo estático: o Config (~8 KB) e o Controlador (~7 KB) não cabem na pilha.
+Config cfg;
+HardwareEsp32 hw(cfg);
+MemoriaFram fram;
+RegistroArquivos registro;
+Relogio relogio;
+Controlador controlador(cfg, hw, &fram, &registro);
+Painel painel(controlador, relogio, hw);
+Sistema sistema{cfg, controlador, relogio, hw, registro, fram};
 
-    const unsigned long t0 = micros();
-    EtoResultado eto = calcularEto(clima, latitude, -1.0);
-    const unsigned long dt = micros() - t0;
+const uint32_t WATCHDOG_S = 15;
+uint32_t ultimoTickMs = 0;
 
-    ParametrosSetor setor;
-    setor.solo.capacidadeCampo = 32.0;
-    setor.solo.pontoMurcha = 18.0;
-    setor.solo.densidade = 1.2;
-    setor.solo.profundidadeRaiz = 40.0;
-    setor.solo.fatorF = 0.5;
-    setor.eficiencia = 0.9;
-    setor.intensidadeMmH = intensidadeAplicacao(2.3, 2, 3.5, 1.0);
-    setor.tempoMaximoMin = 240.0;
-
-    BalancoHidrico balanco(setor, 30.0);
-    ResultadoDia r = balanco.fecharDia(eto.valor, 1.0, coeficienteLocalizacao(40.0), 0.0);
-
-    Serial.printf("Ra = %.3f MJ/m2/dia\n", radiacaoExtraterrestre(clima.dia, clima.mes, latitude));
-    Serial.printf("ETo = %.3f mm/dia (metodo %d, %lu us)\n", eto.valor, (int)eto.metodo, dt);
-    Serial.printf("CTA = %.1f mm, LAA = %.1f mm, ETc = %.2f mm\n", balanco.cta(), r.laa, r.etc);
-    Serial.printf("Irrigar: %s, tempo = %.0f min (calculado %.0f)\n", r.irrigar ? "sim" : "nao",
-                  r.tempoMin, r.tempoCalculadoMin);
+void iniciarWatchdog() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+    esp_task_wdt_config_t c = {};
+    c.timeout_ms = WATCHDOG_S * 1000;
+    c.idle_core_mask = 0;
+    c.trigger_panic = true;
+    esp_task_wdt_reconfigure(&c);
+#else
+    esp_task_wdt_init(WATCHDOG_S, true);
+#endif
+    esp_task_wdt_add(nullptr);
 }
 
-void loop() {}
+}  // namespace
+
+void setup() {
+    Serial.begin(115200);
+    Wire.begin(PINO_SDA, PINO_SCL, I2C_FREQ);
+
+    // Primeiro de tudo: nenhuma saída ligada enquanto o resto inicia.
+    configPadrao(cfg);
+    hw.saidasEmRepouso();
+
+    registro.iniciar();
+    const bool temCadastro = carregarConfig(cfg);
+    if (!temCadastro) salvarConfig(cfg);
+
+    relogio.iniciar();
+    fram.iniciar();
+    hw.iniciar();
+
+    Serial.printf("\nControlador de irrigacao v%s\n", versaoFirmware());
+    Serial.printf("Cadastro: %s | Relogio: %s | FRAM: %s | Expansores: %d\n",
+                  temCadastro ? "carregado" : "padrao", relogio.valido() ? "ok" : "SEM HORA",
+                  fram.presente() ? "ok" : "AUSENTE", hw.expansoresPresentes());
+
+    controlador.iniciar(relogio.agora(), relogio.valido());
+    iniciarWeb(sistema);
+    painel.iniciar();
+    iniciarWatchdog();
+    Serial.printf("Wi-Fi: %s (senha %s) -> http://192.168.4.1\n", nomeRedeWifi(), senhaRedeWifi());
+}
+
+void loop() {
+    esp_task_wdt_reset();
+    atenderWeb();
+
+    // O controlador trabalha em segundos; chamá-lo a cada 200 ms basta.
+    const uint32_t ms = millis();
+    if (ms - ultimoTickMs >= 200) {
+        ultimoTickMs = ms;
+        controlador.tick(relogio.agora(), relogio.valido());
+    }
+    painel.atualizar();
+    delay(2);
+}

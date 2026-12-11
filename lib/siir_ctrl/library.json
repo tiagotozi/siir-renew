@@ -1,0 +1,7 @@
+{
+  "name": "siir_ctrl",
+  "version": "0.1.0",
+  "description": "Lógica de controle do controlador de irrigação: fila do dia, sequência dos setores, fertirrigação, falhas e retomada. Independente de hardware.",
+  "frameworks": "*",
+  "platforms": "*"
+}

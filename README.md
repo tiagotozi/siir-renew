@@ -1,84 +1,132 @@
 # siir-renew
 
-Controlador de irrigação e fertirrigação sem internet, para café conilon no ES.
-Firmware para ESP32, feito com PlatformIO.
+Controlador de irrigação e fertirrigação **sem internet**, para café conilon no ES.
+ESP32 + PlatformIO. Calcula a demanda de água de até 24 setores (ETo pela rede neural do
+siir/UFV), monta a fila do dia, aplica a fertirrigação com avanço, injeção e limpeza,
+detecta falhas e retoma depois de uma queda de energia. É configurado pelo celular, pela rede
+Wi-Fi do próprio controlador.
 
-Especificação funcional v0: https://claude.ai/artifact/8QuyLTyeySSmuWo7CbPnDF
+- Especificação funcional v0: https://claude.ai/artifact/8QuyLTyeySSmuWo7CbPnDF
+- Montagem e testes de bancada: [docs/BANCADA.md](docs/BANCADA.md)
 
-## Estado atual (etapa 2: portagem do cálculo)
+## Comandos
 
-O núcleo de cálculo do siir foi portado de Python para C++ em `lib/siir_core`, sem
-dependência de Arduino, para rodar igual no ESP32 e no PC.
+| O que | Comando |
+| --- | --- |
+| Compilar o firmware | `pio run -e esp32dev` |
+| Gravar no ESP32 (USB) | `pio run -e esp32dev -t upload` |
+| Ver as mensagens do ESP32 | `pio device monitor` |
+| Todos os testes no PC | `pio test -e native` |
+| Simulador de 60 dias com clima real | `pio run -e sim -t exec` |
 
-| Módulo | O que faz | Origem no siir |
-| --- | --- | --- |
-| `solar` | Radiação extraterrestre (Ra) | `RedeNeural_Lucas/calcula_ra.py` |
-| `eto` | ETo pela rede neural, por Hargreaves e escolha do método conforme os sensores | `RedeNeural_Lucas/neural_network_eto.py` |
-| `balanco` | Balanço hídrico por setor, intensidade de aplicação, coeficiente de localização | `lucas2/Scripts Tiago/manejo_irrigacao.py` |
-| `kc` | Kc por idade da lavoura e mês | novo (tabela provisória, tudo 1,0) |
-
-Os testes comparam o C++ com o Python do siir em 1.827 dias de clima de Januária-MG.
-A diferença máxima é da ordem de 1e-14 em Ra e ETo. O balanço de cinco anos dá o mesmo
-resultado dia a dia, incluindo as 180 decisões de irrigar.
-
-### O que mudou em relação ao siir
-
-- Kc e coeficiente de localização (Kl) entram por dia; no siir o Kc era fixo em 1.
-- Intensidade de aplicação calculada pelo setor, em mm/h.
-- O solo não é enchido automaticamente quando o dia pede irrigação. O controle chama
-  `creditarIrrigacao()` com o tempo que foi realmente aplicado (corte por tempo máximo,
-  chuva, falha ou queda de energia credita só o que foi feito).
-- Tempo máximo por setor; o excedente é descartado (D9).
-- Modo turno fixo, além do gatilho por CRA (D8).
-- Chuva mínima efetiva (D13).
-- Hargreaves quando o sensor de UR falha e média do mês quando não há temperatura (D3, H3).
-
-### Pendências que afetam o cálculo
-
-- Tabela de Kc do conilon (D5): `lib/siir_core/src/kc.h` está com 1,0 em tudo.
-- Coeficiente de localização (D6): Keller e Karmeli, a validar com a UFV.
-- Rede neural (D2): no clima de Januária, Hargreaves dá em média 0,59 mm/dia a mais
-  que a rede. Falta comparar os dois com Penman-Monteith em estações do ES.
+No Windows, os ambientes `native` e `sim` precisam do gcc no PATH (WinLibs em `C:\mingw64\bin`).
 
 ## Estrutura
 
 ```
-lib/siir_core/        núcleo de cálculo (C++, sem Arduino)
-src/main.cpp          firmware (por enquanto, demonstração do cálculo na serial)
-test/test_core/       testes Unity + dados de referência gerados do siir
-tools/                scripts Python que geram os pesos e a referência
-tools/siir_ref/       cópia do código original do siir usada como referência
-tools/data/           clima de Januária-MG usado nos testes
+lib/siir_core/     cálculo: Ra, ETo (rede neural e Hargreaves), Kc, balanço hídrico
+lib/siir_ctrl/     controle, sem hardware: fila do dia, sequência dos setores,
+                   fertirrigação, intertravamentos, falhas, persistência com CRC
+src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página
+src/sim/           simulador no PC (não entra no firmware)
+test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
+test/test_ctrl/    27 testes: controle com hardware simulado, segundo a segundo
+tools/             scripts que geram os pesos da rede e os dados de referência
+docs/              guia de bancada
 ```
 
-## Como usar
+A lógica fica toda em `lib/`, sem nenhuma chamada ao Arduino. Por isso os mesmos arquivos
+rodam no ESP32, nos testes e no simulador.
 
-Compilar e gravar no ESP32:
+## Como o controlador funciona
 
-```
-pio run -e esp32dev
-pio run -e esp32dev -t upload
-pio device monitor
-```
+**Todo dia à meia-noite**, ele fecha o clima do dia (temperatura e UR a cada minuto, chuva do
+pluviômetro) e calcula a ETo:
+- pela rede neural, com temperatura e UR;
+- por Hargreaves, se o sensor de UR falhar;
+- pela média do mês, se não houver temperatura.
 
-Rodar os testes no ESP32 (placa na USB):
+Em seguida, atualiza o balanço hídrico de cada setor (Kc da tabela, coeficiente de
+localização pela área molhada, chuva efetiva) e guarda o tempo que cada setor pede.
 
-```
-pio test -e esp32dev
-```
+**No horário de início** (padrão 18:00), monta a fila:
+- entram os setores ativos com demanda e os que têm fertirrigação no dia;
+- com fertirrigação, o tempo é estendido até caber avanço + injeção + limpeza;
+- a ordem é fertirrigação agrupada por tanque, depois os demais;
+- a água já aplicada no dia ("irrigar agora") é descontada.
 
-Rodar os testes no PC:
+Se a energia voltar até 2 h depois do horário, a fila ainda roda.
 
-```
-pio test -e native
-```
+**Cada setor:**
+1. abre a válvula e liga a bomba;
+2. espera a pressão estabilizar;
+3. faz a água (avanço e o tempo extra);
+4. liga o agitador alguns minutos antes da injeção;
+5. injeta (bomba injetora e válvula do tanque) só com pressão e corrente na faixa;
+6. faz a limpeza.
 
-No Windows, o ambiente `native` precisa de um compilador gcc/g++ no PATH
-(por exemplo, MinGW-w64 pelo MSYS2 ou WinLibs). Sem ele, use os testes no ESP32.
+Na troca, o próximo setor abre antes de o atual fechar. No fim da fila, a bomba desliga antes
+de a última válvula fechar.
 
-## Regenerar pesos e referência
+**Falhas:**
 
-Só é preciso se a rede neural, o balanço de referência ou os dados mudarem.
+| Situação | O que o controlador faz |
+| --- | --- |
+| Pressão baixa ou alta | Fecha o setor e segue para o próximo |
+| Bomba a seco ou contator sem retorno | Suspende a fila |
+| Emergência | Desliga tudo; a fila só volta por comando |
+| Chuva forte | Interrompe a fila |
+| Pressão ruim na hora de injetar | Pula a injeção, faz só água e deixa a aplicação pendente para o dia seguinte |
+
+Tudo fica no histórico e acende o LED vermelho.
+
+**Queda de energia:** o estado vai para a FRAM (a cada 5 s durante a injeção), em dois espaços
+com CRC. Na volta, o controlador:
+- refaz o avanço se ele não terminou;
+- injeta só o que faltava;
+- refaz a limpeza inteira.
+
+Se a queda passou do horário da fila seguinte, os setores pendentes ficam como não atendidos.
+
+## Primeira vez com o ESP32
+
+1. Monte a bancada como em [docs/BANCADA.md](docs/BANCADA.md). Dá para começar só com o
+   ESP32: sem os outros módulos ele funciona e mostra alarmes.
+2. Grave o firmware com `pio run -e esp32dev -t upload` e abra o monitor
+   (`pio device monitor`). Ele mostra o nome e a senha da rede Wi-Fi.
+3. No celular, conecte na rede **Irriga-XXXX** (senha padrão `irriga1234`) e abra
+   **http://192.168.4.1**.
+4. Toque em **Acertar pela hora do celular**.
+5. Em **Configuração**, ajuste setores, sensores e horário. Sem transdutor ou sensor de
+   corrente ligados, desmarque "Usar transdutor de pressão" e "Usar sensor de corrente";
+   senão a injeção não é liberada.
+
+As atualizações seguintes podem ir pelo Wi-Fi: **Configuração → Atualizar firmware**, com o
+arquivo `.pio/build/esp32dev/firmware.bin`.
+
+## Histórico
+
+O controlador grava no próprio ESP32, em planilhas CSV (separadas por `;`, com vírgula
+decimal), que você baixa pela aba **Histórico**:
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| eventos | Tudo o que aconteceu: setores, injeções, falhas, comandos |
+| balanço | Uma linha por setor por dia: ETo, Kc, Ks, ETc, LAA, tempo calculado e aplicado |
+| clima por hora | Temperatura, UR e chuva |
+| clima por dia | Mínima, máxima, UR, chuva e ETo (com o método usado) |
+
+Cada arquivo guarda o atual e um anterior, cerca de um ano no total.
+
+## Pendências que afetam o cálculo
+
+- **Tabela de Kc do conilon (D5):** está com 1,0 em tudo. Já pode ser editada pela página.
+- **Coeficiente de localização (D6):** Keller e Karmeli, a validar com a UFV.
+- **Rede neural (D2):** no clima de Januária, Hargreaves dá em média 0,59 mm/dia a mais.
+  Falta comparar com Penman-Monteith em estações do ES.
+
+## Regenerar pesos e referência dos testes
+
 Precisa de Python 3 com numpy.
 
 ```
