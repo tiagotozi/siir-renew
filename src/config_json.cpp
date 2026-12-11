@@ -74,6 +74,16 @@ void configParaJson(const Config& c, JsonDocument& doc) {
     g["paradaLongaDias"] = cg.paradaLongaDias;
     g["diasMaxPendente"] = cg.diasMaxPendente;
     g["modoManual"] = cg.modoManual;
+    g["saidaBomba"] = cg.saidaBomba;
+    g["saidaInjetora"] = cg.saidaInjetora;
+    g["saidaRetrolavagem"] = cg.saidaRetrolavagem;
+    for (int t = 0; t < MAX_TANQUES; ++t) {
+        char k[20];
+        snprintf(k, sizeof(k), "saidaTanque%d", t + 1);
+        g[k] = cg.saidaTanque[t];
+        snprintf(k, sizeof(k), "saidaAgitador%d", t + 1);
+        g[k] = cg.saidaAgitador[t];
+    }
     JsonObject s = g["sensores"].to<JsonObject>();
     s["pressaoFundoEscalaBar"] = cg.sensores.pressaoFundoEscalaBar;
     s["correnteAmperePorVolt"] = cg.sensores.correnteAmperePorVolt;
@@ -176,6 +186,16 @@ void configDeJson(Config& c, JsonVariantConst raiz) {
         ler(g, "paradaLongaDias", cg.paradaLongaDias);
         ler(g, "diasMaxPendente", cg.diasMaxPendente);
         ler(g, "modoManual", cg.modoManual);
+        ler(g, "saidaBomba", cg.saidaBomba);
+        ler(g, "saidaInjetora", cg.saidaInjetora);
+        ler(g, "saidaRetrolavagem", cg.saidaRetrolavagem);
+        for (int t = 0; t < MAX_TANQUES; ++t) {
+            char k[20];
+            snprintf(k, sizeof(k), "saidaTanque%d", t + 1);
+            ler(g, k, cg.saidaTanque[t]);
+            snprintf(k, sizeof(k), "saidaAgitador%d", t + 1);
+            ler(g, k, cg.saidaAgitador[t]);
+        }
         JsonVariantConst s = g["sensores"];
         if (!s.isNull()) {
             ConfigSensores& cs = cg.sensores;

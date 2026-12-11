@@ -14,7 +14,8 @@ bool HardwareSimulado::algumSetorAberto(Saidas s) const {
         return false;
     }
     for (int i = 0; i < MAX_SETORES; ++i)
-        if (saidaLigada(s, cfg_->setores[i].saida)) return true;
+        if (!saidaAuxiliar(cfg_->geral, cfg_->setores[i].saida) && saidaLigada(s, cfg_->setores[i].saida))
+            return true;
     return false;
 }
 
@@ -24,16 +25,18 @@ void HardwareSimulado::escreverSaidas(Saidas s) {
     for (int i = 0; i < MAX_SAIDAS; ++i)
         if (saidaLigada(s, i)) ++segundosLigada[i];
 
-    const bool bomba = saidaLigada(s, SAIDA_BOMBA);
+    ConfigGeral padrao;
+    const ConfigGeral& g = cfg_ ? cfg_->geral : padrao;
+    const bool bomba = saidaLigada(s, g.saidaBomba);
     if (bomba && !algumSetorAberto(s)) ++violacoes;
-    bool injecao = saidaLigada(s, SAIDA_INJETORA) || saidaLigada(s, SAIDA_RETROLAVAGEM);
-    for (int t = 0; t < MAX_TANQUES; ++t) injecao = injecao || saidaLigada(s, SAIDA_TANQUE_0 + t);
+    bool injecao = saidaLigada(s, g.saidaInjetora) || saidaLigada(s, g.saidaRetrolavagem);
+    for (int t = 0; t < MAX_TANQUES; ++t) injecao = injecao || saidaLigada(s, g.saidaTanque[t]);
     if (injecao && !bomba) ++violacoes;
 }
 
 LeituraEntradas HardwareSimulado::lerEntradas() {
     LeituraEntradas l;
-    const bool bomba = saidaLigada(saidas, SAIDA_BOMBA);
+    const bool bomba = saidaLigada(saidas, cfg_ ? cfg_->geral.saidaBomba : SAIDA_BOMBA);
     l.pressaoOk = sensorPressaoOk;
     l.pressaoBar = bomba ? pressaoBar : 0.0;
     l.correnteOk = sensorCorrenteOk;

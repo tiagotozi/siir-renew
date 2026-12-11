@@ -1,0 +1,220 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 960' width='1500' height='960'>
+<rect x='0' y='0' width='1500' height='960' fill='#ffffff'/>
+<rect x='10' y='10' width='1480' height='940' fill='none' stroke='#111' stroke-width='1.2'/>
+<text x='24' y='38' font-size='18' font-weight='bold' font-family='Arial,Helvetica,sans-serif'>03 · Ligações de campo: solenoides e sensores</text>
+<text x='24' y='58' font-size='12' fill='#444' font-family='Arial,Helvetica,sans-serif'>Saídas das placas de relés para as solenoides do cabeçal · bornes de sensores da placa CPU</text>
+<rect x='1170' y='898' width='310' height='42' fill='#fff' stroke='#111' stroke-width='1'/>
+<text x='1178' y='915' font-size='11' font-weight='bold' font-family='Arial,Helvetica,sans-serif'>Controlador de irrigação e fertirrigação</text>
+<text x='1178' y='931' font-size='10' fill='#444' font-family='Arial,Helvetica,sans-serif'>siir-renew · desenho de referência, sem escala</text>
+<line x1='90' y1='150' x2='860' y2='150' stroke='#b3261e' stroke-width='2.2'/>
+<text x='90' y='142' font-size='11' text-anchor='start' font-weight='bold' fill='#b3261e' font-family='Arial,Helvetica,sans-serif'>+ solenoides (X10:+, de F3 24 Vcc ou F5 24 Vca)</text>
+<line x1='90' y1='640' x2='860' y2='640' stroke='#1a4d8f' stroke-width='2.2'/>
+<text x='90' y='658' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>retorno comum (X10:−)</text>
+<rect x='110' y='175' width='750' height='90' rx='6' fill='none' stroke='#666' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='120' y='192' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>Placas de relés (contato NA, 10 A / 250 V)</text>
+<circle cx='150' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='150' y1='150' x2='150' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='150' y1='200' x2='150' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='150' y1='228.0' x2='150' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='150' y1='228.0' x2='138.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='158' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S1</text>
+<line x1='150' y1='240' x2='150' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='150' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='142' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:1</text>
+<line x1='150' y1='309' x2='150' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='150' y1='480' x2='150' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='139.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='150' y1='510.0' x2='150' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='139' y1='510.0' x2='161' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='150' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Setor 1</text>
+<line x1='150' y1='520' x2='150' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='150' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='235' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='235' y1='150' x2='235' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='235' y1='200' x2='235' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='235' y1='228.0' x2='235' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='235' y1='228.0' x2='223.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='243' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S2</text>
+<line x1='235' y1='240' x2='235' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='235' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='227' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:2</text>
+<line x1='235' y1='309' x2='235' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='235' y1='480' x2='235' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='224.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='235' y1='510.0' x2='235' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='224' y1='510.0' x2='246' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='235' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Setor 2</text>
+<line x1='235' y1='520' x2='235' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='235' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='320' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='320' y1='150' x2='320' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='320' y1='200' x2='320' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='320' y1='228.0' x2='320' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='320' y1='228.0' x2='308.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='328' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S3</text>
+<line x1='320' y1='240' x2='320' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='320' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='312' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:3</text>
+<line x1='320' y1='309' x2='320' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='320' y1='480' x2='320' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='309.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='320' y1='510.0' x2='320' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='309' y1='510.0' x2='331' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='320' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Setor 3</text>
+<line x1='320' y1='520' x2='320' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='320' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<text x='405' y='400' font-size='22' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>…</text>
+<circle cx='490' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='490' y1='150' x2='490' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='490' y1='200' x2='490' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='490' y1='228.0' x2='490' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='490' y1='228.0' x2='478.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='498' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S24</text>
+<line x1='490' y1='240' x2='490' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='490' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='482' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:24</text>
+<line x1='490' y1='309' x2='490' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='490' y1='480' x2='490' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='479.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='490' y1='510.0' x2='490' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='479' y1='510.0' x2='501' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='490' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Setor 24</text>
+<line x1='490' y1='520' x2='490' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='490' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='575' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='575' y1='150' x2='575' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='575' y1='200' x2='575' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='575' y1='228.0' x2='575' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='575' y1='228.0' x2='563.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='583' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S27</text>
+<line x1='575' y1='240' x2='575' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='575' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='567' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:27</text>
+<line x1='575' y1='309' x2='575' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='575' y1='480' x2='575' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='564.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='575' y1='510.0' x2='575' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='564' y1='510.0' x2='586' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='575' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Válv. tanque 1</text>
+<line x1='575' y1='520' x2='575' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='575' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='660' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='660' y1='150' x2='660' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='660' y1='200' x2='660' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='660' y1='228.0' x2='660' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='660' y1='228.0' x2='648.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='668' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S28</text>
+<line x1='660' y1='240' x2='660' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='660' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='652' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:28</text>
+<line x1='660' y1='309' x2='660' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='660' y1='480' x2='660' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='649.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='660' y1='510.0' x2='660' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='649' y1='510.0' x2='671' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='660' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Válv. tanque 2</text>
+<line x1='660' y1='520' x2='660' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='660' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='745' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='745' y1='150' x2='745' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='745' y1='200' x2='745' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='745' y1='228.0' x2='745' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='745' y1='228.0' x2='733.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='753' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S29</text>
+<line x1='745' y1='240' x2='745' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='745' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='737' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:29</text>
+<line x1='745' y1='309' x2='745' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='745' y1='480' x2='745' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='734.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='745' y1='510.0' x2='745' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='734' y1='510.0' x2='756' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='745' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Válv. tanque 3</text>
+<line x1='745' y1='520' x2='745' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='745' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<circle cx='830' cy='150' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='830' y1='150' x2='830' y2='200' stroke='#111' stroke-width='1.6'/>
+<line x1='830' y1='200' x2='830' y2='212.0' stroke='#111' stroke-width='1.6'/>
+<line x1='830' y1='228.0' x2='830' y2='240' stroke='#111' stroke-width='1.6'/>
+<line x1='830' y1='228.0' x2='818.8' y2='212.8' stroke='#111' stroke-width='1.6'/>
+<text x='838' y='222' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>S33</text>
+<line x1='830' y1='240' x2='830' y2='300' stroke='#111' stroke-width='1.6'/>
+<circle cx='830' cy='304' r='4.5' fill='#fff' stroke='#111' stroke-width='1.4'/>
+<text x='822' y='290' font-size='9' text-anchor='end' font-weight='normal' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>X10:33</text>
+<line x1='830' y1='309' x2='830' y2='480' stroke='#111' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='830' y1='480' x2='830' y2='490.0' stroke='#111' stroke-width='1.6'/>
+<rect x='819.0' y='490.0' width='22' height='20' rx='0' fill='none' stroke='#111' stroke-width='1.6'/>
+<line x1='830' y1='510.0' x2='830' y2='520' stroke='#111' stroke-width='1.6'/>
+<line x1='819' y1='510.0' x2='841' y2='490.0' stroke='#111' stroke-width='1'/>
+<text x='830' y='545' font-size='9' text-anchor='middle' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Retrolavagem</text>
+<line x1='830' y1='520' x2='830' y2='640' stroke='#111' stroke-width='1.6'/>
+<circle cx='830' cy='640' r='3' fill='#111' stroke='#111' stroke-width='0'/>
+<rect x='110' y='460' width='750' height='100' rx='6' fill='none' stroke='#2e7d32' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='120' y='575' font-size='10' text-anchor='start' font-weight='normal' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>Painel de solenoides do cabeçal (comando hidráulico por microtubo até as válvulas dos setores)</text>
+<text x='90' y='690' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabo: multipolar 1,0 mm² (até 30 m) ou 1,5 mm² (até 60 m), um condutor por solenoide e</text>
+<text x='90' y='705' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>retorno comum dimensionado para 2 solenoides ao mesmo tempo (troca de setor).</text>
+<text x='90' y='720' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Um setor que abre várias válvulas usa UMA saída: ligue as solenoides em paralelo.</text>
+<text x='90' y='735' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Solenoides em Vcc: diodo 1N4007 em antiparalelo em cada bobina (na própria solenoide).</text>
+<text x='90' y='750' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Solenoides latch (pulso) não são compatíveis com esta versão.</text>
+<text x='900' y='90' font-size='13' text-anchor='start' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>Bornes de sensores da placa CPU</text>
+<rect x='900' y='106' width='560' height='26' rx='0' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='908' y='124' font-size='11' text-anchor='start' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>Borne</text>
+<text x='1018' y='124' font-size='11' text-anchor='start' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>Vias</text>
+<text x='1150' y='124' font-size='11' text-anchor='start' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>Liga em</text>
+<text x='1320' y='124' font-size='11' text-anchor='start' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>Cabo</text>
+<rect x='900' y='132' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='151' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J3 PRESSÃO</text>
+<text x='1018' y='151' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · AI</text>
+<text x='1150' y='151' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Transdutor 4–20 mA, 2 fios,</text>
+<text x='1150' y='166' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>após o filtro</text>
+<text x='1320' y='151' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>par trançado blindado 2×0,5</text>
+<rect x='900' y='178' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='197' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J4 CORRENTE</text>
+<text x='1018' y='197' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>TC1 · TC2</text>
+<text x='1150' y='197' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>SCT-013 numa fase do motor</text>
+<text x='1150' y='212' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(no quadro da bomba)</text>
+<text x='1320' y='197' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>cabo do TC, até 5 m</text>
+<rect x='900' y='224' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='243' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J5 RS485</text>
+<text x='1018' y='243' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · 0V · A · B</text>
+<text x='1150' y='243' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Sensor de temperatura e UR</text>
+<text x='1150' y='258' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>no abrigo (até 10 m)</text>
+<text x='1320' y='243' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>2 pares tranç. blind. 0,5 mm²</text>
+<rect x='900' y='270' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='289' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J6 1-WIRE</text>
+<text x='1018' y='289' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>3V3 · DQ · 0V</text>
+<text x='1150' y='289' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>DS18B20 (temp. reserva)</text>
+<text x='1150' y='304' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>no mesmo abrigo</text>
+<text x='1320' y='289' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>3 vias blindado 0,5 mm²</text>
+<rect x='900' y='316' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='335' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J7 CHUVA</text>
+<text x='1018' y='335' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · IN</text>
+<text x='1150' y='335' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Pluviômetro de báscula</text>
+<text x='1150' y='350' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(contato seco)</text>
+<text x='1320' y='335' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>2 vias 0,5 mm²</text>
+<rect x='900' y='362' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='381' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J8 ENTRADAS</text>
+<text x='1018' y='381' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · CONT · EMERG</text>
+<text x='1150' y='381' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Retorno K1 33-34 e</text>
+<text x='1150' y='396' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>emergência S0 21-22</text>
+<text x='1320' y='381' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>ver diagrama 02</text>
+<rect x='900' y='408' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='427' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J9 PAINEL</text>
+<text x='1018' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>flat 12 vias</text>
+<text x='1150' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>OLED, 3 botões e 3 LEDs</text>
+<text x='1150' y='442' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>na porta do quadro</text>
+<text x='1320' y='427' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>flat até 50 cm</text>
+<rect x='900' y='454' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='473' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J10 I2C OUT</text>
+<text x='1018' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>JST 6 vias</text>
+<text x='1150' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Placas de relés 1..3</text>
+<text x='1150' y='488' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(em cascata)</text>
+<text x='1320' y='473' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>até 30 cm entre placas</text>
+<text x='900' y='526' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Blindagens: ligadas ao PE só do lado do quadro.</text>
+<text x='900' y='541' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabos de sinal separados dos de 220 V (outro eletroduto</text>
+<text x='900' y='556' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>ou, no mínimo, 20 cm de distância).</text>
+<text x='900' y='571' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>RS485: resistor de terminação de 120 Ω ligado (jumper JP1)</text>
+<text x='900' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>na placa; o sensor no abrigo é o outro extremo.</text>
+<text x='900' y='601' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Entradas de campo com DPS de sinal quando o cabo</text>
+<text x='900' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sai do quadro (abrigo, pluviômetro, transdutor).</text>
+</svg>

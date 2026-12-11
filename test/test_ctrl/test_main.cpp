@@ -192,19 +192,19 @@ void test_fertirrigacao_avanco_injecao_limpeza() {
     TEST_ASSERT_TRUE(b.item(0).motivo & MOTIVO_MIN_FERT);
 
     b.ate(18, 2, 30);  // avanço, sem agitador ainda
-    TEST_ASSERT_FALSE(b.ligada(saidaAgitador(1)));
+    TEST_ASSERT_FALSE(b.ligada(saidaAgitador(b.cfg.geral, 1)));
     TEST_ASSERT_FALSE(b.ligada(SAIDA_INJETORA));
     b.ate(18, 3, 30);  // faltam menos de 2 min de água: agitador liga
-    TEST_ASSERT_TRUE(b.ligada(saidaAgitador(1)));
+    TEST_ASSERT_TRUE(b.ligada(saidaAgitador(b.cfg.geral, 1)));
     TEST_ASSERT_FALSE(b.ligada(SAIDA_INJETORA));
     b.ate(18, 6, 0);  // injetando
     TEST_ASSERT_TRUE(b.ligada(SAIDA_INJETORA));
-    TEST_ASSERT_TRUE(b.ligada(saidaTanque(1)));
-    TEST_ASSERT_FALSE(b.ligada(saidaTanque(0)));
-    TEST_ASSERT_TRUE(b.ligada(saidaAgitador(1)));
+    TEST_ASSERT_TRUE(b.ligada(saidaTanque(b.cfg.geral, 1)));
+    TEST_ASSERT_FALSE(b.ligada(saidaTanque(b.cfg.geral, 0)));
+    TEST_ASSERT_TRUE(b.ligada(saidaAgitador(b.cfg.geral, 1)));
     b.ate(18, 8, 0);  // limpeza: só água
     TEST_ASSERT_FALSE(b.ligada(SAIDA_INJETORA));
-    TEST_ASSERT_FALSE(b.ligada(saidaAgitador(1)));
+    TEST_ASSERT_FALSE(b.ligada(saidaAgitador(b.cfg.geral, 1)));
     TEST_ASSERT_TRUE(b.ligada(0));
 
     b.ate(18, 20, 0);
@@ -588,6 +588,45 @@ void test_intertravamento_nunca_violado_em_dez_dias() {
     TEST_ASSERT_TRUE(b.hw.segundosLigada[SAIDA_INJETORA] > 0);
 }
 
+void test_uma_placa_de_reles_com_saidas_auxiliares_configuradas() {
+    // Instalação pequena: 7 setores (S1..S7) e as auxiliares em S8..S16.
+    Bancada b(2);
+    ConfigGeral& g = b.cfg.geral;
+    g.saidaBomba = 7;
+    g.saidaInjetora = 8;
+    g.saidaTanque[0] = 9;
+    g.saidaTanque[1] = 10;
+    g.saidaTanque[2] = 11;
+    g.saidaAgitador[0] = 12;
+    g.saidaAgitador[1] = 13;
+    g.saidaAgitador[2] = 14;
+    g.saidaRetrolavagem = 15;
+    TEST_ASSERT_EQUAL_INT(0, validarConfig(b.cfg));
+    b.cfg.setores[1].tempoManualMin = 0;
+    b.agendarFert(1, 0, 60);
+    b.ligar();
+    b.ate(18, 1, 0);
+    TEST_ASSERT_TRUE(b.ligada(7));        // bomba em S8
+    TEST_ASSERT_FALSE(b.ligada(SAIDA_BOMBA));
+    b.ate(18, 5, 30);                     // setor 2 vem primeiro (fertirrigação): injeção após 5 min
+    TEST_ASSERT_TRUE(b.ligada(8));        // injetora em S9
+    TEST_ASSERT_TRUE(b.ligada(9));        // tanque 1 em S10
+    TEST_ASSERT_TRUE(b.ligada(12));       // agitador 1 em S13
+    b.ate(18, 40, 0);
+    TEST_ASSERT_TRUE(b.estadoFila() == EstadoFila::Concluida);
+    TEST_ASSERT_EQUAL_INT(0, b.hw.violacoes);
+
+    // Saída de setor em cima de uma auxiliar: o cadastro corrige para uma livre.
+    b.cfg.setores[0].saida = 7;
+    TEST_ASSERT_TRUE(validarConfig(b.cfg) > 0);
+    TEST_ASSERT_FALSE(saidaAuxiliar(g, b.cfg.setores[0].saida));
+    // Auxiliares repetidas voltam ao padrão.
+    g.saidaInjetora = g.saidaBomba;
+    validarConfig(b.cfg);
+    TEST_ASSERT_EQUAL_INT(SAIDA_BOMBA, g.saidaBomba);
+    TEST_ASSERT_EQUAL_INT(SAIDA_INJETORA, g.saidaInjetora);
+}
+
 int rodarTestes() {
     UNITY_BEGIN();
     RUN_TEST(test_fila_manual_roda_os_setores_em_ordem);
@@ -617,6 +656,7 @@ int rodarTestes() {
     RUN_TEST(test_sem_ur_usa_hargreaves_e_alarma);
     RUN_TEST(test_parada_longa_recomeca_solo_cheio);
     RUN_TEST(test_intertravamento_nunca_violado_em_dez_dias);
+    RUN_TEST(test_uma_placa_de_reles_com_saidas_auxiliares_configuradas);
     return UNITY_END();
 }
 

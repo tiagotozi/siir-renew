@@ -75,7 +75,8 @@ O software já garante:
 - bomba só com algum setor aberto;
 - injeção e retrolavagem só com a bomba ligada.
 
-No quadro real, ligue também em série:
+No quadro real, ligue também em série (detalhes no diagrama
+[02 · Comando da bomba](img/02_comando_bomba.svg) e em [QUADRO.md](QUADRO.md)):
 - a **bobina da injetora** depois de um contato auxiliar do contator da bomba (injetora só com bomba);
 - o **botão de emergência NF** no comando da bomba e da injetora, além da entrada do ESP32;
 - **varistores e TVS** nas entradas de campo; o pluviômetro e o TC têm cabos longos (H6).
@@ -100,5 +101,5 @@ Cada teste tem o resultado esperado. O controlador registra tudo em **Histórico
 | 12 | Parar e pular pelos botões | Botões físicos durante a fila | Parar desliga tudo; apertar de novo retoma; pular vai ao próximo setor |
 | 13 | Atualização pelo Wi-Fi | Configuração → Atualizar firmware | Para a irrigação, grava, reinicia e retoma |
 
-No PC, `pio test -e native` roda os mesmos cenários em simulação (27 testes do controle).
+No PC, `pio test -e native` roda os mesmos cenários em simulação (28 testes do controle).
 `pio run -e sim -t exec` roda 60 dias de clima real com cano rompido e queda de energia.

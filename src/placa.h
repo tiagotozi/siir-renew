@@ -1,4 +1,5 @@
-// Ligações da placa de bancada (ESP32 DevKit + módulos). Ajuste aqui para outra placa.
+// Ligações do ESP32. A placa própria (hardware/placa_cpu) usa exatamente estes pinos;
+// na bancada, os módulos são ligados nos mesmos pinos. Ajuste aqui para outra placa.
 //
 // Barramento I2C (SDA 21, SCL 22):
 //   0x20, 0x21, 0x22  MCP23017: 48 saídas (S1..S48) para módulos de relé
@@ -24,8 +25,10 @@ static const uint32_t I2C_FREQ = 400000;  // FRAM, DS3231, MCP23017 e OLED aceit
 static const uint8_t ENDERECOS_EXPANSORES[] = {0x20, 0x21, 0x22};
 static const int NUM_EXPANSORES = sizeof(ENDERECOS_EXPANSORES) / sizeof(ENDERECOS_EXPANSORES[0]);
 
-// A maioria dos módulos de relé chinês liga com nível baixo (ativo em 0).
-static const bool SAIDAS_ATIVO_BAIXO = true;
+// Placa de relés própria (hardware/placa_reles, ULN2803): 1 = liga o relé.
+// Módulos de relé prontos (bancada): a maioria liga com nível baixo (0).
+#define PLACA_PROPRIA 0
+static const bool SAIDAS_ATIVO_BAIXO = PLACA_PROPRIA ? false : true;
 
 // ---------------------------------------------------------------- relógio, FRAM, display
 static const uint8_t ENDERECO_DS3231 = 0x68;

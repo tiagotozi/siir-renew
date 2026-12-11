@@ -13,7 +13,8 @@ static const int MAX_APLICACOES = 48;
 static const int MAX_ITENS_FILA = 32;   // 24 setores + irrigações manuais
 static const int MAX_SAIDAS = 48;       // placa base (33) + expansão
 
-// Saídas fixas da placa base (índice 0 = S1). Os setores usam a saída do cadastro.
+// Saídas PADRÃO das funções auxiliares (índice 0 = S1). Todas são configuráveis no
+// cadastro (ConfigGeral); com uma só placa de relés, use por exemplo S9..S16.
 static const int SAIDA_BOMBA = 24;          // S25
 static const int SAIDA_INJETORA = 25;       // S26
 static const int SAIDA_TANQUE_0 = 26;       // S27..S29

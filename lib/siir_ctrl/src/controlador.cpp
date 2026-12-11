@@ -149,7 +149,7 @@ void Controlador::tick(uint32_t agora, bool relogioValido) {
     saidas_ = calcularSaidas();
     hw_.escreverSaidas(saidas_);
 
-    if (saidaLigada(saidas_, SAIDA_BOMBA)) {
+    if (saidaLigada(saidas_, cfg_.geral.saidaBomba)) {
         bombaSeg_ += dt;
         e_.bombaSegDesdeRetro += dt;
     } else {
@@ -823,31 +823,32 @@ void Controlador::salvarAgora() {
 Saidas Controlador::calcularSaidas() const {
     Saidas s = 0;
     if (entradas_.emergenciaAtiva) return 0;
+    const ConfigGeral& g = cfg_.geral;
 
     const ItemFila* it = itemAtual();
     if (estadoFila() == EstadoFila::Executando && it && situacao(*it) == SituacaoItem::EmAndamento) {
         ligarSaida(s, cfg_.setores[it->setor].saida);
-        ligarSaida(s, SAIDA_BOMBA);
+        ligarSaida(s, g.saidaBomba);
         if (trocaRestante_ > 0 && trocaSetorAnterior_ >= 0) ligarSaida(s, trocaSetorAnterior_);
-        if (retroRestante_ > 0) ligarSaida(s, SAIDA_RETROLAVAGEM);
+        if (retroRestante_ > 0) ligarSaida(s, g.saidaRetrolavagem);
 
         if (it->fertiliza() && it->tanque < MAX_TANQUES) {
             const ConfigTanque& tq = cfg_.tanques[it->tanque];
             if (fase(*it) == FaseItem::Injecao && injecaoPermitida()) {
-                ligarSaida(s, SAIDA_INJETORA);
-                ligarSaida(s, saidaTanque(it->tanque));
+                ligarSaida(s, g.saidaInjetora);
+                ligarSaida(s, saidaTanque(g, it->tanque));
             }
             // Agitador: liga antes da injeção e fica ligado (ou em ciclo) durante ela.
             if (precisaInjetar(*it) && fase(*it) == FaseItem::Agua) {
                 const uint32_t antes = segParaMin(tq.agitacaoAntesMin);
                 const uint32_t faltaAgua =
                     it->alvoFaseSeg > it->segFase ? it->alvoFaseSeg - it->segFase : 0;
-                if (faltaAgua <= antes) ligarSaida(s, saidaAgitador(it->tanque));
+                if (faltaAgua <= antes) ligarSaida(s, saidaAgitador(g, it->tanque));
             } else if (fase(*it) == FaseItem::Injecao) {
                 const uint32_t lig = segParaMin(tq.agitacaoLigadoMin);
                 const uint32_t des = segParaMin(tq.agitacaoDesligadoMin);
                 if (lig == 0 || des == 0 || (it->segFase % (lig + des)) < lig)
-                    ligarSaida(s, saidaAgitador(it->tanque));
+                    ligarSaida(s, saidaAgitador(g, it->tanque));
             }
         }
     }
@@ -857,12 +858,12 @@ Saidas Controlador::calcularSaidas() const {
     // bomba só com algum setor aberto; injeção e retrolavagem só com a bomba ligada.
     bool algumSetor = false;
     for (int i = 0; i < MAX_SETORES && !algumSetor; ++i)
-        algumSetor = saidaLigada(s, cfg_.setores[i].saida);
-    if (!algumSetor) desligarSaida(s, SAIDA_BOMBA);
-    if (!saidaLigada(s, SAIDA_BOMBA)) {
-        desligarSaida(s, SAIDA_INJETORA);
-        desligarSaida(s, SAIDA_RETROLAVAGEM);
-        for (int t = 0; t < MAX_TANQUES; ++t) desligarSaida(s, saidaTanque(t));
+        algumSetor = !saidaAuxiliar(g, cfg_.setores[i].saida) && saidaLigada(s, cfg_.setores[i].saida);
+    if (!algumSetor) desligarSaida(s, g.saidaBomba);
+    if (!saidaLigada(s, g.saidaBomba)) {
+        desligarSaida(s, g.saidaInjetora);
+        desligarSaida(s, g.saidaRetrolavagem);
+        for (int t = 0; t < MAX_TANQUES; ++t) desligarSaida(s, saidaTanque(g, t));
     }
     return s;
 }

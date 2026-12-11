@@ -79,6 +79,22 @@ const char* nomeMetodo(uint8_t m) {
     }
 }
 
+// Nome da saída conforme o cadastro (setor ou função auxiliar).
+void nomeSaida(const Config& c, int n, char* s, size_t tam) {
+    const ConfigGeral& g = c.geral;
+    if (n == g.saidaBomba) { snprintf(s, tam, "Bomba (S%d)", n + 1); return; }
+    if (n == g.saidaInjetora) { snprintf(s, tam, "Injetora (S%d)", n + 1); return; }
+    if (n == g.saidaRetrolavagem) { snprintf(s, tam, "Retrolavagem (S%d)", n + 1); return; }
+    for (int t = 0; t < MAX_TANQUES; ++t) {
+        if (n == g.saidaTanque[t]) { snprintf(s, tam, "Tanque %d (S%d)", t + 1, n + 1); return; }
+        if (n == g.saidaAgitador[t]) { snprintf(s, tam, "Agitador %d (S%d)", t + 1, n + 1); return; }
+    }
+    for (int i = 0; i < c.numSetores && i < MAX_SETORES; ++i) {
+        if (c.setores[i].saida == n) { snprintf(s, tam, "%s (S%d)", c.setores[i].nome, n + 1); return; }
+    }
+    snprintf(s, tam, "S%d", n + 1);
+}
+
 void enviarJson(JsonDocument& doc, int codigo = 200) {
     String s;
     serializeJson(doc, s);
@@ -182,8 +198,12 @@ void apiEstado() {
 
     JsonArray s = doc["saidas"].to<JsonArray>();
     const Saidas sd = c.saidas();
-    for (int i = 0; i < MAX_SAIDAS; ++i)
-        if (saidaLigada(sd, i)) s.add(i);
+    for (int i = 0; i < MAX_SAIDAS; ++i) {
+        if (!saidaLigada(sd, i)) continue;
+        char nome[40];
+        nomeSaida(sis->cfg, i, nome, sizeof(nome));
+        s.add(nome);
+    }
 
     JsonArray al = doc["alarmes"].to<JsonArray>();
     for (int i = 1; i < MAX_CODIGOS_ALARME; ++i) {

@@ -5,3 +5,8 @@
 .vscode/ipch
 __pycache__/
 *.pyc
+
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache

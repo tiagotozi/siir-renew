@@ -8,6 +8,14 @@ Wi-Fi do próprio controlador.
 
 - Especificação funcional v0: https://claude.ai/artifact/8QuyLTyeySSmuWo7CbPnDF
 - Montagem e testes de bancada: [docs/BANCADA.md](docs/BANCADA.md)
+- Quadro de automação (diagramas elétricos e material): [docs/QUADRO.md](docs/QUADRO.md)
+- Instalação na propriedade e comissionamento: [docs/INSTALACAO.md](docs/INSTALACAO.md)
+- Placas próprias (esquemáticos KiCad, regras de layout): [hardware/README.md](hardware/README.md)
+
+| Fase | Hardware | Guia |
+| --- | --- | --- |
+| Bancada | DevKit ESP32 + módulos prontos (relés, RTC, FRAM, MCP23017) | BANCADA |
+| Campo | Placa CPU + placas de 16 relés, `PLACA_PROPRIA 1` em `src/placa.h` | hardware, QUADRO, INSTALACAO |
 
 ## Comandos
 
@@ -30,10 +38,16 @@ lib/siir_ctrl/     controle, sem hardware: fila do dia, sequência dos setores,
 src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página
 src/sim/           simulador no PC (não entra no firmware)
 test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
-test/test_ctrl/    27 testes: controle com hardware simulado, segundo a segundo
+test/test_ctrl/    28 testes: controle com hardware simulado, segundo a segundo
 tools/             scripts que geram os pesos da rede e os dados de referência
-docs/              guia de bancada
+docs/              bancada, quadro elétrico, instalação; docs/img = diagramas
+hardware/          esquemáticos KiCad gerados por hardware/gerar_kicad.py
+tools/desenhos/    gerador dos diagramas (python tools/desenhos/gerar_diagramas.py)
 ```
+
+As saídas da bomba, injetora, tanques, agitadores e retrolavagem são configuráveis
+(Configuração → Saídas das funções auxiliares). O padrão é S25..S33; com uma placa de relés
+só, use S9..S16 e os setores em S1..S8.
 
 A lógica fica toda em `lib/`, sem nenhuma chamada ao Arduino. Por isso os mesmos arquivos
 rodam no ESP32, nos testes e no simulador.

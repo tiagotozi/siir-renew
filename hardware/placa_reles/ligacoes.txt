@@ -1,0 +1,91 @@
+Ligacoes da Controlador de irrigacao - placa de 16 reles (I2C) (rede: componente.pino)
+
++24V                   J1.1 J2.1 C1.1 D1.1 U2.10 U3.10 R5.1 R6.1 R7.1 R8.1 R9.1 R10.1 R11.1 R12.1 R13.1 R14.1 R15.1 R16.1 R17.1 R18.1 R19.1 R20.1 K1.5 K2.5 K3.5 K4.5 K5.5 K6.5 K7.5 K8.5 K9.5 K10.5 K11.5 K12.5 K13.5 K14.5 K15.5 K16.5
++3V3                   J1.3 J2.3 C2.1 U1.9 R1.1 JP1.2 JP2.2 JP3.2
+A0                     U1.15 R2.1 JP1.1
+A1                     U1.16 R3.1 JP2.1
+A2                     U1.17 R4.1 JP3.1
+BOB1                   U2.18 D2.1 K1.2
+BOB10                  U3.17 D11.1 K10.2
+BOB11                  U3.16 D12.1 K11.2
+BOB12                  U3.15 D13.1 K12.2
+BOB13                  U3.14 D14.1 K13.2
+BOB14                  U3.13 D15.1 K14.2
+BOB15                  U3.12 D16.1 K15.2
+BOB16                  U3.11 D17.1 K16.2
+BOB2                   U2.17 D3.1 K2.2
+BOB3                   U2.16 D4.1 K3.2
+BOB4                   U2.15 D5.1 K4.2
+BOB5                   U2.14 D6.1 K5.2
+BOB6                   U2.13 D7.1 K6.2
+BOB7                   U2.12 D8.1 K7.2
+BOB8                   U2.11 D9.1 K8.2
+BOB9                   U3.18 D10.1 K9.2
+COM1                   K1.1 J3.1
+COM10                  K10.1 J12.1
+COM11                  K11.1 J13.1
+COM12                  K12.1 J14.1
+COM13                  K13.1 J15.1
+COM14                  K14.1 J16.1
+COM15                  K15.1 J17.1
+COM16                  K16.1 J18.1
+COM2                   K2.1 J4.1
+COM3                   K3.1 J5.1
+COM4                   K4.1 J6.1
+COM5                   K5.1 J7.1
+COM6                   K6.1 J8.1
+COM7                   K7.1 J9.1
+COM8                   K8.1 J10.1
+COM9                   K9.1 J11.1
+GND                    J1.2 J1.6 J2.2 J2.6 C1.2 D1.2 C2.2 U1.10 R2.2 R3.2 R4.2 U2.9 U3.9
+GPA0                   U1.21 U2.1
+GPA1                   U1.22 U2.2
+GPA2                   U1.23 U2.3
+GPA3                   U1.24 U2.4
+GPA4                   U1.25 U2.5
+GPA5                   U1.26 U2.6
+GPA6                   U1.27 U2.7
+GPA7                   U1.28 U2.8
+GPB0                   U1.1 U3.1
+GPB1                   U1.2 U3.2
+GPB2                   U1.3 U3.3
+GPB3                   U1.4 U3.4
+GPB4                   U1.5 U3.5
+GPB5                   U1.6 U3.6
+GPB6                   U1.7 U3.7
+GPB7                   U1.8 U3.8
+LEDR1                  R5.2 D2.2
+LEDR10                 R14.2 D11.2
+LEDR11                 R15.2 D12.2
+LEDR12                 R16.2 D13.2
+LEDR13                 R17.2 D14.2
+LEDR14                 R18.2 D15.2
+LEDR15                 R19.2 D16.2
+LEDR16                 R20.2 D17.2
+LEDR2                  R6.2 D3.2
+LEDR3                  R7.2 D4.2
+LEDR4                  R8.2 D5.2
+LEDR5                  R9.2 D6.2
+LEDR6                  R10.2 D7.2
+LEDR7                  R11.2 D8.2
+LEDR8                  R12.2 D9.2
+LEDR9                  R13.2 D10.2
+NA1                    K1.3 J3.2
+NA10                   K10.3 J12.2
+NA11                   K11.3 J13.2
+NA12                   K12.3 J14.2
+NA13                   K13.3 J15.2
+NA14                   K14.3 J16.2
+NA15                   K15.3 J17.2
+NA16                   K16.3 J18.2
+NA2                    K2.3 J4.2
+NA3                    K3.3 J5.2
+NA4                    K4.3 J6.2
+NA5                    K5.3 J7.2
+NA6                    K6.3 J8.2
+NA7                    K7.3 J9.2
+NA8                    K8.3 J10.2
+NA9                    K9.3 J11.2
+RESET                  U1.18 R1.2
+SCL                    J1.5 J2.5 U1.12
+SDA                    J1.4 J2.4 U1.13

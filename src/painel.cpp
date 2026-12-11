@@ -76,7 +76,7 @@ void Painel::atualizar() {
     lerBotoes();
 
     const bool alarme = c_.alarmes().algumAtivo();
-    const bool irrigando = saidaLigada(c_.saidas(), SAIDA_BOMBA);
+    const bool irrigando = saidaLigada(c_.saidas(), c_.config().geral.saidaBomba);
     const EstadoFila ef = c_.estadoFila();
     const bool critico = ef == EstadoFila::Suspensa || ef == EstadoFila::Emergencia;
     const bool pisca = (millis() / 500) % 2;

@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
     printf("\nTotal aplicado (min): S1 %.0f  S2 %.0f  S3 %.0f  S4 %.0f\n", totalMin[0], totalMin[1],
            totalMin[2], totalMin[3]);
     printf("Injetora ligada: %u s | Retrolavagens: %d | Falhas de setor: %d | Nao atendidos: %d\n",
-           hw.segundosLigada[SAIDA_INJETORA], reg.contar(TipoEvento::RetrolavagemIniciada),
+           hw.segundosLigada[cfg.geral.saidaInjetora], reg.contar(TipoEvento::RetrolavagemIniciada),
            reg.contar(TipoEvento::SetorFalha), reg.contar(TipoEvento::SetorNaoAtendido));
     printf("Fertirrigacao feita no setor 1: ");
     for (int a = 0; a < MAX_APLICACOES; ++a)

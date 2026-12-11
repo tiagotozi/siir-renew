@@ -87,14 +87,41 @@ int validarConfig(Config& c) {
         ++n;
     }
 
+    // Saídas auxiliares: dentro da faixa e sem repetição.
+    uint8_t* aux[] = {&g.saidaBomba, &g.saidaInjetora, &g.saidaTanque[0], &g.saidaTanque[1],
+                      &g.saidaTanque[2], &g.saidaAgitador[0], &g.saidaAgitador[1], &g.saidaAgitador[2],
+                      &g.saidaRetrolavagem};
+    const uint8_t padrao[] = {SAIDA_BOMBA, SAIDA_INJETORA, SAIDA_TANQUE_0, SAIDA_TANQUE_0 + 1,
+                              SAIDA_TANQUE_0 + 2, SAIDA_AGITADOR_0, SAIDA_AGITADOR_0 + 1,
+                              SAIDA_AGITADOR_0 + 2, SAIDA_RETROLAVAGEM};
+    const int nAux = sizeof(padrao) / sizeof(padrao[0]);
+    bool repetida = false;
+    for (int i = 0; i < nAux; ++i) {
+        if (*aux[i] >= MAX_SAIDAS) repetida = true;
+        for (int j = 0; j < i; ++j)
+            if (*aux[i] == *aux[j]) repetida = true;
+    }
+    if (repetida) {
+        for (int i = 0; i < nAux; ++i) *aux[i] = padrao[i];
+        ++n;
+    }
+
     n += limitarInt<uint8_t>(c.numSetores, 1, MAX_SETORES);
     for (int i = 0; i < MAX_SETORES; ++i) {
         ConfigSetor& s = c.setores[i];
         terminarTexto(s.nome, sizeof(s.nome));
         n += limitarInt<uint8_t>(s.saida, 0, MAX_SAIDAS - 1);
-        if (s.saida >= SAIDA_BOMBA && s.saida <= SAIDA_RETROLAVAGEM) {
-            // S25..S33 são da bomba, injeção, tanques, agitadores e retrolavagem.
-            s.saida = static_cast<uint8_t>(i);
+        if (i < c.numSetores && saidaAuxiliar(g, s.saida)) {
+            // A saída é de uma função auxiliar: usa a primeira livre.
+            for (int k = 0; k < MAX_SAIDAS; ++k) {
+                bool usada = saidaAuxiliar(g, k);
+                for (int j = 0; j < c.numSetores && !usada; ++j)
+                    usada = j != i && c.setores[j].saida == k;
+                if (!usada) {
+                    s.saida = static_cast<uint8_t>(k);
+                    break;
+                }
+            }
             ++n;
         }
         if (s.modo != ModoManejo::Gatilho && s.modo != ModoManejo::TurnoFixo) {
@@ -143,6 +170,13 @@ int validarConfig(Config& c) {
         if (ap.id >= c.proximoIdAplicacao) c.proximoIdAplicacao = static_cast<uint16_t>(ap.id + 1);
     }
     return n;
+}
+
+bool saidaAuxiliar(const ConfigGeral& g, int n) {
+    if (n == g.saidaBomba || n == g.saidaInjetora || n == g.saidaRetrolavagem) return true;
+    for (int t = 0; t < MAX_TANQUES; ++t)
+        if (n == g.saidaTanque[t] || n == g.saidaAgitador[t]) return true;
+    return false;
 }
 
 ParametrosSetor parametrosBalanco(const ConfigSetor& s, const ConfigGeral& g) {

@@ -57,6 +57,13 @@ struct ConfigGeral {
     uint8_t diasMaxPendente = 3;           // fertirrigação pendente expira depois disso
     bool modoManual = false;               // fila com tempo fixo por setor (H7)
 
+    // Saídas das funções auxiliares (índice 0 = S1).
+    uint8_t saidaBomba = SAIDA_BOMBA;
+    uint8_t saidaInjetora = SAIDA_INJETORA;
+    uint8_t saidaTanque[MAX_TANQUES] = {SAIDA_TANQUE_0, SAIDA_TANQUE_0 + 1, SAIDA_TANQUE_0 + 2};
+    uint8_t saidaAgitador[MAX_TANQUES] = {SAIDA_AGITADOR_0, SAIDA_AGITADOR_0 + 1, SAIDA_AGITADOR_0 + 2};
+    uint8_t saidaRetrolavagem = SAIDA_RETROLAVAGEM;
+
     ConfigSensores sensores;
 };
 
@@ -125,7 +132,9 @@ int validarConfig(Config& c);
 ParametrosSetor parametrosBalanco(const ConfigSetor& s, const ConfigGeral& g);
 
 // Saída física de cada função auxiliar.
-inline int saidaTanque(int tanque) { return SAIDA_TANQUE_0 + tanque; }
-inline int saidaAgitador(int tanque) { return SAIDA_AGITADOR_0 + tanque; }
+inline int saidaTanque(const ConfigGeral& g, int tanque) { return g.saidaTanque[tanque]; }
+inline int saidaAgitador(const ConfigGeral& g, int tanque) { return g.saidaAgitador[tanque]; }
+// true se a saída "n" é de alguma função auxiliar (bomba, injeção, tanques...).
+bool saidaAuxiliar(const ConfigGeral& g, int n);
 
 }  // namespace siir

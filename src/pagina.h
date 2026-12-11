@@ -141,6 +141,10 @@ summary{font-weight:600;cursor:pointer}
 
 <section id="aba-config" class="aba">
  <div id="formConfig">Carregando...</div>
+ <div class="card"><h2>Cadastro em arquivo</h2><p class="fraco">Guarde uma cópia depois da instalação ou copie a configuração para outro controlador.</p>
+  <div class="botoes"><a class="botao" href="/api/config" download="config.json">Baixar cadastro</a>
+  <button class="sec" onclick="$('arquivoCfg').click()">Carregar cadastro</button></div>
+  <input type="file" id="arquivoCfg" accept=".json" style="display:none" onchange="carregarArquivoCfg(this)"></div>
  <div class="card"><h2>Relógio</h2><p class="fraco" id="infoRelogio"></p>
   <div class="botoes"><button onclick="acertarHora()">Acertar pela hora do celular</button></div></div>
  <div class="card"><h2>Rede Wi-Fi do controlador</h2>
@@ -169,9 +173,8 @@ const NOME_SIT={pendente:'Na fila',em_andamento:'Irrigando',concluido:'Concluíd
 const METODO={rede_neural:'rede neural',hargreaves:'Hargreaves (sem UR)',media_mensal:'média do mês',indisponivel:'sem dados'};
 function aviso(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3500)}
 function mmss(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return(h?h+'h ':'')+String(m).padStart(h?2:1,'0')+'min '+String(ss).padStart(2,'0')+'s'}
-function min(s){return (s/60).toFixed(s<600?1:0)+' min'}
+function min(s){return s<=0?'0 min':n(s/60,s<600?1:0)+' min'}
 function n(v,d){return (v==null||isNaN(v))?'--':Number(v).toFixed(d).replace('.',',')}
-function nomeSaida(i){if(i<24)return 'S'+(i+1);return {24:'Bomba',25:'Injetora',26:'Tanque 1',27:'Tanque 2',28:'Tanque 3',29:'Agitador 1',30:'Agitador 2',31:'Agitador 3',32:'Retrolavagem'}[i]||('S'+(i+1))}
 async function get(u){const r=await fetch(u,{cache:'no-store'});return r.json()}
 async function post(u,o){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});const j=await r.json();aviso(j.ok?(j.mensagem||'Feito'):(j.mensagem||'Não foi possível'));return j}catch(e){aviso('Sem resposta do controlador');return {ok:false}}}
 async function cmd(o){await post('/api/comando',o);atualizar();if(aba==='hoje')carregarFila()}
@@ -198,7 +201,7 @@ async function atualizar(){
  $('pressao').innerHTML=en.pressaoOk?n(en.pressaoBar,2)+' bar':'<span class="erro">sem sinal</span>';
  $('corrente').innerHTML=en.correnteOk?n(en.correnteA,1)+' A':'<span class="erro">sem sinal</span>';
  $('contator').textContent=en.contator?'ligado':'desligado';
- $('saidas').textContent=e.saidas.length?e.saidas.map(nomeSaida).join(', '):'nenhuma';
+ $('saidas').textContent=e.saidas.length?e.saidas.join(', '):'nenhuma';
  const c=e.clima;
  $('temp').innerHTML=c.tempOk?n(c.temp,1)+' °C':(c.reservaOk?n(c.reserva,1)+' °C <span class="aviso">(reserva)</span>':'<span class="erro">sem sensor</span>');
  $('ur').innerHTML=c.urOk?n(c.ur,0)+' %':'<span class="erro">sem sensor</span>';
@@ -273,6 +276,8 @@ const CAMPOS_GERAL=[['nome','Nome da propriedade','text'],['latitude','Latitude 
 ['usaCorrente','Usar sensor de corrente (bomba a seco)','bool'],['correnteMinA','Corrente mínima da bomba (A)','num'],['tempoBombaSecoSeg','Corrente baixa por (s) = bomba a seco','int'],
 ['usaRetornoContator','Usar retorno do contator','bool'],['tempoRetornoContatorSeg','Sem retorno do contator por (s)','int'],['sobreposicaoSeg','Sobreposição na troca de setor (s)','int'],
 ['retroIntervaloHoras','Retrolavagem a cada (h de bomba; 0 = desligada)','num'],['retroDuracaoSeg','Duração da retrolavagem (s)','int'],['paradaLongaDias','Parada longa: recomeçar solo cheio após (dias)','int'],['diasMaxPendente','Fertirrigação pendente vence após (dias)','int']];
+const CAMPOS_SAIDAS=[['saidaBomba','Bomba principal','saida'],['saidaInjetora','Bomba injetora','saida'],['saidaTanque1','Válvula do tanque 1','saida'],['saidaTanque2','Válvula do tanque 2','saida'],['saidaTanque3','Válvula do tanque 3','saida'],
+['saidaAgitador1','Agitador 1','saida'],['saidaAgitador2','Agitador 2','saida'],['saidaAgitador3','Agitador 3','saida'],['saidaRetrolavagem','Retrolavagem','saida']];
 const CAMPOS_SENSORES=[['pressaoFundoEscalaBar','Transdutor: pressão em 20 mA (bar)','num'],['correnteAmperePorVolt','Sensor de corrente: A por V','num'],['modbusEndereco','Sensor de clima: endereço Modbus','int'],['modbusFuncao','Função Modbus (3 ou 4)','int'],['modbusRegistroTemp','Registro da temperatura','int'],['modbusRegistroUr','Registro da UR','int'],['modbusEscala','Escala (valor bruto × escala)','num'],['modbusBaud','Velocidade (baud)','int']];
 const CAMPOS_SETOR=[['nome','Nome','text'],['ativo','Ativo','bool'],['saida','Saída (S1 = 1)','saida'],['modo','Manejo','modo'],['intervaloTurnoDias','Turno fixo: a cada (dias)','int'],['tempoMaximoMin','Tempo máximo (min)','num'],['tempoManualMin','Tempo no modo manual (min)','num'],
 ['cc','Capacidade de campo (%)','num'],['pmp','Ponto de murcha (%)','num'],['ds','Densidade do solo (g/cm³)','num'],['z','Profundidade da raiz (cm)','num'],['f','Fator f','num'],['ei','Eficiência (0 a 1)','num'],
@@ -288,6 +293,7 @@ function lerCampo(id,tipo){const el=$(id);if(!el)return undefined;if(tipo==='boo
 async function carregarConfig(){
  cfg=await get('/api/config');const g=cfg.geral;
  let h='<div class="card"><h2>Geral</h2><div class="grade">'+CAMPOS_GERAL.map(c=>campo('g_'+c[0],c[1],c[2],g[c[0]])).join('')+'</div></div>';
+ h+='<div class="card"><h2>Saídas das funções auxiliares</h2><p class="fraco">Número da saída (S1 = 1). Padrão: S25 a S33. Com uma placa de relés só, use S9 a S16 e os setores em S1 a S8.</p><div class="grade">'+CAMPOS_SAIDAS.map(c=>campo('a_'+c[0],c[1],c[2],g[c[0]])).join('')+'</div></div>';
  h+='<div class="card"><h2>Sensores</h2><div class="grade">'+CAMPOS_SENSORES.map(c=>campo('s_'+c[0],c[1],c[2],g.sensores[c[0]])).join('')+'</div></div>';
  h+='<div class="card"><h2>Setores</h2>'+campo('numSetores','Número de setores instalados','int',cfg.numSetores);
  h+=cfg.setores.slice(0,cfg.numSetores).map((s,i)=>'<details><summary>'+s.nome+(s.ativo?'':' (pausado)')+'</summary><div class="grade">'+CAMPOS_SETOR.map(c=>campo('st'+i+'_'+c[0],c[1],c[2],s[c[0]])).join('')+'</div></details>').join('')+'</div>';
@@ -302,12 +308,17 @@ async function salvarConfig(){
  const o={geral:{sensores:{}},setores:[],tanques:[],kc:{idadeMaxMeses:[],valores:[]}};
  CAMPOS_GERAL.forEach(c=>{const v=lerCampo('g_'+c[0],c[2]);if(v!==undefined)o.geral[c[0]]=v});
  CAMPOS_SENSORES.forEach(c=>{const v=lerCampo('s_'+c[0],c[2]);if(v!==undefined)o.geral.sensores[c[0]]=v});
+ CAMPOS_SAIDAS.forEach(c=>{const v=lerCampo('a_'+c[0],c[2]);if(v!==undefined)o.geral[c[0]]=v});
  const ns=lerCampo('numSetores','int');if(ns)o.numSetores=ns;
  cfg.setores.forEach((s,i)=>{const x={};if(i<cfg.numSetores)CAMPOS_SETOR.forEach(c=>{const v=lerCampo('st'+i+'_'+c[0],c[2]);if(v!==undefined)x[c[0]]=v});
   if(i>=cfg.numSetores&&ns&&i<ns)x.ativo=true;o.setores.push(x)});
  cfg.tanques.forEach((t,i)=>{const x={};CAMPOS_TANQUE.forEach(c=>{const v=lerCampo('tq'+i+'_'+c[0],c[2]);if(v!==undefined)x[c[0]]=v});o.tanques.push(x)});
  for(let f=0;f<cfg.kc.valores.length;f++){o.kc.idadeMaxMeses.push(parseInt($('kci'+f).value));const l=[];for(let m=0;m<12;m++)l.push(parseFloat($('kc'+f+'_'+m).value.replace(',','.')));o.kc.valores.push(l)}
  const r=await post('/api/config',o);if(r.ok){setoresNomes=[];carregarConfig();carregarNomes()}}
+function carregarArquivoCfg(el){const f=el.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{let o;try{o=JSON.parse(r.result)}catch(e){return aviso('Arquivo inválido')}
+  if(!confirm('Substituir o cadastro atual pelo do arquivo?'))return;const j=await post('/api/config',o);if(j.ok){carregarConfig();carregarNomes()}el.value=''};
+ r.readAsText(f)}
 function salvarWifi(){post('/api/wifi',{ssid:$('wifiSsid').value,senha:$('wifiSenha').value})}
 function enviarFirmware(){const f=$('arquivoFw').files[0];if(!f)return aviso('Escolha o arquivo firmware.bin');
  if(!confirm('A irrigação vai parar durante a atualização. Continuar?'))return;
