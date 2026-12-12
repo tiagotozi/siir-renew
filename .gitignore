@@ -13,3 +13,6 @@ fp-info-cache
 
 # resultados dos scripts do Windows
 tools/windows/saida/
+
+# roteador compilado
+hardware/pcb/*.so

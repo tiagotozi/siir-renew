@@ -21,22 +21,22 @@ BOB6                   U2.13 D7.1 K6.2
 BOB7                   U2.12 D8.1 K7.2
 BOB8                   U2.11 D9.1 K8.2
 BOB9                   U3.18 D10.1 K9.2
-COM1                   K1.1 RV1.1 J3.1
-COM10                  K10.1 RV10.1 J12.1
-COM11                  K11.1 RV11.1 J13.1
-COM12                  K12.1 RV12.1 J14.1
-COM13                  K13.1 RV13.1 J15.1
-COM14                  K14.1 RV14.1 J16.1
-COM15                  K15.1 RV15.1 J17.1
-COM16                  K16.1 RV16.1 J18.1
-COM2                   K2.1 RV2.1 J4.1
-COM3                   K3.1 RV3.1 J5.1
-COM4                   K4.1 RV4.1 J6.1
-COM5                   K5.1 RV5.1 J7.1
-COM6                   K6.1 RV6.1 J8.1
-COM7                   K7.1 RV7.1 J9.1
-COM8                   K8.1 RV8.1 J10.1
-COM9                   K9.1 RV9.1 J11.1
+COM1                   K1.1 RV1.1 J3.2
+COM10                  K10.1 RV10.1 J12.2
+COM11                  K11.1 RV11.1 J13.2
+COM12                  K12.1 RV12.1 J14.2
+COM13                  K13.1 RV13.1 J15.2
+COM14                  K14.1 RV14.1 J16.2
+COM15                  K15.1 RV15.1 J17.2
+COM16                  K16.1 RV16.1 J18.2
+COM2                   K2.1 RV2.1 J4.2
+COM3                   K3.1 RV3.1 J5.2
+COM4                   K4.1 RV4.1 J6.2
+COM5                   K5.1 RV5.1 J7.2
+COM6                   K6.1 RV6.1 J8.2
+COM7                   K7.1 RV7.1 J9.2
+COM8                   K8.1 RV8.1 J10.2
+COM9                   K9.1 RV9.1 J11.2
 GND                    J1.2 J1.4 J1.7 J2.2 J2.4 J2.7 C1.2 D1.2 C2.2 C3.2 U1.10 C4.2 R2.2 R3.2 R4.2 U2.9 U3.9
 GPA0                   U1.21 U2.1
 GPA1                   U1.22 U2.2
@@ -70,22 +70,22 @@ LEDR6                  R10.2 D7.2
 LEDR7                  R11.2 D8.2
 LEDR8                  R12.2 D9.2
 LEDR9                  R13.2 D10.2
-NA1                    K1.3 RV1.2 J3.2
-NA10                   K10.3 RV10.2 J12.2
-NA11                   K11.3 RV11.2 J13.2
-NA12                   K12.3 RV12.2 J14.2
-NA13                   K13.3 RV13.2 J15.2
-NA14                   K14.3 RV14.2 J16.2
-NA15                   K15.3 RV15.2 J17.2
-NA16                   K16.3 RV16.2 J18.2
-NA2                    K2.3 RV2.2 J4.2
-NA3                    K3.3 RV3.2 J5.2
-NA4                    K4.3 RV4.2 J6.2
-NA5                    K5.3 RV5.2 J7.2
-NA6                    K6.3 RV6.2 J8.2
-NA7                    K7.3 RV7.2 J9.2
-NA8                    K8.3 RV8.2 J10.2
-NA9                    K9.3 RV9.2 J11.2
+NA1                    K1.3 RV1.2 J3.1
+NA10                   K10.3 RV10.2 J12.1
+NA11                   K11.3 RV11.2 J13.1
+NA12                   K12.3 RV12.2 J14.1
+NA13                   K13.3 RV13.2 J15.1
+NA14                   K14.3 RV14.2 J16.1
+NA15                   K15.3 RV15.2 J17.1
+NA16                   K16.3 RV16.2 J18.1
+NA2                    K2.3 RV2.2 J4.1
+NA3                    K3.3 RV3.2 J5.1
+NA4                    K4.3 RV4.2 J6.1
+NA5                    K5.3 RV5.2 J7.1
+NA6                    K6.3 RV6.2 J8.1
+NA7                    K7.3 RV7.2 J9.1
+NA8                    K8.3 RV8.2 J10.1
+NA9                    K9.3 RV9.2 J11.1
 SCL                    J1.6 J2.6 U1.12
 SDA                    J1.5 J2.5 U1.13
 ~RST                   J1.8 J2.8 U1.18 R1.2 C4.1

@@ -21,23 +21,23 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;D8;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 7 ligada
 1;D9;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 8 ligada
 1;J1;ENTRADA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias da placa CPU (ou da placa anterior)
-1;J10;SAIDA 8;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J11;SAIDA 9;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J12;SAIDA 10;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J13;SAIDA 11;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J14;SAIDA 12;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J15;SAIDA 13;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J16;SAIDA 14;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J17;SAIDA 15;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J18;SAIDA 16;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J10;SAIDA 8;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J11;SAIDA 9;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J12;SAIDA 10;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J13;SAIDA 11;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J14;SAIDA 12;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J15;SAIDA 13;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J16;SAIDA 14;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J17;SAIDA 15;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J18;SAIDA 16;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J2;SAIDA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias para a proxima placa
-1;J3;SAIDA 1;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J4;SAIDA 2;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J5;SAIDA 3;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J6;SAIDA 4;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
-1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: COM e NA
+1;J3;SAIDA 1;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J4;SAIDA 2;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J5;SAIDA 3;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J6;SAIDA 4;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;JP1;END A0;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A0 em 1
 1;JP2;END A1;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A1 em 1
 1;JP3;END A2;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A2 em 1

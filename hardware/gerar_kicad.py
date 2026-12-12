@@ -104,6 +104,7 @@ SIMB = {
     "SW": dois("BOTAO", "SW"),
     "BAT": Simbolo("CR2032", [("1", "+")], [("2", "-")], 7.62, "BT"),
     "H": Simbolo("FURO", [("1", "~")], [], 5.08, "H", nomes_pinos=False),
+    "HNP": Simbolo("FURO_NP", [], [], 5.08, "H", nomes_pinos=False),
     "BAT54S": Simbolo("BAT54S", [("3", "COM")], [("1", "A(GND)"), ("2", "K(3V3)")], 10.16, "D"),
     "SM712": Simbolo("SM712", [("1", "IO1"), ("2", "IO2")], [("3", "GND")], 10.16, "D"),
     "ESP32": Simbolo("ESP32-WROOM-32E",
@@ -178,6 +179,7 @@ FP = {
     "XH6": "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical",
     "SW": "Button_Switch_THT:SW_PUSH_6mm", "SJ": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
     "RELE": "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C", "FURO": "MountingHole:MountingHole_3.2mm_M3_Pad",
+    "FURO_NP": "MountingHole:MountingHole_3.2mm_M3",
     "ESP32UE": "RF_Module:ESP32-WROOM-32UE", "SOT23_5": "Package_TO_SOT_SMD:SOT-23-5",
     "SOT223": "Package_TO_SOT_SMD:SOT-223-3_TabPin2", "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "DCDC": "Converter_DCDC:Converter_DCDC_Murata_MEE1SxxxxSC_THT",
@@ -318,7 +320,7 @@ class Placa:
         # lista de materiais agrupada
         grupos = {}
         for p in self.partes:
-            if p["simb"].nome == "FURO":
+            if p["simb"].nome.startswith("FURO"):
                 continue
             k = (p["valor"], p["fp"], p["desc"])
             grupos.setdefault(k, []).append(p["ref"])
@@ -548,11 +550,11 @@ def placa_reles():
                   "Rele 24 V, contato 10 A 250 Vca")
             P.add(f"RV{k}", "MOV", "S07K275 (NAO MONTAR)", "MOV", {"1": f"COM{k}", "2": f"NA{k}"},
                   "Varistor no contato: montar so se a saida comandar bobina de 127/220 Vca sem supressor")
-            P.add(f"J{2 + k}", conector(2), f"SAIDA {k}", "PLUG2", {"1": f"COM{k}", "2": f"NA{k}"},
-                  "Borne plugavel 5,08 mm: COM e NA")
+            P.add(f"J{2 + k}", conector(2), f"SAIDA {k}", "PLUG2", {"1": f"NA{k}", "2": f"COM{k}"},
+                  "Borne plugavel 5,08 mm: 1 NA, 2 COM")
     P.bloco("FIXACAO")
     for i in range(4):
-        P.add(f"H{i + 1}", "H", "M3", "FURO", {"1": None}, "Furo de fixacao")
+        P.add(f"H{i + 1}", "HNP", "M3", "FURO_NP", {}, "Furo de fixacao sem cobre (longe do 220 V)")
     return P
 
 
