@@ -155,11 +155,19 @@ no Windows, `tools/windows/verificar_kicad.bat` roda o ERC e o DRC do próprio K
 paridade com o esquemático e preenchimento das zonas). Os resultados ficam em
 `tools/windows/saida/`.
 
+Última conferência, no KiCad 10.0.8:
+
+- ERC sem nenhuma violação nas duas placas;
+- DRC sem erro, sem item desconectado e sem diferença com o esquemático, incluindo a regra de 5 mm
+  de escoamento do 220 V;
+- sobram só avisos de serigrafia: texto sobre texto, texto sobre pad e o desenho do relé cortado
+  pelas fresas. A fábrica apara a serigrafia nesses pontos.
+
 ### Gerar de novo
 
 ```
 python hardware/gerar_kicad.py        # esquemáticos, biblioteca de símbolos, lista de materiais
-python hardware/gerar_pcb.py          # posiciona e roteia as duas placas (uns 5 min cada)
+python hardware/gerar_pcb.py          # posiciona e roteia as duas placas (10 a 20 min cada)
 python hardware/gerar_pcb.py cpu      # só a CPU (ou: reles)
 ```
 
