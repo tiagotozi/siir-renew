@@ -313,9 +313,21 @@ class Placa:
         sch.append(")")
         with open(os.path.join(pasta, self.nome + ".kicad_sch"), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(sch))
-        with open(os.path.join(pasta, self.nome + ".kicad_pro"), "w", encoding="utf-8", newline="\n") as f:
-            f.write('{\n  "meta": {\n    "filename": "%s.kicad_pro",\n    "version": 1\n  },\n'
-                    '  "sheets": [\n    [\n      "%s",\n      "Root"\n    ]\n  ]\n}\n' % (self.nome, raiz))
+        # projeto: mantém o que o gerar_pcb.py gravou (classes de rede, regras) e atualiza a folha
+        caminho_pro = os.path.join(pasta, self.nome + ".kicad_pro")
+        pro = {}
+        if os.path.exists(caminho_pro):
+            import json
+            try:
+                pro = json.load(open(caminho_pro, encoding="utf-8"))
+            except ValueError:
+                pro = {}
+        pro["meta"] = {"filename": self.nome + ".kicad_pro", "version": 1}
+        pro["sheets"] = [[raiz, "Root"]]
+        with open(caminho_pro, "w", encoding="utf-8", newline="\n") as f:
+            import json
+            json.dump(pro, f, indent=2, ensure_ascii=False)
+            f.write("\n")
 
         # lista de materiais agrupada
         grupos = {}
