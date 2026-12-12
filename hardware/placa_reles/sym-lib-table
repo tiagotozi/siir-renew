@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "siir")(type "KiCad")(uri "${KIPRJMOD}/siir.kicad_sym")(options "")(descr "Simbolos gerados por hardware/gerar_kicad.py"))
+)

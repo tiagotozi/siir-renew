@@ -44,6 +44,10 @@ def prop(nome, valor, x, y, oculto=False):
 
 
 # =============================================================================== símbolos
+# footprints que a biblioteca do KiCad já marca "fora da lista de materiais"
+SEM_BOM = ("MountingHole:", "Jumper:SolderJumper")
+
+
 class Simbolo:
     """Retângulo com pinos à esquerda e à direita, todos 'passive'."""
 
@@ -285,8 +289,9 @@ class Placa:
                 prop("Description", p["desc"], X, Y, True),
             ]
             pinos = " ".join(f'(pin {q(num)} (uuid {q(uid())}))' for num, *_ in s.pinos())
+            no_bom = "no" if p["fp"].startswith(SEM_BOM) else "yes"
             itens.append(f'(symbol (lib_id {q("siir:" + s.nome)}) (at {X:.2f} {Y:.2f} 0) (unit 1) '
-                         f'(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp {"yes" if p["dnp"] else "no"}) (uuid {q(uid())}) '
+                         f'(exclude_from_sim no) (in_bom {no_bom}) (on_board yes) (dnp {"yes" if p["dnp"] else "no"}) (uuid {q(uid())}) '
                          + " ".join(props) + " " + pinos +
                          f' (instances (project {q(self.nome)} (path {q("/" + raiz)} (reference {q(p["ref"])}) (unit 1)))))')
             # rótulos nos pinos (Y da biblioteca é invertido no esquemático)
@@ -313,6 +318,15 @@ class Placa:
         sch.append(")")
         with open(os.path.join(pasta, self.nome + ".kicad_sch"), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(sch))
+        # biblioteca "siir" do projeto: os mesmos símbolos embutidos no esquemático (o ERC confere)
+        with open(os.path.join(pasta, "siir.kicad_sym"), "w", encoding="utf-8", newline="\n") as f:
+            f.write('(kicad_symbol_lib (version 20241209) (generator "siir_gerar_kicad") (generator_version "10.0")\n')
+            for s in simbolos.values():
+                f.write("  " + s.sexpr().replace(q("siir:" + s.nome), q(s.nome), 1) + "\n")
+            f.write(")\n")
+        with open(os.path.join(pasta, "sym-lib-table"), "w", encoding="utf-8", newline="\n") as f:
+            f.write('(sym_lib_table\n  (version 7)\n  (lib (name "siir")(type "KiCad")(uri "${KIPRJMOD}/siir.kicad_sym")'
+                    '(options "")(descr "Simbolos gerados por hardware/gerar_kicad.py"))\n)\n')
         # projeto: mantém o que o gerar_pcb.py gravou (classes de rede, regras) e atualiza a folha
         caminho_pro = os.path.join(pasta, self.nome + ".kicad_pro")
         pro = {}
@@ -332,7 +346,7 @@ class Placa:
         # lista de materiais agrupada
         grupos = {}
         for p in self.partes:
-            if p["simb"].nome.startswith("FURO"):
+            if p["fp"].startswith(SEM_BOM):
                 continue
             k = (p["valor"], p["fp"], p["desc"])
             grupos.setdefault(k, []).append(p["ref"])

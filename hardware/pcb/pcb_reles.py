@@ -99,9 +99,9 @@ def cobre_fixo(P):
         seg(f"/COM{a}", [(X, Y_COM_A), (X, 10.5)], W_220, ambas)
         seg(f"/NA{a}", [(X + 6.05, Y_COM_A - 14.15), (X + 5.0, Y_COM_A - 15.2), (X + 5.0, 14.7), (X + 5.08, 10.5)],
             W_220, ambas)
-        seg(f"/BOB{a}", [(X + 6.05, Y_COM_A - 1.95), (X + 7.3, Y_COM_A - 0.7), (X + 7.3, FAIXA[0] + 1.0)], W_BOB,
+        seg(f"/BOB{a}", [(X + 6.45, Y_COM_A - 1.95), (X + 7.3, Y_COM_A - 1.1), (X + 7.3, FAIXA[0] + 1.0)], W_BOB,
             ("F.Cu",))
-        seg("/+24V", [(X - 5.95, Y_COM_A - 1.95), (X - 7.2, Y_COM_A - 0.7), (X - 7.2, FAIXA[0] + 1.0)], W_BOB,
+        seg("/+24V", [(X - 6.35, Y_COM_A - 1.95), (X - 7.2, Y_COM_A - 1.1), (X - 7.2, FAIXA[0] + 1.0)], W_BOB,
             ("F.Cu",))
         virt += [PadVirtual(f"K{a}", "2v", X + 7.3, FAIXA[0] + 1.0, f"/BOB{a}"),
                  PadVirtual(f"K{a}", "5v", X - 7.2, FAIXA[0] + 1.0, "/+24V")]
@@ -109,9 +109,9 @@ def cobre_fixo(P):
         seg(f"/COM{b}", [(X, Y_COM_B), (X, H - 10.5)], W_220, ambas)
         seg(f"/NA{b}", [(X - 6.05, Y_COM_B + 14.15), (X - 5.0, Y_COM_B + 15.2), (X - 5.0, H - 14.7),
                         (X - 5.08, H - 10.5)], W_220, ambas)
-        seg(f"/BOB{b}", [(X - 6.05, Y_COM_B + 1.95), (X - 7.3, Y_COM_B + 0.7), (X - 7.3, FAIXA[1] - 1.0)], W_BOB,
+        seg(f"/BOB{b}", [(X - 6.45, Y_COM_B + 1.95), (X - 7.3, Y_COM_B + 1.1), (X - 7.3, FAIXA[1] - 1.0)], W_BOB,
             ("F.Cu",))
-        seg("/+24V", [(X + 5.95, Y_COM_B + 1.95), (X + 7.2, Y_COM_B + 0.7), (X + 7.2, FAIXA[1] - 1.0)], W_BOB,
+        seg("/+24V", [(X + 6.35, Y_COM_B + 1.95), (X + 7.2, Y_COM_B + 1.1), (X + 7.2, FAIXA[1] - 1.0)], W_BOB,
             ("F.Cu",))
         virt += [PadVirtual(f"K{b}", "2v", X - 7.3, FAIXA[1] - 1.0, f"/BOB{b}"),
                  PadVirtual(f"K{b}", "5v", X + 7.2, FAIXA[1] - 1.0, "/+24V")]
@@ -143,10 +143,21 @@ def mapa_regioes(g=0.1):
 
 
 def rotear(P, log=True):
+    import numpy as np
+    from rotear import rotear_com_plano
+
+    def area(R):
+        Y = np.repeat((np.arange(R.ny) + 0.5) * R.g, R.nx)
+        faixa = (Y >= FAIXA[0]) & (Y <= FAIXA[1])
+        return [faixa, faixa]
+    return rotear_com_plano(lambda grupos: _rotear(P, grupos, log), "/GND", area, log=log)
+
+
+def _rotear(P, grupos, log=True):
     from rotear import Regras, Roteador
     fixos, virt = cobre_fixo(P)
     excluir = {(f"K{n}", "2") for n in range(1, 17)} | {(f"K{n}", "5") for n in range(1, 17)}
-    regras = Regras(folga=0.15, padrao=0.25, larguras={"/+24V": 0.8, "/+3V3": 0.4})
+    regras = Regras(folga=0.15, padrao=0.25, larguras={"/+24V": 0.8, "/+3V3": 0.4, "/GND": 0.4})
     R = Roteador(P, regras, mapa_regioes=mapa_regioes(), virtuais=virt, excluir=excluir)
     for t in fixos:
         R.cobre_fixo(t["rede"], t["camada"], t["x0"], t["y0"], t["x1"], t["y1"], t["w"])
@@ -162,24 +173,26 @@ def rotear(P, log=True):
         return (max(p.x for p in ps) - min(p.x for p in ps)) + (max(p.y for p in ps) - min(p.y for p in ps))
     ordem = sorted([r for r in redes if regras.largura(r) >= 0.8], key=hpwl) + \
         sorted([r for r in redes if regras.largura(r) < 0.8], key=hpwl)
+    if grupos:
+        R.grupos["/GND"] = grupos
+        ordem = ["/GND"] + ordem
     R.rotear(ordem, log=log)
     return R
 
 
-def gerar():
+def gerar(reusar=False):
     import drc
     import kicad_pcb as K
     import previa
-    from gerar_pcb import AQUI, REGRAS_FAB, _projeto
+    from gerar_pcb import AQUI, REGRAS_FAB, _projeto, rotas
     t0 = time.time()
     P = montar()
     err, fora, nao = P.conferir_sobreposicao()
     assert not err and not fora and not nao, (err, fora, nao)
     print(f"Relés: {len(P.inst)} componentes posicionados ({time.time() - t0:.0f} s)")
-    R = rotear(P)
-    trilhas, vias = R.trilhas, R.vias
-    if R.falhas:
-        print("  ATENÇÃO, ligações sem rota:", R.falhas)
+    trilhas, vias, falhas = rotas(os.path.join(AQUI, "placa_reles"), lambda: rotear(P), reusar)
+    if falhas:
+        print("  ATENÇÃO, ligações sem rota:", falhas)
     viol, n = drc.conferir(P, trilhas, vias, folga)
     part = drc.continuidade(P, trilhas, vias)
     print(f"  conferência própria: {n} violações de folga, {len(part)} redes partidas")
@@ -201,6 +214,9 @@ def gerar():
 (rule "Pinos do proprio rele: espacamento do componente"
   (condition "A.NetClass == 'Rede220' && B.NetClass != 'Rede220' && ((A.Type == 'Pad' && A.memberOfFootprint('K*')) || (B.Type == 'Pad' && B.memberOfFootprint('K*')))")
   (constraint clearance (min 3.5mm)))
+(rule "Pads PTH: um raio termico basta (o furo liga as duas faces)"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+  (constraint min_resolved_spokes 1))
 """
     _projeto(pasta, "placa_reles", classes, padroes, REGRAS_FAB, dru)
     previa.desenhar(P, os.path.join(pasta, "previa_pcb.png"), trilhas=trilhas, vias=vias, ratsnest=False,

@@ -55,6 +55,7 @@ class Pad:
                     ys.append(float(xy[2]))
         # caixa em coordenadas do pad (sem rotação própria: lrot = 0 nos usados)
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        self.ancora_l = (self.lx, self.ly)   # a âncora sempre tem cobre
         self.lx += (x0 + x1) / 2
         self.ly += (y0 + y1) / 2
         self.w, self.h = x1 - x0, y1 - y0
@@ -134,6 +135,9 @@ class PadPlaca:
         self.num = pad.num
         dx, dy = girar(pad.lx, pad.ly, rot)
         self.x, self.y = X + dx, Y + dy
+        if getattr(pad, "ancora_l", None):
+            ax, ay = girar(pad.ancora_l[0], pad.ancora_l[1], rot)
+            self.ancora = (X + ax, Y + ay)
         ang = (pad.lrot + rot) % 180
         if abs(ang - 90) < 1e-6:
             self.w, self.h = pad.h, pad.w

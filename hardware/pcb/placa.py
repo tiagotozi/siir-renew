@@ -15,8 +15,9 @@ def nome_rede(rede):
 
 
 def nome_desligado(ref, nome_pino, num):
-    if nome_pino in ("", "~"):
+    if nome_pino == "":
         return f"unconnected-({ref}-Pad{num})"
+    nome_pino = nome_pino.replace("/", "{slash}")
     return f"unconnected-({ref}-{nome_pino}-Pad{num})"
 
 

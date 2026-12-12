@@ -52,18 +52,32 @@ REGRAS_FAB = {
 }
 
 
+def rotas(pasta, calcular, reusar=False):
+    """Trilhas e vias da placa. reusar: lê rotas.json da última vez (sem rotear de novo),
+    útil para mudar só zonas, textos ou regras."""
+    arq = os.path.join(pasta, "rotas.json")
+    if reusar and os.path.exists(arq):
+        d = json.load(open(arq, encoding="utf-8"))
+        print(f"  rotas reaproveitadas de {arq}")
+        return d["trilhas"], d["vias"], [tuple(f) for f in d["falhas"]]
+    R = calcular()
+    with open(arq, "w", encoding="utf-8") as f:
+        json.dump(dict(trilhas=R.trilhas, vias=R.vias, falhas=R.falhas), f)
+    return R.trilhas, R.vias, R.falhas
+
+
 # ===================================================================== placa CPU
-def placa_cpu(rotear=True):
+def placa_cpu(reusar=False):
     import pcb_cpu as C
     t0 = time.time()
     P = C.montar()
     err, fora, nao = P.conferir_sobreposicao()
     assert not err and not fora and not nao, (err, fora, nao)
     print(f"CPU: {len(P.inst)} componentes posicionados ({time.time() - t0:.0f} s)")
-    R = C.rotear(P)
-    trilhas, vias = R.trilhas, R.vias
-    if R.falhas:
-        print("  ATENÇÃO, ligações sem rota:", R.falhas)
+    pasta = os.path.join(AQUI, "placa_cpu")
+    trilhas, vias, falhas = rotas(pasta, lambda: C.rotear(P), reusar)
+    if falhas:
+        print("  ATENÇÃO, ligações sem rota:", falhas)
 
     def folga(a, b, A, B):
         ia, ib = a in C.ILHA, b in C.ILHA
@@ -89,7 +103,11 @@ def placa_cpu(rotear=True):
              pts=[(C.X_BARREIRA - 1.0, C.Y_BARREIRA - 1.0), (W, C.Y_BARREIRA - 1.0), (W, H),
                   (C.X_BARREIRA - 1.0, H)]),
     ]
-    pasta = os.path.join(AQUI, "placa_cpu")
+    # cobre para dissipar o limitador do 4-20 mA (Q1, SOT-223): 0,7 W com o cabo em curto
+    aba = max((p for p in P.todos_pads() if p.ref == "Q1" and p.num == "2"), key=lambda p: p.w * p.h)
+    x0, y0, x1, y1 = max(1.0, aba.x - 7.85), aba.y - 4.4, aba.x + 3.95, min(H - 1.0, aba.y + 6.4)
+    zonas.append(dict(rede=aba.rede, camadas=["F.Cu"], pts=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)],
+                      nome="dissipacao Q1", prioridade=1))
     K.escrever_placa(P, trilhas, vias, zonas, os.path.join(pasta, "placa_cpu.kicad_pcb"),
                      "Controlador de irrigacao - placa CPU (ESP32)")
     classes = [K.classe("Default", 0.15, 0.2), K.classe("Potencia", 0.15, 1.0), K.classe("Isolado", 0.15, 0.4)]
@@ -102,6 +120,9 @@ def placa_cpu(rotear=True):
 (rule "Conversor isolado: pinagem do proprio componente"
   (condition "A.NetClass == 'Isolado' && B.NetClass != 'Isolado' && A.memberOfFootprint('PS1') && B.memberOfFootprint('PS1')")
   (constraint clearance (min 0.5mm)))
+(rule "Pads PTH: um raio termico basta (o furo liga as duas faces)"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+  (constraint min_resolved_spokes 1))
 """
     _projeto(pasta, "placa_cpu", classes, padroes, REGRAS_FAB, dru)
     previa.desenhar(P, os.path.join(pasta, "previa_pcb.png"), trilhas=trilhas, vias=vias, ratsnest=False,
@@ -111,9 +132,11 @@ def placa_cpu(rotear=True):
 
 
 if __name__ == "__main__":
-    qual = sys.argv[1] if len(sys.argv) > 1 else "todas"
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    qual = args[0] if args else "todas"
+    reusar = "--reusar" in sys.argv
     if qual in ("cpu", "todas"):
-        placa_cpu()
+        placa_cpu(reusar)
     if qual in ("reles", "todas"):
         import pcb_reles
-        pcb_reles.gerar()
+        pcb_reles.gerar(reusar)

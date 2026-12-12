@@ -5,3 +5,6 @@
 (rule "Conversor isolado: pinagem do proprio componente"
   (condition "A.NetClass == 'Isolado' && B.NetClass != 'Isolado' && A.memberOfFootprint('PS1') && B.memberOfFootprint('PS1')")
   (constraint clearance (min 0.5mm)))
+(rule "Pads PTH: um raio termico basta (o furo liga as duas faces)"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+  (constraint min_resolved_spokes 1))

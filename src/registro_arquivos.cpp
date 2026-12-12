@@ -14,11 +14,12 @@ const char* const RegistroArquivos::DIAS = "/dias.csv";
 
 namespace {
 
-// Limites por arquivo (o .old dobra). Somam ~1,3 MB, dentro da partição padrão.
-const size_t LIMITE_EVENTOS = 100 * 1024;
-const size_t LIMITE_CLIMA = 300 * 1024;   // ~9 meses por arquivo, uma linha por hora
-const size_t LIMITE_BALANCO = 220 * 1024;
-const size_t LIMITE_DIAS = 30 * 1024;
+// Limites por arquivo (o .old dobra). Somam ~710 KB, dentro dos 896 KB do LittleFS
+// em particoes.csv (o resto da flash vai para as duas áreas de programa da atualização OTA).
+const size_t LIMITE_EVENTOS = 64 * 1024;
+const size_t LIMITE_CLIMA = 120 * 1024;    // uma linha por hora: ~4,5 meses por arquivo
+const size_t LIMITE_BALANCO = 140 * 1024;  // 24 setores: ~2,5 meses por arquivo; 8 setores: ~7
+const size_t LIMITE_DIAS = 30 * 1024;      // resumo diário: mais de um ano
 
 const char* const CAB_EVENTOS = "data_hora;tipo;setor;codigo;valor1;valor2;descricao\n";
 const char* const CAB_CLIMA = "data_hora;temp_c;ur_pct;chuva_mm;temp_reserva;ur_ok\n";

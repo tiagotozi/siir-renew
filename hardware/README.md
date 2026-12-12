@@ -15,6 +15,9 @@ Cada pasta tem:
 | Arquivo | Conteúdo |
 | --- | --- |
 | `.kicad_sch` e `.kicad_pro` | Projeto para abrir no KiCad 10 (folha A0) |
+| `.kicad_pcb` e `.kicad_dru` | Placa posicionada e roteada, com as regras de isolação |
+| `siir.kicad_sym` e `sym-lib-table` | Biblioteca dos símbolos usados no esquemático |
+| `previa_pcb.png` | Imagem das trilhas das duas faces |
 | `bom.csv` | Lista de materiais agrupada (Excel, separado por `;`). Itens "NAO MONTAR" vêm marcados como DNP |
 | `ligacoes.txt` | Todas as redes com seus pinos, para conferência |
 
@@ -67,59 +70,78 @@ bobina), TPS3823 (1 RESET, 2 GND, 3 MR, 4 WDI, 5 VDD), BCP53 e BC857.
 **Atenção à pinagem do conversor isolado.** O footprint é SIP-4: 1 −VIN, 2 +VIN, 3 0V, 4 +VO,
 como no B2424S-1WR3 da Mornsun. Confira no datasheet do modelo comprado.
 
-## Primeiro uso no KiCad
+## Placas desenhadas (v2)
 
-1. Abra `placa_cpu/placa_cpu.kicad_pro` no KiCad 10. Ele pode avisar que o arquivo veio de outra
-   versão; aceite e salve.
-2. **Inspecionar → Verificador de regras elétricas (ERC).** O esperado é não ter erros de ligação.
-   Podem aparecer avisos de "símbolo não está na biblioteca": os símbolos estão embutidos no
-   próprio arquivo, e isso é normal.
-3. **Ferramentas → Atualizar PCB a partir do esquemático (F8)**: os footprints vão para o
-   editor de placa, com as ligações (ratsnest).
-4. Posicione e roteie seguindo as regras abaixo. Rode o **DRC** e gere os Gerbers
-   (Arquivo → Fabricação).
+As duas placas já estão posicionadas e roteadas (`.kicad_pcb`), com planos de GND, furos de
+fixação e textos dos bornes. `previa_pcb.png` mostra cada uma (vermelho: face de cima; azul:
+face de baixo).
 
-Faça o mesmo com `placa_reles`.
+| | Placa CPU | Placa de relés |
+| --- | --- | --- |
+| Tamanho | 140 × 110 mm | 160 × 120 mm |
+| Camadas | 2, FR-4 1,6 mm, cobre 1 oz | 2, FR-4 1,6 mm, cobre 1 oz |
+| Fixação | 4 furos M3 com cobre (GND), a 4,5 mm dos cantos | 4 furos M3 sem cobre, longe do 220 V |
+| Trilhas | sinais 0,2 mm; 24 V 1,0 mm; 5 V 1,0–1,2 mm; 3,3 V 0,5 mm | contatos 1,5 mm nas duas faces; +24 V 0,8 mm; bobinas 0,5 mm |
+| GND | plano nas duas faces, menos na ilha isolada | plano nas duas faces, só na faixa de baixa tensão |
+| Folga mínima | 0,15 mm; 1,5 mm entre a ilha isolada e a lógica | 5 mm entre 220 V e baixa tensão; 2,5 mm entre saídas vizinhas |
 
-> O roteamento (posição das peças e trilhas) não está pronto: ele depende do tamanho
-> e da caixa escolhidos e precisa ser feito no editor de placa. As regras abaixo são as
-> que importam para esta aplicação.
+**Placa CPU.** Os bornes de campo (J1, J5, J6, J3, J4, J7, J8) ficam todos na borda de baixo,
+com os TVS logo atrás. O ESP32 fica na borda de cima, com o U.FL para fora. As entradas
+isoladas (PC817 e B2424S) ficam no canto de baixo à direita, numa ilha sem plano de GND: a
+zona proibida vai até 1 mm da barreira, e nenhum cobre da lógica chega a menos de 1,5 mm. A
+exceção são os pinos do próprio conversor isolado, que ficam a 0,5 mm, a distância do componente.
 
-## Regras de layout
+**Placa de relés.** São duas fileiras de 8 relés, com os bornes de saída nas bordas de cima e de
+baixo. A faixa do meio (y de 44 a 76 mm) tem toda a baixa tensão: MCP23017, ULN2803, LEDs e os
+conectores J1/J2. O 220 V fica só fora da faixa. Entre o 220 V e a baixa tensão há 5 mm, menos
+nos pinos do próprio relé, onde vale a distância do componente (3,5 mm).
 
-**Placa CPU** (alvo 100 × 120 mm, 2 camadas, 1,6 mm, cobre de 1 oz):
+**Borne de cada saída:** pino 1 = NA, pino 2 = COM.
 
-- **Plano de GND:** inteiro na camada de baixo. Os sinais analógicos (pressão, TC) vão longe do
-  LM2596 e do indutor L1.
-- **LM2596:** o laço VIN → C1 → U1 → D3 → L1 → C2 o mais curto possível. D3 e C2 colados no U1.
-- **Bornes de campo:** todos (J3 a J8) numa borda só, com os TVS e o SM712 logo atrás de cada
-  borne, antes de qualquer outra peça. O caminho do surto (borne → TVS → GND) tem que ser curto
-  e largo, e o GND do TVS vai direto ao plano com várias vias.
-- **Barreira de isolação:** o lado do campo das entradas (+24V_ISO, 0V_ISO, DI_*, LEDs dos
-  PC817) fica numa ilha sem plano de GND por baixo. Mantenha pelo menos 2 mm até qualquer cobre
-  da lógica, com uma fresa sob os PC817 e sob o conversor isolado.
-- **ESP32-WROOM-32UE:** na borda da placa, com o conector U.FL acessível. O pigtail vai até a
-  antena na lateral da caixa.
-- **Watchdog:** U12 perto do J10. A trilha ~RST_SAIDAS vai direto ao conector.
-- **Limitador do 4–20 mA:** Q1 (SOT-223) com pelo menos 1 cm² de cobre na aba (pino 2), para
-  dissipar 0,7 W com o cabo em curto.
-- **Trilhas:** 24 V em pelo menos 0,8 mm; sinais em 0,25 mm.
+### Conferência
 
-**Placa de relés** (alvo 220 × 100 mm, 2 camadas):
+O gerador confere as folgas exatas e a continuidade de cada rede antes de gravar, e simula o
+preenchimento dos planos de GND. Um pad que ficaria ilhado ganha uma trilha até o plano. Depois,
+no Windows, `tools/windows/verificar_kicad.bat` roda o ERC e o DRC do próprio KiCad 10 (com
+paridade com o esquemático e preenchimento das zonas). Os resultados ficam em
+`tools/windows/saida/`.
 
-- **Isolação do 220 V:** os contatos (COM/NA) levam 220 V. Mantenha **pelo menos 6 mm** entre
-  essas trilhas e qualquer parte de 24 V ou 3,3 V. Abra fresas (rasgos) entre o lado da bobina e
-  o lado do contato de cada relé.
-- **Entre saídas vizinhas:** pelo menos 3 mm, porque podem estar em fases diferentes.
-- **Trilhas de contato:** pelo menos 2,5 mm (até 8 A com cobre de 1 oz). Para mais corrente,
-  reforce com estanho na trilha exposta (sem máscara).
-- **Bornes:** os 16 bornes COM/NA numa borda só; os conectores JST (J1 e J2) na borda oposta.
-- **MCP23017:** C2 e C3 colados no pino VDD; C4 (filtro do reset) colado no pino 18.
+### Gerar de novo
+
+```
+python hardware/gerar_kicad.py        # esquemáticos, biblioteca de símbolos, lista de materiais
+python hardware/gerar_pcb.py          # posiciona e roteia as duas placas (uns 5 min cada)
+python hardware/gerar_pcb.py cpu      # só a CPU (ou: reles)
+```
+
+`gerar_pcb.py` precisa de Python 3 com numpy, scipy e matplotlib, e de gcc para compilar o
+roteador (`hardware/pcb/roteador.c`, compilado sozinho na primeira vez). Ele lê os footprints do
+KiCad 10 em `C:\Program Files\KiCad\10.0\share\kicad\footprints` ou na pasta indicada em
+`KICAD10_FOOTPRINT_DIR`. As posições ficam em `hardware/pcb/pcb_cpu.py` e
+`hardware/pcb/pcb_reles.py`.
+
+**Atenção:** gerar de novo sobrescreve o `.kicad_pcb`. Se você mexer na placa pelo KiCad, passe
+a editar só por lá.
+
+### Abrir no KiCad
+
+1. Abra `placa_cpu/placa_cpu.kicad_pro` no KiCad 10.
+2. No editor de placa, aperte **B** para preencher as zonas (os planos de GND vêm sem
+   preenchimento no arquivo).
+3. Rode o **DRC** (Inspecionar → Verificador de regras de projeto), com "Testar paridade com o
+   esquemático" marcado.
+
+Faça o mesmo com `placa_reles`. As regras de fabricação e de isolação já vêm no projeto
+(classes de rede `Isolado`, `Potencia`, `Rede220`, `Bobinas` e o arquivo `.kicad_dru`).
 
 ## Fabricação e montagem
 
-- **Gerbers:** qualquer fábrica de PCB, como JLCPCB ou PCBWay. Para 5 controladores, encomende
-  5 placas CPU e 5 a 15 placas de relés.
+- **Gerbers:** dê dois cliques em `tools/windows/fabricacao.bat`. Ele gera, em
+  `tools/windows/saida/fabricacao/`, um `placa_cpu-gerber.zip` e um `placa_reles-gerber.zip`
+  (Gerbers e furação, com as zonas preenchidas na hora), mais `posicao.csv` e `bom.csv` de
+  cada placa para montagem pela fábrica. O zip vai para qualquer fábrica de PCB, como JLCPCB ou
+  PCBWay: 2 camadas, 1,6 mm, cobre 1 oz, acabamento HASL sem chumbo ou ENIG. Para 5
+  controladores, encomende 5 placas CPU e 5 a 15 placas de relés.
 - **Componentes:** quase todos SMD 0805/1206, SOT e SOIC, que dá para soldar à mão. Relés,
   bornes, eletrolíticos, optoacopladores DIP, conversor isolado e botões são PTH.
 - **Montagem pela fábrica:** se for pedir, exporte a posição dos componentes e a BOM pelo KiCad.
@@ -166,5 +188,7 @@ rode de novo:
 python hardware/gerar_kicad.py
 ```
 
-**Atenção:** regerar sobrescreve o `.kicad_sch`. Depois que você começar o layout da placa,
-passe a editar o esquemático pelo KiCad mesmo, e não pelo script.
+Depois rode `python hardware/gerar_pcb.py` para posicionar e rotear de novo.
+
+**Atenção:** regerar sobrescreve o `.kicad_sch` e o `.kicad_pcb`. Se você passar a editar pelo
+KiCad, não rode mais os scripts.

@@ -11,15 +11,15 @@ set "S=tools\windows\saida"
 
 echo [1/3] Firmware da placa propria (campo)...
 "%PIO%" run -e campo > "%S%\compilar_campo.txt" 2>&1
-echo %ERRORLEVEL%> "%S%\compilar_campo.codigo"
+>"%S%\compilar_campo.codigo" echo %ERRORLEVEL%
 
 echo [2/3] Firmware da bancada (esp32dev)...
 "%PIO%" run -e esp32dev > "%S%\compilar_esp32dev.txt" 2>&1
-echo %ERRORLEVEL%> "%S%\compilar_esp32dev.codigo"
+>"%S%\compilar_esp32dev.codigo" echo %ERRORLEVEL%
 
 echo [3/3] Testes no PC (native)...
 "%PIO%" test -e native > "%S%\testes_native.txt" 2>&1
-echo %ERRORLEVEL%> "%S%\testes_native.codigo"
+>"%S%\testes_native.codigo" echo %ERRORLEVEL%
 
 echo.
 echo Pronto. Resultados em %S%

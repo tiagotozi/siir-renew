@@ -64,7 +64,25 @@ def _rot_at(at, rot):
     return [S("at"), num(at[1]), num(at[2]), num(na)] if na else [S("at"), num(at[1]), num(at[2])]
 
 
-def footprint(inst, redes_id, dnp=False):
+def _ref_na_borda(inst, at, tam):
+    """Posição do texto de referência longe da borda: espelha para o outro lado do componente
+    ou esconde (furos de fixação). Retorna (at, esconder)."""
+    from fp import girar
+    W, H = tam
+    lx, ly = float(at[1]), float(at[2])
+    perto = lambda px, py: px < 1.5 or py < 1.5 or px > W - 1.5 or py > H - 1.5
+    gx, gy = girar(lx, ly, inst.rot)
+    if not perto(inst.x + gx, inst.y + gy):
+        return at, False
+    if inst.lib.startswith("MountingHole:"):
+        return at, True
+    gx, gy = girar(-lx, -ly, inst.rot)
+    if not perto(inst.x + gx, inst.y + gy):
+        return [at[0], num(-lx), num(-ly)] + list(at[3:]), False
+    return at, True
+
+
+def footprint(inst, redes_id, dnp=False, tam=None):
     raw = _limpar(copy.deepcopy(inst.fp.raw))
     rot = inst.rot
     x, y = inst.x + DESLOC[0], inst.y + DESLOC[1]
@@ -84,6 +102,13 @@ def footprint(inst, redes_id, dnp=False):
                 item[2] = props[nome]
                 vistos.add(nome)
             at = filho(item, "at")
+            camada = filho(item, "layer")
+            if at and tam and nome == "Reference" and camada and "SilkS" in str(camada[1]):
+                novo, esconder = _ref_na_borda(inst, at, tam)
+                item[item.index(at)] = novo
+                at = novo
+                if esconder and not filho(item, "hide"):
+                    item.insert(item.index(camada) + 1, [S("hide"), S("yes")])
             if at:
                 item[item.index(at)] = _rot_at(at, rot)
             item.append([S("uuid"), uid(f"{inst.ref}/prop/{nome}")])
@@ -145,7 +170,7 @@ def escrever_placa(placa, trilhas, vias, zonas, caminho, titulo, rev="v2", texto
     for ref in placa.ordem:
         i = placa.inst[ref]
         if i.colocado:
-            e.append(footprint(i, redes_id, dnp=i.dnp))
+            e.append(footprint(i, redes_id, dnp=i.dnp, tam=(placa.W, placa.H)))
 
     # contorno e recortes
     e.append([S("gr_rect"), [S("start"), num(dx), num(dy)], [S("end"), num(dx + placa.W), num(dy + placa.H)],
@@ -187,7 +212,7 @@ def escrever_placa(placa, trilhas, vias, zonas, caminho, titulo, rev="v2", texto
             zona = [S("zone"), [S("net"), redes_id[rede]], [S("net_name"), rede], [S("layer"), z["camadas"][0]],
                     [S("uuid"), uid(f"zona/{k}")], [S("name"), z.get("nome", f"zona{k}")],
                     [S("hatch"), S("edge"), 0.5], [S("priority"), z.get("prioridade", 0)],
-                    [S("connect_pads"), [S("clearance"), z.get("folga", 0.3)]],
+                    [S("connect_pads"), S("thru_hole_only"), [S("clearance"), z.get("folga", 0.3)]],
                     [S("min_thickness"), 0.25], [S("filled_areas_thickness"), S("no")],
                     [S("fill"), S("yes"), [S("thermal_gap"), 0.4], [S("thermal_bridge_width"), 0.5]],
                     [S("polygon"), pts]]

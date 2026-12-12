@@ -23,7 +23,7 @@ void IRAM_ATTR isrPluviometro() {
     const uint32_t agora = millis();
     portENTER_CRITICAL_ISR(&muxChuva);
     if (agora - ultimoPulsoMs >= PLUVIOMETRO_DEBOUNCE_MS) {
-        ++pulsosChuva;
+        pulsosChuva = pulsosChuva + 1;   // volatile: sem ++ (obsoleto no C++20)
         ultimoPulsoMs = agora;
     }
     portEXIT_CRITICAL_ISR(&muxChuva);

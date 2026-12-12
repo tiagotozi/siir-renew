@@ -16,3 +16,5 @@ tools/windows/saida/
 
 # roteador compilado
 hardware/pcb/*.so
+hardware/pcb/*.dll
+hardware/placa_*/rotas.json

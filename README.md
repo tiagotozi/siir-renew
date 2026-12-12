@@ -134,7 +134,9 @@ decimal), que você baixa pela aba **Histórico**:
 | clima por hora | Temperatura, UR e chuva |
 | clima por dia | Mínima, máxima, UR, chuva e ETo (com o método usado) |
 
-Cada arquivo guarda o atual e um anterior, cerca de um ano no total.
+Cada arquivo guarda o atual e um anterior. O clima por hora cobre uns 9 meses e o clima por
+dia, mais de um ano. O balanço cobre uns 5 meses com 24 setores (mais de um ano com 8).
+Baixe as planilhas de vez em quando se quiser o histórico inteiro.
 
 ## Pendências que afetam o cálculo
 

@@ -139,17 +139,31 @@ def mapa_regioes(W_, H_, g):
 
 
 def rotear(P, log=True):
-    from rotear import Regras, Roteador
-    regras = Regras(folga=0.15, padrao=0.2, larguras=dict(LARGURAS))
+    import numpy as np
+    from rotear import Regras, Roteador, rotear_com_plano
     reg = mapa_regioes(P.W, P.H, 0.1)
-    R = Roteador(P, regras, regiao_de=lambda r: 1 if r in ILHA else 0, mapa_regioes=reg)
-    _proibir(P, R)
-    n = R.fanout_gnd()
-    if log:
-        print(f"  vias de GND: {n}; falhas de GND: {[f[1] for f in R.falhas]}")
-    redes = [r for r in R.id if r != "/GND" and not r.startswith("unconnected")]
-    R.rotear(_ordem(R, regras, redes, []), log=log)
-    return R
+
+    def fazer(grupos):
+        regras = Regras(folga=0.15, padrao=0.2, larguras=dict(LARGURAS, **({"/GND": 0.4} if grupos else {})))
+        R = Roteador(P, regras, regiao_de=lambda r: 1 if r in ILHA else 0, mapa_regioes=reg)
+        _proibir(P, R)
+        n = R.fanout_gnd()
+        if log:
+            print(f"  vias de GND: {n}; falhas de GND: {[f[1] for f in R.falhas]}")
+        redes = [r for r in R.id if r != "/GND" and not r.startswith("unconnected")]
+        ordem = _ordem(R, regras, redes, [])
+        if grupos:
+            R.grupos["/GND"] = grupos
+            ordem = ["/GND"] + ordem
+        R.rotear(ordem, log=log)
+        return R
+
+    def area(R):
+        # plano de GND nas duas faces, fora da ilha isolada (zona proibida até 1 mm da barreira)
+        X, Y = np.meshgrid((np.arange(R.nx) + 0.5) * R.g, (np.arange(R.ny) + 0.5) * R.g)
+        fora = ~((X >= X_BARREIRA - 1.0) & (Y >= Y_BARREIRA - 1.0)).ravel()
+        return [fora, fora]
+    return rotear_com_plano(fazer, "/GND", area, extra=[(ILHA, 1.5)], log=log)
 
 
 def _proibir(P, R):

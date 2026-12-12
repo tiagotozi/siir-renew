@@ -46,7 +46,6 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;J7;PLUVIOMETRO;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Contato seco da bascula
 1;J8;ENTRADAS;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal;Retorno do contator (NA) e emergencia (NF), alimentados pelo +24 V isolado do J8:1
 1;J9;PAINEL;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_12-G-5,08_1x12_P5.08mm_Horizontal;Porta, com cabo multivias (nao usar cabo flat na dobradica): 1-4 display (5 V, 0V, SDA, SCL), 5-7 botoes para o 8 (0V), 9 +24 V dos sinaleiros, 10-12 retorno dos sinaleiros 24 V
-1;JP1;TERMINACAO;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = terminacao 120 ohm ligada
 1;L1;33uH 3A;Inductor_SMD:L_12x12mm_H8mm;Indutor de potencia 12x12 mm
 1;PS1;B2424S-1WR3;Converter_DCDC:Converter_DCDC_Murata_MEE1SxxxxSC_THT;"Conversor isolado 24/24 V 1 W, 1500 V (SIP-4: 1 -VIN, 2 +VIN, 3 0V, 4 +VO; conferir no escolhido)"
 1;Q1;BCP53-16;Package_TO_SOT_SMD:SOT-223-3_TabPin2;Limitador de corrente do laco: cabo em curto nao queima o shunt

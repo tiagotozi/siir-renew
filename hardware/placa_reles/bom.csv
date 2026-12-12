@@ -38,9 +38,6 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;JP1;END A0;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A0 em 1
-1;JP2;END A1;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A1 em 1
-1;JP3;END A2;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;Fechar = A2 em 1
 16;K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 K15 K16;SRD-24VDC-SL-C;Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C;Rele 24 V, contato 10 A 250 Vca
 1;R1;10k;Resistor_SMD:R_0805_2012Metric;
 1;R2;10k;Resistor_SMD:R_0805_2012Metric;A0 em 0 por padrao

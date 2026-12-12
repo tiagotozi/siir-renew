@@ -34,13 +34,16 @@ def itens(placa, trilhas, vias):
     return out
 
 
-def conferir(placa, trilhas, vias, folga_de, borda=0.3, max_rel=40):
-    """folga_de(rede_a, rede_b, item_a, item_b) -> folga exigida (mm)."""
+def conferir(placa, trilhas, vias, folga_de, borda=0.3, max_rel=40, alcance=5.0):
+    """folga_de(rede_a, rede_b, item_a, item_b) -> folga exigida (mm).
+    alcance: maior folga exigida (as caixas são ampliadas de alcance/2 para o agrupamento)."""
     its = itens(placa, trilhas, vias)
     passo = 3.0
+    m = alcance / 2 + 0.01
     grade = defaultdict(list)
     for k, it in enumerate(its):
         x0, y0, x1, y1 = it.caixa
+        x0, y0, x1, y1 = x0 - m, y0 - m, x1 + m, y1 + m
         for gx in range(int(x0 // passo), int(x1 // passo) + 1):
             for gy in range(int(y0 // passo), int(y1 // passo) + 1):
                 grade[(gx, gy)].append(k)
