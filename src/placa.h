@@ -28,7 +28,9 @@ static const uint32_t I2C_FREQ = 100000;
 #define PAINEL_I2C_PROPRIO 1
 static const int PINO_SDA_PAINEL = 5;
 static const int PINO_SCL_PAINEL = 15;
-static const uint32_t I2C_FREQ_PAINEL = 400000;
+// 100 kHz: o cabo da porta (1 a 2 m, ~200 pF) com pull-up de 2k2 e resistores de 100 ohm em
+// série não sobe a tempo para 400 kHz. A tela inteira leva ~90 ms, redesenhada a cada 500 ms.
+static const uint32_t I2C_FREQ_PAINEL = 100000;
 #else
 #define PAINEL_I2C_PROPRIO 0
 #endif

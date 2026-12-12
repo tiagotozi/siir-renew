@@ -336,7 +336,8 @@ def ligacoes_campo():
         ("J6 1-WIRE", "3V3 · DQ · 0V", "DS18B20 (temp. reserva)", "no mesmo abrigo", "3 vias blindado 0,5 mm²"),
         ("J7 CHUVA", "+24i · IN", "Pluviômetro de báscula", "(contato seco, entrada isolada)", "2 vias 0,5 mm²"),
         ("J8 ENTRADAS", "+24i · CONT · EMERG", "Retorno K1 33-34 e", "emergência S0 21-22 (isoladas)", "ver diagrama 02"),
-        ("J9 PAINEL", "12 vias plugável", "OLED (I2C próprio), 3 botões,", "3 sinaleiros 24 V 22 mm", "multivias 0,5 mm², NÃO flat"),
+        ("J9 PAINEL", "8 vias, só 3,3 V", "OLED (I2C próprio, 3,3 V) e", "3 botões da porta", "multivias 0,5 mm², NÃO flat"),
+        ("J11 SINALEIROS", "+24 · VD · AZ · VM", "3 sinaleiros 24 V 22 mm", "(borne de 4 vias: não troca com o J9)", "multivias 0,5 mm²"),
         ("J10 RELÉS", "JST-XH 8 vias", "Placas de relés 1..3, com o", "reset do watchdog (pino 8)", "até 50 cm no total"),
     ]
     yy = y0 + 16
@@ -593,6 +594,322 @@ def instalacao_cabecal():
     d.salvar(os.path.join(SAIDA, "05_instalacao_cabecal.svg"))
 
 
+# =====================================================================================
+AGUA = "#5b8fc9"
+CALDA = "#b26a00"
+SINAL = "#777"
+
+
+def instalacao_completa():
+    d = Desenho(1800, 1180, "06 · Instalação completa: da captação ao gotejador (fluxograma, sem escala)",
+                "Ordem das peças na linha de água, a estação de fertirrigação e qual saída (S) ou entrada (J) do "
+                "controlador comanda ou lê cada parte")
+    ym = 520  # linha principal
+
+    # ------------------------------------------------------------ quadros (faixa de cima)
+    d.ret(40, 92, 290, 210, preench="#f5e0d9", rx=6)
+    d.texto(185, 114, "Quadro de força da bomba (existente)", 12, anc="middle", peso="bold")
+    d.nota(56, 138, ["K1 · contator da bomba principal",
+                     "Relé térmico e disjuntor-motor da bomba",
+                     "RF · relé de falta de fase (ou no quadro novo)",
+                     "TC (sensor de corrente) numa fase do motor",
+                     "Bloco auxiliar 2NA em K1 (retorno)",
+                     "Comando de K1 passa pela seletora",
+                     "MAN/0/AUT e pela emergência S0"], tam=10.5)
+    d.ret(350, 92, 740, 250, preench="#e8f5e9", rx=6)
+    d.texto(720, 114, "Quadro de automação (novo): placa CPU + 1 a 3 placas de 16 relés", 12, anc="middle",
+            peso="bold")
+    d.texto(370, 138, "SAÍDAS (relés)", 11, peso="bold", cor=AZUL)
+    saidas = [("S1..S24", "solenoides das válvulas dos setores"),
+              ("S25", "K1 · bomba principal (via seletora, S0 e RF)"),
+              ("S26", "K2 · injetora (só liga com K1 ligado)"),
+              ("S27..S29", "válvula de saída dos tanques 1, 2, 3"),
+              ("S30..S32", "K3..K5 · agitadores dos tanques 1, 2, 3"),
+              ("S33", "retrolavagem do filtro")]
+    for i, (s, t) in enumerate(saidas):
+        d.etiqueta(370, 160 + i * 22, s, anc="start")
+        d.texto(450, 163 + i * 22, t, 10.5)
+    d.texto(760, 138, "ENTRADAS (placa CPU)", 11, peso="bold", cor=VERDE)
+    entradas = [("J3", "transdutor de pressão 4–20 mA"), ("J4", "TC: corrente da bomba"),
+                ("J5", "temperatura e UR (RS485)"), ("J6", "DS18B20: temperatura reserva"),
+                ("J7", "pluviômetro (báscula)"), ("J8", "retorno de K1 + emergência S0"),
+                ("J9/J11", "porta: display, botões, sinaleiros")]
+    for i, (j, t) in enumerate(entradas):
+        d.etiqueta(760, 160 + i * 22, j, cor=VERDE, preench="#e8f5e9", anc="start")
+        d.texto(828, 163 + i * 22, t, 10.5)
+    d.linha(330, 200, 350, 200, w=3, cor=CALDA)
+    d.texto(340, 318, "220 V + comando de K1 + TC (cabo curto, até 3 m)", 10, anc="middle", cor=CALDA)
+
+    # ------------------------------------------------------------ área externa
+    d.ret(1110, 92, 650, 250, w=1.2, rx=6, tracejado=True, cor=CINZA)
+    d.texto(1126, 114, "Área externa (gramado, sem sombra, a 5–10 m da casa de bomba)", 12, peso="bold")
+    d.ret(1170, 150, 80, 86, rx=6, preench="#fff")
+    for k in range(5):
+        d.linha(1176, 160 + k * 15, 1244, 160 + k * 15, w=1)
+    d.texto(1210, 256, "Abrigo de sensores", 11, anc="middle", peso="bold")
+    d.texto(1210, 271, "temp./UR RS485 + DS18B20", 9.5, anc="middle")
+    d.etiqueta(1290, 176, "J5", cor=VERDE, preench="#e8f5e9")
+    d.etiqueta(1290, 200, "J6", cor=VERDE, preench="#e8f5e9")
+    d.circ(1430, 190, 26, preench="#fff")
+    d.texto(1430, 196, "☂", 16, anc="middle")
+    d.texto(1430, 236, "Pluviômetro", 11, anc="middle", peso="bold")
+    d.texto(1430, 251, "boca a 1,5 m, nivelado", 9.5, anc="middle")
+    d.etiqueta(1480, 168, "J7", cor=VERDE, preench="#e8f5e9")
+    d.terra(1600, 228)
+    d.linha(1210, 236, 1210, 300, w=1.4, cor=VERDE)
+    d.linha(1210, 300, 1600, 300, w=1.4, cor=VERDE)
+    d.linha(1600, 300, 1600, 244, w=1.4, cor=VERDE)
+    d.texto(1614, 262, "mastro e haste", 10, cor=VERDE)
+    d.texto(1614, 276, "na malha de terra", 10, cor=VERDE)
+    d.linha(1090, 193, 1170, 193, w=2, tracejado=True, cor=SINAL)
+    d.texto(1130, 332, "eletroduto enterrado só de sinais (RS485, 1-Wire, pluviômetro)", 10, anc="middle",
+            cor=SINAL)
+
+    # ------------------------------------------------------------ captação e bomba
+    d.ret(50, 410, 150, 240, w=1.8, preench="#fff", rx=4)
+    d.ret(52, 470, 146, 178, w=0, preench="#d9e8f7", rx=3)
+    d.texto(125, 432, "Captação", 12, anc="middle", peso="bold")
+    d.texto(125, 448, "represa, poço ou caixa", 9.5, anc="middle")
+    d.linha(150, 610, 150, ym, w=7, cor=AGUA)
+    d.ret(138, 610, 24, 18, w=1.4, preench="#fff")
+    for k in range(4):
+        d.linha(141 + k * 6, 612, 141 + k * 6, 626, w=0.8)
+    d.texto(170, 625, "crivo + válvula de pé", 9.5)
+    d.linha(150, ym, 248, ym, w=7, cor=AGUA)
+    d.bomba(270, ym, rot="B1 · bomba principal")
+    d.etiqueta(270, ym - 48, "S25 → K1")
+    d.etiqueta(270, ym + 62, "J4 TC", cor=VERDE, preench="#e8f5e9")
+    d.etiqueta(270, ym + 84, "J8 retorno", cor=VERDE, preench="#e8f5e9")
+    d.linha(270, 302, 270, ym - 60, w=1.4, tracejado=True, cor=CALDA)
+
+    # ------------------------------------------------------------ cabeçal (linha principal)
+    x = 292
+    d.linha(x, ym, 1040, ym, w=7, cor=AGUA)
+    d.valvula(335, ym, "retencao", "retenção")
+    d.valvula(385, ym, "registro", "registro")
+    d.manometro(425, ym, "PI")
+    d.manometro(462, ym, "V")
+    d.texto(462, ym - 64, "ventosa", 9.5, anc="middle")
+    d.filtro(500, ym, 86, 74, "Filtro de areia")
+    d.valvula(543, ym + 82, "solenoide", vertical=True)
+    d.linha(543, ym + 37, 543, ym + 71, w=3, cor=AGUA)
+    d.linha(543, ym + 93, 543, ym + 118, w=3, cor=AGUA)
+    d.seta(543, ym + 122, 2, cor=AGUA)
+    d.etiqueta(528, ym + 86, "S33 retrolavagem", anc="end")
+    d.texto(556, ym + 140, "dreno", 9.5, cor="#333")
+    xi = 640
+    d.circ(xi, ym, 9, w=0, preench=CALDA)
+    d.texto(xi, ym - 18, "injeção", 10.5, anc="middle", peso="bold", cor=CALDA)
+    d.filtro(680, ym, 86, 74, "Filtro de disco/tela", "120 mesh, depois da injeção")
+    d.manometro(806, ym, "P", cor=VERDE, preench="#e8f5e9")
+    d.etiqueta(806, ym - 64, "J3 4–20 mA", cor=VERDE, preench="#e8f5e9")
+    d.manometro(850, ym, "PI")
+    d.texto(828, ym + 26, "transdutor + manômetro", 9.5, anc="middle")
+    d.texto(828, ym + 39, "(registro de 1/4\")", 9.5, anc="middle")
+    for xx in (220, 600, 960):
+        d.seta(xx, ym, 1, cor="#fff", tam=5)
+
+    # ------------------------------------------------------------ estação de fertirrigação
+    d.ret(236, 668, 704, 396, w=1.2, rx=8, tracejado=True, cor=CALDA)
+    d.texto(252, 690, "Estação de fertirrigação (coberta, piso com bacia de contenção)", 12, peso="bold",
+            cor=CALDA)
+    # água limpa para o preparo da calda (derivação depois do filtro de disco)
+    d.ponto(900, ym)
+    d.linha(900, ym, 900, 706, w=2.4, cor=AGUA)
+    d.valvula(900, 640, "registro", vertical=True)
+    d.texto(918, 644, "registro", 9.5)
+    d.linha(900, 706, 350, 706, w=2.4, cor=AGUA)
+    d.texto(890, 722, "água limpa para o preparo", 9.5, anc="end", cor=AZUL)
+    tanques = [(270, "Tanque 1", "S27", "S30 → K3"), (390, "Tanque 2", "S28", "S31 → K4"),
+               (510, "Tanque 3", "S29", "S32 → K5")]
+    for tx, nome, sv, sa in tanques:
+        d.tanque(tx, 790, 90, 110, agitador=True)
+        d.texto(tx + 45, 812, nome, 11, anc="middle", peso="bold")
+        d.etiqueta(tx + 40, 736, sa)
+        d.linha(tx + 80, 706, tx + 80, 790, w=1.6, cor=AGUA)
+        d.valvula(tx + 80, 760, "esfera", vertical=True, tam=7)
+        d.linha(tx + 45, 900, tx + 45, 939, w=3, cor=CALDA)
+        d.valvula(tx + 45, 950, "solenoide", vertical=True)
+        d.etiqueta(tx + 36, 990, sv, anc="end")
+        d.linha(tx + 45, 961, tx + 45, 1010, w=3, cor=CALDA)
+    d.linha(315, 1010, 690, 1010, w=3, cor=CALDA)
+    d.filtro(690, 1010, 40, 34)
+    d.texto(710, 1043, "tela 120 mesh", 9.5, anc="middle")
+    d.linha(730, 1010, 780, 1010, w=3, cor=CALDA)
+    d.bomba(800, 1010, r=20)
+    d.texto(800, 1048, "Injetora", 11, anc="middle", peso="bold")
+    d.linha(820, 1010, 860, 1010, w=3, cor=CALDA)
+    d.etiqueta(868, 1030, "S26 → K2", anc="start")
+    d.linha(860, 1010, 860, 960, w=3, cor=CALDA)
+    d.linha(860, 960, xi, 960, w=3, cor=CALDA)
+    d.linha(xi, 960, xi, ym + 9, w=3, cor=CALDA)
+    d.valvula(xi, 905, "retencao", vertical=True, cor=CALDA)
+    d.texto(xi + 16, 909, "retenção", 9.5, cor=CALDA)
+    d.valvula(xi, 860, "registro", vertical=True, cor=CALDA)
+    d.texto(xi + 26, 864, "registro", 9.5, cor=CALDA)
+    d.seta(xi, 790, -2, cor=CALDA)
+    d.texto(xi + 14, 794, "linha de injeção", 9.5, cor=CALDA)
+    d.nota(252, 1084, ["Ordem de cada aplicação: água (avanço) → agitador liga antes → injetora + válvula do tanque "
+                       "→ limpeza só com água.",
+                       "Injetora com pressão maior que a da linha; a calda nunca volta: retenção na linha de "
+                       "injeção e registro para manutenção.",
+                       "Filtro de areia só com água de represa ou rio; com água de poço, basta o filtro de disco."],
+           tam=10.5, cor=CALDA)
+
+    # ------------------------------------------------------------ setores
+    d.linha(1040, ym, 1100, ym, w=7, cor=AGUA)
+    d.linha(1100, 430, 1100, 940, w=7, cor=AGUA)
+    d.texto(1100, 418, "Cabeçal dos setores", 11.5, anc="middle", peso="bold")
+    setores = [(470, "S1", "Setor 1"), (590, "S2", "Setor 2"), (710, "S3", "Setor 3"), (890, "S24", "Setor 24")]
+    for y, s, nome in setores:
+        d.linha(1100, y, 1240, y, w=4, cor=AGUA)
+        d.valvula(1150, y, "solenoide")
+        d.etiqueta(1150, y + 30, s)
+        d.ret(1240, y - 40, 400, 80, w=1.4, preench="#f3f8ef", rx=4)
+        for k in range(5):
+            yy = y - 30 + k * 15
+            d.linha(1240, yy, 1610, yy, w=1.2, cor="#4f8a3a")
+            for gx in range(1270, 1600, 40):
+                d.circ(gx, yy, 1.8, w=0, preench="#4f8a3a")
+        d.texto(1440, y - 46, f"{nome} · linhas de gotejadores", 10.5, anc="middle", peso="bold")
+        d.valvula(1625, y, "registro", tam=7)
+        d.texto(1645, y + 4, "final de linha", 9.5)
+    d.texto(1440, 800, "⋮", 26, anc="middle")
+    d.texto(1440, 830, "até 24 setores (S1..S24), um de cada vez", 10.5, anc="middle")
+
+    # ------------------------------------------------------------ legenda
+    lx, ly = 1180, 975
+    d.ret(lx, ly, 580, 132, rx=6, preench="#fafafa", cor="#999")
+    d.texto(lx + 14, ly + 20, "Legenda", 11, peso="bold")
+    d.linha(lx + 20, ly + 42, lx + 70, ly + 42, w=7, cor=AGUA)
+    d.texto(lx + 80, ly + 46, "água", 10)
+    d.linha(lx + 20, ly + 66, lx + 70, ly + 66, w=3, cor=CALDA)
+    d.texto(lx + 80, ly + 70, "calda (fertilizante)", 10)
+    d.linha(lx + 20, ly + 90, lx + 70, ly + 90, w=2, tracejado=True, cor=SINAL)
+    d.texto(lx + 80, ly + 94, "cabo de sinal / comando", 10)
+    d.valvula(lx + 250, ly + 42, "registro", tam=8)
+    d.texto(lx + 266, ly + 46, "registro", 10)
+    d.valvula(lx + 250, ly + 74, "retencao", tam=8)
+    d.texto(lx + 266, ly + 78, "retenção", 10)
+    d.valvula(lx + 250, ly + 108, "solenoide", tam=8)
+    d.texto(lx + 266, ly + 112, "válvula solenoide", 10)
+    d.etiqueta(lx + 420, ly + 44, "S25")
+    d.texto(lx + 444, ly + 47, "saída do relé", 10)
+    d.etiqueta(lx + 420, ly + 72, "J3", cor=VERDE, preench="#e8f5e9")
+    d.texto(lx + 444, ly + 75, "entrada da placa CPU", 10)
+    d.manometro(lx + 420, ly + 124, "P", h=8)
+    d.texto(lx + 444, ly + 108, "instrumento", 10)
+    d.salvar(os.path.join(SAIDA, "06_instalacao_completa.svg"))
+
+
+def sequencia_fertirrigacao():
+    d = Desenho(1500, 760, "07 · Sequência das saídas numa fertirrigação (setor 1 com calda do tanque 1, depois setor 2)",
+                "O que o controlador liga e desliga, nessa ordem; os tempos são do cadastro (avanço, injeção, limpeza, "
+                "agitação antes)")
+    x0, x1 = 300, 1440
+    linhas = [("S1 · válvula do setor 1", AZUL), ("S25 · bomba principal (K1)", AZUL),
+              ("S30 · agitador do tanque 1 (K3)", CALDA), ("S26 · injetora (K2)", CALDA),
+              ("S27 · válvula do tanque 1", CALDA), ("S2 · válvula do setor 2", AZUL),
+              ("S33 · retrolavagem", CINZA)]
+    y0, dy = 150, 62
+    # fases do setor 1
+    fases = [(300, 640, "ÁGUA (avanço)", "#e8f0fb"), (640, 900, "INJEÇÃO", "#fdecd5"),
+             (900, 1120, "LIMPEZA (só água)", "#e8f0fb"), (1120, 1440, "SETOR 2 (só água)", "#eef7ee")]
+    for a, b, t, c in fases:
+        d.ret(a, 92, b - a, 36, w=1, preench=c, cor="#999")
+        d.texto((a + b) / 2, 115, t, 11.5, anc="middle", peso="bold")
+        d.linha(a, 128, a, y0 + dy * len(linhas) - 30, w=0.8, tracejado=True, cor="#aaa")
+    for i, (nome, cor) in enumerate(linhas):
+        y = y0 + i * dy
+        d.texto(40, y + 4, nome, 11.5, peso="bold")
+        d.linha(x0, y + 12, x1, y + 12, w=0.8, cor="#ccc")
+
+    def barra(i, a, b, cor, t=""):
+        y = y0 + i * dy
+        d.ret(a, y - 10, b - a, 22, w=0, preench=cor, rx=3)
+        if t:
+            d.texto((a + b) / 2, y + 5, t, 10, anc="middle", cor="#fff", peso="bold")
+
+    barra(0, 300, 1160, AZUL, "aberta: avanço + injeção + limpeza")
+    barra(1, 300, 1440, AZUL, "ligada enquanto houver setor aberto")
+    barra(2, 560, 900, CALDA, "liga X min antes da injeção")
+    barra(3, 640, 900, CALDA, "só com pressão na faixa")
+    barra(4, 640, 900, CALDA, "abre junto")
+    barra(5, 1120, 1440, AZUL, "abre antes de S1 fechar")
+    barra(6, 1300, 1360, CINZA, "")
+    # anotações
+    d.texto(306, y0 + dy - 22, "bomba liga junto com a válvula do setor (nunca contra tudo fechado)", 9.5, cor="#333")
+    d.texto(560, y0 + 2 * dy + 26, "agitação antes (padrão 5 min)", 9.5, cor=CALDA)
+    d.texto(904, y0 + 3 * dy + 4, "→ fora da faixa por 2 s: para a injeção e vai para a limpeza", 9.5, cor=CALDA)
+    d.texto(1124, y0 + 5 * dy + 26, "troca sem golpe de aríete: as duas abertas por alguns segundos", 9.5, cor="#333")
+    d.texto(1290, y0 + 6 * dy + 26, "a cada X horas de bomba (se configurada)", 9.5, cor=CINZA)
+    d.nota(40, 640, ["Intertravamentos: bomba só liga com algum setor aberto; injetora, válvulas dos tanques e "
+                     "retrolavagem só com a bomba ligada (no software) e K2 só com K1 ligado (no quadro).",
+                     "Emergência S0 ou falta de fase: tudo desliga na hora. Queda de energia no meio da injeção: o "
+                     "setor refaz o avanço e injeta só o que faltava.",
+                     "Fim da fila: a bomba desliga primeiro e a última válvula fecha alguns segundos depois "
+                     "(alivia a pressão da linha)."], tam=11)
+    d.salvar(os.path.join(SAIDA, "07_sequencia_fertirrigacao.svg"))
+
+
+def fluxo_montagem():
+    d = Desenho(1500, 1000, "08 · Fluxo de montagem: da compra à entrega (cada etapa só começa com o teste da anterior ok)",
+                "Detalhes em docs/MONTAGEM.md · placas em hardware/README.md · quadro em docs/QUADRO.md · campo em "
+                "docs/INSTALACAO.md")
+    etapas = [
+        ("1 · Levantamento", ["rede, bomba, filtro, tanques,", "solenoides, setores", "(INSTALACAO §1)"],
+         "lista de material fechada"),
+        ("2 · Compra", ["placas (Gerber + BOM),", "quadro, hidráulica,", "sensores e cabos"], "tudo conferido na nota"),
+        ("3 · Placas", ["fabricação e montagem;", "verniz só depois do teste"], "TP1..TP4: 24 / 5 / 3,3 V; watchdog"),
+        ("4 · Firmware", ["J2 + adaptador USB-serial 3,3 V:", "pio run -e campo -t upload"],
+         "rede Irriga-XXXX no celular"),
+        ("5 · Quadro na oficina", ["caixa, trilhos, fontes,", "placas, porta (J9 e J11)"],
+         "isolação, emergência, seletora"),
+        ("6 · Cabeçal hidráulico", ["captação, bomba, retenção,", "filtros, injeção, transdutor"],
+         "teste de pressão sem vazamento"),
+        ("7 · Fertirrigação", ["bacia, tanques, agitadores,", "válvulas, tela, injetora"], "injetora vence a pressão"),
+        ("8 · Campo", ["válvulas e solenoides dos", "setores, gotejo, finais"], "cada setor abre e fecha"),
+        ("9 · Elétrica no local", ["haste ≤ 10 Ω, eletrodutos,", "comando de K1, TC, DPS"], "falta de fase derruba K1"),
+        ("10 · Sensores", ["abrigo, pluviômetro,", "DS18B20, transdutor"], "leituras coerentes na aba Agora"),
+        ("11 · Comissionamento", ["13 passos da", "INSTALACAO §6"], "fertirrigação com água limpa"),
+        ("12 · Entrega", ["etiqueta do Wi-Fi, produtor", "treinado, cadastro salvo"], "visita após 2 semanas"),
+    ]
+    cols, w, h = 4, 300, 170
+    gx, gy = 70, 100
+    dx, dy = 355, 260
+    pos = []
+    for k, (t, linhas_, teste) in enumerate(etapas):
+        r, c = divmod(k, cols)
+        if r % 2 == 1:
+            c = cols - 1 - c
+        x, y = gx + c * dx, gy + r * dy
+        pos.append((x, y))
+        cor = "#eef4fb" if k < 5 else ("#fdf3e6" if k < 8 else "#eef7ee")
+        d.ret(x, y, w, h, preench=cor, rx=8)
+        d.texto(x + w / 2, y + 26, t, 14, anc="middle", peso="bold")
+        for i, l in enumerate(linhas_):
+            d.texto(x + w / 2, y + 52 + i * 17, l, 11.5, anc="middle", cor="#333")
+        d.ret(x + 12, y + h - 46, w - 24, 34, preench="#fff", cor=VERDE, rx=6)
+        d.texto(x + w / 2, y + h - 24, "✓ " + teste, 11, anc="middle", peso="bold", cor=VERDE)
+    for k in range(len(pos) - 1):
+        (xa, ya), (xb, yb) = pos[k], pos[k + 1]
+        if ya == yb:
+            if xb > xa:
+                d.linha(xa + w, ya + h / 2, xb - 8, yb + h / 2, w=2.2)
+                d.seta(xb - 6, yb + h / 2, 1, cor="#111", tam=7)
+            else:
+                d.linha(xa, ya + h / 2, xb + w + 8, yb + h / 2, w=2.2)
+                d.seta(xb + w + 6, yb + h / 2, -1, cor="#111", tam=7)
+        else:
+            d.linha(xa + w / 2, ya + h, xb + w / 2, yb - 8, w=2.2)
+            d.seta(xb + w / 2, yb - 6, 2, cor="#111", tam=7)
+    d.texto(70, 905, "Azul: oficina (pode ser feito antes de ir à propriedade) · laranja: obra hidráulica · "
+                     "verde: no local, com o sistema completo.", 11.5, cor="#333")
+    d.texto(70, 925, "As etapas 6 a 8 podem andar em paralelo com 3 a 5 se a obra hidráulica for de outra equipe.",
+            11.5, cor="#333")
+    d.salvar(os.path.join(SAIDA, "08_fluxo_montagem.svg"))
+
+
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)
     alimentacao()
@@ -600,4 +917,7 @@ if __name__ == "__main__":
     ligacoes_campo()
     layout_quadro()
     instalacao_cabecal()
+    instalacao_completa()
+    sequencia_fertirrigacao()
+    fluxo_montagem()
     print("ok")

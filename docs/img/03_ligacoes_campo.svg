@@ -200,22 +200,28 @@
 <text x='1320' y='381' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>ver diagrama 02</text>
 <rect x='900' y='408' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
 <text x='908' y='427' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J9 PAINEL</text>
-<text x='1018' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>12 vias plugável</text>
-<text x='1150' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>OLED (I2C próprio), 3 botões,</text>
-<text x='1150' y='442' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>3 sinaleiros 24 V 22 mm</text>
+<text x='1018' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>8 vias, só 3,3 V</text>
+<text x='1150' y='427' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>OLED (I2C próprio, 3,3 V) e</text>
+<text x='1150' y='442' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>3 botões da porta</text>
 <text x='1320' y='427' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>multivias 0,5 mm², NÃO flat</text>
 <rect x='900' y='454' width='560' height='46' rx='0' fill='#fff' stroke='#111' stroke-width='0.8'/>
-<text x='908' y='473' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J10 RELÉS</text>
-<text x='1018' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>JST-XH 8 vias</text>
-<text x='1150' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Placas de relés 1..3, com o</text>
-<text x='1150' y='488' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>reset do watchdog (pino 8)</text>
-<text x='1320' y='473' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>até 50 cm no total</text>
-<text x='900' y='526' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Todos os bornes são plugáveis: a placa sai sem soltar fios.</text>
-<text x='900' y='541' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Blindagens: ligadas ao PE só do lado do quadro.</text>
-<text x='900' y='556' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabos de sinal separados dos de 220 V (outro eletroduto</text>
-<text x='900' y='571' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>ou, no mínimo, 20 cm de distância).</text>
-<text x='900' y='586' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>RS485: resistor de terminação de 120 Ω ligado (jumper JP1)</text>
-<text x='900' y='601' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>na placa; o sensor no abrigo é o outro extremo.</text>
-<text x='900' y='616' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Entradas de campo com DPS de sinal quando o cabo</text>
-<text x='900' y='631' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sai do quadro (abrigo, pluviômetro, transdutor).</text>
+<text x='908' y='473' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J11 SINALEIROS</text>
+<text x='1018' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>+24 · VD · AZ · VM</text>
+<text x='1150' y='473' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>3 sinaleiros 24 V 22 mm</text>
+<text x='1150' y='488' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>(borne de 4 vias: não troca com o J9)</text>
+<text x='1320' y='473' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>multivias 0,5 mm²</text>
+<rect x='900' y='500' width='560' height='46' rx='0' fill='#fafbf9' stroke='#111' stroke-width='0.8'/>
+<text x='908' y='519' font-size='11' text-anchor='start' font-weight='bold' fill='#1a4d8f' font-family='Arial,Helvetica,sans-serif'>J10 RELÉS</text>
+<text x='1018' y='519' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>JST-XH 8 vias</text>
+<text x='1150' y='519' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>Placas de relés 1..3, com o</text>
+<text x='1150' y='534' font-size='10' text-anchor='start' font-weight='normal' fill='#666' font-family='Arial,Helvetica,sans-serif'>reset do watchdog (pino 8)</text>
+<text x='1320' y='519' font-size='9.5' text-anchor='start' font-weight='normal' fill='#111' font-family='Arial,Helvetica,sans-serif'>até 50 cm no total</text>
+<text x='900' y='572' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Todos os bornes são plugáveis: a placa sai sem soltar fios.</text>
+<text x='900' y='587' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Blindagens: ligadas ao PE só do lado do quadro.</text>
+<text x='900' y='602' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Cabos de sinal separados dos de 220 V (outro eletroduto</text>
+<text x='900' y='617' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>ou, no mínimo, 20 cm de distância).</text>
+<text x='900' y='632' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>RS485: resistor de terminação de 120 Ω ligado (jumper JP1)</text>
+<text x='900' y='647' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>na placa; o sensor no abrigo é o outro extremo.</text>
+<text x='900' y='662' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Entradas de campo com DPS de sinal quando o cabo</text>
+<text x='900' y='677' font-size='11' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sai do quadro (abrigo, pluviômetro, transdutor).</text>
 </svg>

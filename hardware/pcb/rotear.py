@@ -622,7 +622,75 @@ def ligar_plano(R, rede, area, folga_zona=0.3, w=0.4, extra=(), log=True):
     return ligados, presos, no_plano
 
 
-def rotear_com_plano(fazer, rede, area_de, extra=(), w=0.4, tentativas=3, log=True):
+def _plano(R, rede, area, folga_zona=0.3, extra=()):
+    """Máscaras (uma por camada) do cobre que o preenchimento da zona de `rede` deve gerar."""
+    from scipy import ndimage
+    nid = R.id[rede]
+    g = R.g
+    zero = np.zeros(R.N, np.int8)
+    saida = []
+    for L in range(2):
+        d = np.zeros(R.N, np.float32)
+        lib().distancia(R.occ[L], zero, R.nx, R.ny, nid, 0, d)
+        pour = (d >= folga_zona / g + 1.45) & area[L]
+        for redes, f in extra:
+            ids = np.array(sorted(R.id[r] for r in redes if r in R.id), np.int32)
+            tmp = np.isin(R.occ[L], ids).astype(np.int32)
+            d2 = np.zeros(R.N, np.float32)
+            lib().distancia(tmp, zero, R.nx, R.ny, 0, 0, d2)
+            pour &= d2 >= f / g + 1.45
+        pour = ndimage.binary_opening(pour.reshape(R.ny, R.nx), structure=_disco(1.3)).ravel()
+        saida.append(pour)
+    return saida
+
+
+def costurar(R, rede, area, extra=(), passo=6.0, borda=1.6, passo_borda=3.0, log=True):
+    """Vias de costura do plano: liga os planos das duas faces em toda a placa (grade de `passo`
+    mm) e faz uma cerca de vias ao longo da borda (a `borda` mm, a cada `passo_borda` mm), que
+    recolhe a descarga eletrostática que chega pela borda e encurta o caminho de retorno."""
+    from scipy import ndimage
+    g = R.g
+    p0, p1 = _plano(R, rede, area, extra=extra)
+    # a via inteira (anel de 0,6 mm + folga) cabe dentro do plano nas duas faces
+    r = int(math.ceil((R.R.via_d / 2 + 0.25) / g))
+    ambos = ndimage.binary_erosion((p0 & p1).reshape(R.ny, R.nx), structure=_disco(r)).ravel()
+    _, via = R._mapas(rede)
+    ok = ambos & (via > 0)
+    pontos = []
+    W, H = R.P.W, R.P.H
+    # cerca na borda
+    for y in (borda, H - borda):
+        pontos += [(x, y) for x in np.arange(borda, W - borda + 1e-6, passo_borda)]
+    for x in (borda, W - borda):
+        pontos += [(x, y) for y in np.arange(borda + passo_borda, H - borda - passo_borda + 1e-6, passo_borda)]
+    # grade no meio
+    pontos += [(x, y) for y in np.arange(passo / 2, H, passo) for x in np.arange(passo / 2, W, passo)]
+    feitas = 0
+    for x, y in pontos:
+        i, j = int(x / g), int(y / g)
+        # procura o ponto livre mais perto (até 1 mm) em volta do ponto da grade
+        melhor = None
+        for dj in range(-10, 11, 2):
+            for di in range(-10, 11, 2):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < R.nx and 0 <= jj < R.ny and ok[jj * R.nx + ii]:
+                    dd = di * di + dj * dj
+                    if melhor is None or dd < melhor[0]:
+                        melhor = (dd, jj * R.nx + ii)
+        if melhor is None:
+            continue
+        c = melhor[1]
+        R._marcar(rede, [(0, c), (1, c)])
+        feitas += 1
+        # nenhuma outra via de costura a menos de 1,5 mm
+        cx, cy = (c % R.nx + 0.5) * g, (c // R.nx + 0.5) * g
+        ok[R.celulas_seg(cx, cy, cx, cy, 1.5)] = False
+    if log:
+        print(f"  costura do plano {rede}: {feitas} vias")
+    return feitas
+
+
+def rotear_com_plano(fazer, rede, area_de, extra=(), w=0.4, tentativas=3, log=True, costura=True):
     """fazer(grupos) -> Roteador já roteado. Se algum pad de `rede` ficar fora do plano e sem
     caminho até ele, roteia tudo de novo com esse pad ligado por trilha ao pad mais perto da ilha
     principal (a negociação abre espaço)."""
@@ -631,6 +699,8 @@ def rotear_com_plano(fazer, rede, area_de, extra=(), w=0.4, tentativas=3, log=Tr
         R = fazer(grupos)
         _, presos, no_plano = ligar_plano(R, rede, area_de(R), extra=extra, w=w, log=log)
         if not presos:
+            if costura:
+                costurar(R, rede, area_de(R), extra=extra, log=log)
             return R
         for ref, num, x, y in presos:
             alvo = min(no_plano, key=lambda q: math.hypot(q[2] - x, q[3] - y))

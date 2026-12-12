@@ -73,6 +73,7 @@ class PlacaPCB:
         self.bloqueios = []      # caixas onde não se põe componente
         self.textos = []         # (x, y, texto, tamanho, camada, rot)
         self.furos_borda = []    # recortes (rasgos) em Edge.Cuts: (x0,y0,x1,y1)
+        self.margem = {}         # ref -> espaço livre extra em volta (saída das trilhas dos pinos)
 
     # ------------------------------------------------------------ posicionamento manual
     def por(self, ref, x, y, rot=0):
@@ -105,8 +106,12 @@ class PlacaPCB:
                 r.setdefault(p.rede, []).append(p)
         return r
 
+    def _inflar(self, ref, c):
+        m = self.margem.get(ref, 0.0)
+        return (c[0] - m, c[1] - m, c[2] + m, c[3] + m) if m else c
+
     def caixas_ocupadas(self, exceto=None):
-        cx = [(i.ref, i.caixa()) for i in self.inst.values() if i.colocado and i.ref != exceto]
+        cx = [(i.ref, self._inflar(i.ref, i.caixa())) for i in self.inst.values() if i.colocado and i.ref != exceto]
         return cx + [("bloqueio", b) for b in self.bloqueios]
 
     # ------------------------------------------------------------ automático
@@ -174,7 +179,7 @@ class PlacaPCB:
                             cx = inst.caixa(x, y, rot)
                             if cx[0] < rx0 or cx[1] < ry0 or cx[2] > rx1 or cx[3] > ry1:
                                 continue
-                            if self._livre(cx, ocup):
+                            if self._livre(self._inflar(ref, cx), ocup):
                                 achou = (x, y)
                                 break
                         if achou or raio * passo > max(rx1 - rx0, ry1 - ry0):

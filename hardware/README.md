@@ -28,7 +28,7 @@ Falhas da primeira versão e o que mudou:
 | # | Falha na v1 | Consequência em campo | Correção na v2 |
 | --- | --- | --- | --- |
 | 1 | Os MCP23017 guardavam o último estado se o ESP32 travasse ou o I2C caísse | Bomba ou injetora ligada sem controle | Watchdog TPS3823: sem pulsos do firmware por ~1 s, segura o reset das placas de relés e todas as saídas desligam. O WDI tem pull-down de 1 k para o watchdog continuar ativo com o ESP32 em reset |
-| 2 | Display da porta no mesmo I2C dos relés, por cabo flat na dobradiça | Cabo esmagado derrubava relés, relógio e memória | Display em I2C próprio (IO5/IO15); cabo multivias com borne plugável; 5 V do display por PTC |
+| 2 | Display da porta no mesmo I2C dos relés, por cabo flat na dobradiça | Cabo esmagado derrubava relés, relógio e memória | Display em I2C próprio (IO5/IO15); cabo multivias com borne plugável; display a 3,3 V por PTC, com os 24 V dos sinaleiros em outro borne (J11) |
 | 3 | LEDs da porta ligados direto no GPIO | Sinaleiro industrial de 22 mm (24 V) não acende com 3,3 V | MOSFET AO3400A por sinaleiro, com 24 V por PTC |
 | 4 | Entradas com optoacoplador, mas o lado do campo no mesmo GND da lógica | Nenhuma isolação real no pluviômetro, que é o fio mais exposto a raio | Conversor isolado B2424S-1W alimenta o lado do campo (0V_ISO); TVS também no lado isolado |
 | 5 | Curto no cabo do transdutor punha 24 V direto no shunt de 150 Ω | 3,8 W num resistor 1206: queima | Limitador de corrente de ~27 mA (BCP53 + BC857); TVS no +24 V do laço |
@@ -73,30 +73,79 @@ como no B2424S-1WR3 da Mornsun. Confira no datasheet do modelo comprado.
 ## Placas desenhadas (v2)
 
 As duas placas já estão posicionadas e roteadas (`.kicad_pcb`), com planos de GND, furos de
-fixação e textos dos bornes. `previa_pcb.png` mostra cada uma (vermelho: face de cima; azul:
-face de baixo).
+fixação, fresas de isolação e textos dos bornes. `previa_pcb.png` mostra cada uma (vermelho:
+face de cima; azul: face de baixo).
 
 | | Placa CPU | Placa de relés |
 | --- | --- | --- |
-| Tamanho | 140 × 110 mm | 160 × 120 mm |
+| Tamanho | 140 × 110 mm | 160 × 128 mm |
 | Camadas | 2, FR-4 1,6 mm, cobre 1 oz | 2, FR-4 1,6 mm, cobre 1 oz |
 | Fixação | 4 furos M3 com cobre (GND), a 4,5 mm dos cantos | 4 furos M3 sem cobre, longe do 220 V |
-| Trilhas | sinais 0,2 mm; 24 V 1,0 mm; 5 V 1,0–1,2 mm; 3,3 V 0,5 mm | contatos 1,5 mm nas duas faces; +24 V 0,8 mm; bobinas 0,5 mm |
-| GND | plano nas duas faces, menos na ilha isolada | plano nas duas faces, só na faixa de baixa tensão |
-| Folga mínima | 0,15 mm; 1,5 mm entre a ilha isolada e a lógica | 5 mm entre 220 V e baixa tensão; 2,5 mm entre saídas vizinhas |
+| Trilhas | sinais 0,25 mm; 24 V 1,5 mm; 5 V 1,2 mm; 3,3 V 0,4 mm | contatos 2,0 mm nas duas faces; +24 V 0,8 mm; bobinas 0,5 mm; sinais 0,25 mm |
+| Folga mínima | 0,2 mm; 1,5 mm entre a ilha isolada e a lógica | 0,2 mm na baixa tensão; 5 mm entre 220 V e baixa tensão; 2,5 mm entre saídas |
+| GND | plano nas duas faces (menos na ilha isolada), vias de costura e cerca de vias na borda | trilha ligando todos os pinos de GND e plano nas duas faces na faixa de baixa tensão, com vias de costura |
+| Fresas | sob os 3 optoacopladores, na barreira de isolação | entre o COM e os pinos da bobina de cada relé |
 
 **Placa CPU.** Os bornes de campo (J1, J5, J6, J3, J4, J7, J8) ficam todos na borda de baixo,
-com os TVS logo atrás. O ESP32 fica na borda de cima, com o U.FL para fora. As entradas
-isoladas (PC817 e B2424S) ficam no canto de baixo à direita, numa ilha sem plano de GND: a
-zona proibida vai até 1 mm da barreira, e nenhum cobre da lógica chega a menos de 1,5 mm. A
-exceção são os pinos do próprio conversor isolado, que ficam a 0,5 mm, a distância do componente.
+com os TVS logo atrás. Na borda de cima ficam:
+
+- o display e os botões da porta (J9, só 3,3 V);
+- os sinaleiros (J11, 24 V), em outro borne;
+- o ESP32, com o U.FL para fora.
+
+As entradas isoladas (PC817 e B2424S) ficam no canto de baixo à direita, numa ilha sem plano de
+GND. A zona proibida vai até 1 mm da barreira, e nenhum cobre da lógica chega a menos de 1,5 mm.
+A exceção são os pinos do próprio conversor isolado, que ficam a 0,5 mm, a distância do
+componente.
 
 **Placa de relés.** São duas fileiras de 8 relés, com os bornes de saída nas bordas de cima e de
-baixo. A faixa do meio (y de 44 a 76 mm) tem toda a baixa tensão: MCP23017, ULN2803, LEDs e os
-conectores J1/J2. O 220 V fica só fora da faixa. Entre o 220 V e a baixa tensão há 5 mm, menos
-nos pinos do próprio relé, onde vale a distância do componente (3,5 mm).
+baixo. A faixa do meio (y de 44 a 84 mm) tem toda a baixa tensão: MCP23017, ULN2803, LEDs e os
+conectores J1/J2. O 220 V fica só fora da faixa. Entre o 220 V e a baixa tensão há pelo menos
+5 mm pelo ar e pela superfície da placa (o KiCad confere as duas). Nos pinos do próprio relé, a
+distância pelo ar é a do componente (3,5 mm), e as fresas levam o caminho pela superfície entre
+o COM e a bobina de ~3,6 mm para mais de 6 mm.
 
 **Borne de cada saída:** pino 1 = NA, pino 2 = COM.
+
+### Proteções (para a placa não queimar em campo)
+
+| Onde | O que protege | Como |
+| --- | --- | --- |
+| Entrada 24 V (J1) | Surto, fonte invertida, fonte errada | F1 (PTC 2 A) → D30 (TVS bidirecional 33 V, grampeia surto positivo e negativo; com 36 V ou mais conduz e o F1 desarma) → D1 (Schottky 100 V, bloqueia inversão) → D2 (TVS 30 V) + C1 + C33. LM2596HVS (60 V) e diodo de roda livre de 100 V |
+| 3,3 V | Oscilação do regulador | LDL1117S33R, estável com capacitor cerâmico |
+| Bornes de campo (J3..J8) | Surto no cabo, curto, fio trocado | TVS em cada fio, PTC em cada alimentação, limitador de 27 mA no 4–20 mA, entradas isoladas |
+| Porta: display e botões (J9) | Descarga na mão do operador | Só 3,3 V no borne (24 V nunca chega ao ESP32 por fio trocado); SRV05-4 no borne, 100 Ω em série no I2C e 1 kΩ nos botões |
+| Porta: sinaleiros (J11) | Surto no fio do sinaleiro | Borne separado de 4 vias, TVS em cada fio, MOSFET de 60 V |
+| Cabo das placas de relés (J10) | Descarga e ruído do quadro | 47 Ω em série no I2C, SRV05-4, TVS no +24 V; na placa de relés, SRV05-4 no J1 |
+| Gravação (J2) | Descarga ao encostar o adaptador | SRV05-4 |
+| RS485 | Transmissor ligado no boot | Pull-down de 10 kΩ no DE |
+| Isolação | Surto que "anda" pela superfície | Fresas sob os optoacopladores (CPU) e entre COM e bobina (relés) |
+| Trilhas e vias | Trinca por vibração e dilatação | Gotas (teardrops) na entrada de pads e vias, trilhas mais largas, folga de 0,2 mm |
+| Plano de GND | Descarga eletrostática pela borda | Vias de costura nas duas faces e cerca de vias na borda |
+
+O gerador (`gerar_kicad.py`) recusa o esquemático se algum fio que sai da placa ficar sem TVS ou
+proteção de ESD, se o borne do display receber 5 V ou 24 V, ou se o I2C da porta ou do cabo dos
+relés ficar sem resistor em série.
+
+### Pontos de teste
+
+Meça com o multímetro, com a placa alimentada pelo J1 (24 V):
+
+| Placa | Ponto | Rede | Esperado |
+| --- | --- | --- | --- |
+| CPU | TP1 | +24V | 23,3 a 23,7 V (24 V menos a queda do D1) |
+| CPU | TP2 | +5V | 4,9 a 5,1 V |
+| CPU | TP3 | +3V3 | 3,25 a 3,35 V |
+| CPU | TP4 | GND | referência do multímetro |
+| CPU | TP5, TP6 | SDA, SCL | ~3,3 V parado |
+| CPU | TP7 | ~RST_SAIDAS | 3,3 V com o firmware rodando; 0 V com o ESP32 em reset (saídas presas desligadas) |
+| CPU | TP8 | WDI | pulsos (o multímetro mostra ~1,5 V médio); parado em 0 V aciona o watchdog |
+| Relés | TP1 | +24V | igual ao TP1 da CPU |
+| Relés | TP2 | +3V3 | 3,25 a 3,35 V (vem da CPU pelo cabo) |
+| Relés | TP3 | GND | referência |
+| Relés | TP4 | ~RST | 3,3 V = saídas liberadas; 0 V = todas desligadas pelo watchdog |
+
+Cada placa tem também 3 fiduciais para a montagem automática.
 
 ### Conferência
 

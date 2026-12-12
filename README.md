@@ -7,6 +7,8 @@ detecta falhas e retoma depois de uma queda de energia. É configurado pelo celu
 Wi-Fi do próprio controlador.
 
 - Especificação funcional v0: https://claude.ai/artifact/8QuyLTyeySSmuWo7CbPnDF
+- **Montagem completa (visão geral, linha de água, fertirrigação, fluxo de montagem):
+  [docs/MONTAGEM.md](docs/MONTAGEM.md)**
 - Montagem e testes de bancada: [docs/BANCADA.md](docs/BANCADA.md)
 - Quadro de automação (diagramas elétricos e material): [docs/QUADRO.md](docs/QUADRO.md)
 - Instalação na propriedade e comissionamento: [docs/INSTALACAO.md](docs/INSTALACAO.md)
@@ -41,8 +43,8 @@ src/sim/           simulador no PC (não entra no firmware)
 test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
 test/test_ctrl/    32 testes: controle com hardware simulado, segundo a segundo
 tools/             scripts que geram os pesos da rede e os dados de referência
-docs/              bancada, quadro elétrico, instalação; docs/img = diagramas
-hardware/          esquemáticos KiCad gerados por hardware/gerar_kicad.py
+docs/              montagem completa, bancada, quadro elétrico, instalação; docs/img = diagramas
+hardware/          placas KiCad: esquemáticos (gerar_kicad.py) e placas roteadas (gerar_pcb.py)
 tools/desenhos/    gerador dos diagramas (python tools/desenhos/gerar_diagramas.py)
 ```
 

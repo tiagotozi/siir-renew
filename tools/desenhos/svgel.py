@@ -139,6 +139,103 @@ class Desenho:
         for i, t in enumerate(linhas):
             self.texto(x, y + i * (tam + 4), t, tam, cor=cor)
 
+    # ------------------------------------------------------------ hidráulica (tubo horizontal em y)
+    def seta(self, x, y, dx=1, cor="#1a4d8f", tam=7):
+        """Seta do sentido do fluxo, apontando para +x (dx=1) ou -x (dx=-1) ou +y (dx=2)."""
+        if dx == 2:
+            self.poli([(x - tam, y - tam), (x + tam, y - tam), (x, y + tam)], w=0, fechado=True, preench=cor)
+        elif dx == -2:
+            self.poli([(x - tam, y + tam), (x + tam, y + tam), (x, y - tam)], w=0, fechado=True, preench=cor)
+        else:
+            self.poli([(x - tam * dx, y - tam), (x + tam * dx, y), (x - tam * dx, y + tam)], w=0, fechado=True,
+                      preench=cor)
+
+    def valvula(self, x, y, tipo="registro", rot="", vertical=False, tam=11, cor="#111"):
+        """Válvula no tubo: registro (gaveta), retencao, solenoide, esfera."""
+        t = tam
+        if vertical:
+            pts1 = [(x - t, y - t), (x + t, y - t), (x, y)]
+            pts2 = [(x - t, y + t), (x + t, y + t), (x, y)]
+        else:
+            pts1 = [(x - t, y - t), (x - t, y + t), (x, y)]
+            pts2 = [(x + t, y - t), (x + t, y + t), (x, y)]
+        if tipo == "retencao":
+            self.poli(pts1, w=1.6, cor=cor, fechado=True, preench="#fff")
+            self.poli(pts2, w=1.6, cor=cor, fechado=True, preench=cor)
+        else:
+            self.poli(pts1, w=1.6, cor=cor, fechado=True, preench="#fff")
+            self.poli(pts2, w=1.6, cor=cor, fechado=True, preench="#fff")
+        if tipo == "esfera":
+            self.circ(x, y, t * 0.45, w=1.4, cor=cor, preench="#fff")
+        if tipo in ("registro", "solenoide"):
+            hx, hy = (x + t + 2, y) if vertical else (x, y - t - 2)
+            self.linha(x, y, hx, hy, w=1.4, cor=cor)
+            if tipo == "registro":
+                if vertical:
+                    self.linha(hx, hy - 6, hx, hy + 6, w=1.6, cor=cor)
+                else:
+                    self.linha(hx - 6, hy, hx + 6, hy, w=1.6, cor=cor)
+            else:
+                if vertical:
+                    self.ret(hx, hy - 7, 14, 14, w=1.4, cor=cor, preench="#e8f0fb")
+                    self.texto(hx + 7, hy + 4, "S", 9, anc="middle", peso="bold", cor=cor)
+                else:
+                    self.ret(hx - 7, hy - 14, 14, 14, w=1.4, cor=cor, preench="#e8f0fb")
+                    self.texto(hx, hy - 3, "S", 9, anc="middle", peso="bold", cor=cor)
+        if rot:
+            if vertical:
+                self.texto(x - t - 6, y + 4, rot, 10, anc="end")
+            else:
+                self.texto(x, y + t + 14, rot, 10, anc="middle")
+
+    def bomba(self, x, y, r=22, rot="", cor="#111"):
+        self.circ(x, y, r, w=1.8, cor=cor, preench="#fff")
+        self.poli([(x - r * 0.55, y - r * 0.75), (x + r * 0.95, y), (x - r * 0.55, y + r * 0.75)], w=1.4, cor=cor)
+        if rot:
+            self.texto(x, y + r + 16, rot, 11, anc="middle", peso="bold")
+
+    def manometro(self, x, y, letra="P", cor="#111", preench="#fff", h=26):
+        """Instrumento sobre o tubo em (x, y): haste e círculo com a letra."""
+        self.linha(x, y, x, y - h, w=1.6, cor=cor)
+        self.circ(x, y - h - 11, 11, w=1.6, cor=cor, preench=preench)
+        self.texto(x, y - h - 7, letra, 11, anc="middle", peso="bold", cor=cor)
+
+    def etiqueta(self, x, y, t, cor="#1a4d8f", preench="#e8f0fb", tam=10, anc="middle"):
+        """Etiqueta arredondada (saída/entrada da placa), centrada em (x, y)."""
+        l = 7 + len(t) * tam * 0.62
+        x0 = x - l / 2 if anc == "middle" else (x if anc == "start" else x - l)
+        self.ret(x0, y - tam + 1, l, tam + 7, w=1.1, cor=cor, preench=preench, rx=6)
+        self.texto(x0 + l / 2, y + 3, t, tam, anc="middle", peso="bold", cor=cor)
+
+    def tanque(self, x, y, l, a, rot="", sub="", agitador=True, nivel=0.55):
+        """Tanque com calda (x,y canto superior esquerdo) e agitador por cima."""
+        self.ret(x, y, l, a, w=1.8, preench="#fff", rx=6)
+        yn = y + a * (1 - nivel)
+        self.ret(x + 2, yn, l - 4, a - (yn - y) - 2, w=0, preench="#d9e8f7", rx=4)
+        if agitador:
+            xm = x + l / 2
+            self.linha(xm, y - 18, xm, y + a - 22, w=1.6)
+            self.poli([(xm - 14, y + a - 26), (xm, y + a - 20), (xm + 14, y + a - 26)], w=1.6)
+            self.poli([(xm - 14, y + a - 14), (xm, y + a - 20), (xm + 14, y + a - 14)], w=1.6)
+            self.circ(xm, y - 32, 14, w=1.6, preench="#fff")
+            self.texto(xm, y - 28, "M", 11, anc="middle", peso="bold")
+        if rot:
+            self.texto(x + l / 2, y + a + 16, rot, 11, anc="middle", peso="bold")
+        if sub:
+            self.texto(x + l / 2, y + a + 30, sub, 9.5, anc="middle", cor="#333")
+
+    def filtro(self, x, y, l, a, rot="", sub=""):
+        """Filtro (caixa com tela) centrado no tubo em y."""
+        self.ret(x, y - a / 2, l, a, w=1.8, preench="#fff", rx=8)
+        for k in range(1, 6):
+            xx = x + l * k / 6
+            self.linha(xx, y - a / 2 + 6, xx, y + a / 2 - 6, w=0.8, cor="#888")
+        self.linha(x + 6, y + a / 2 - 6, x + l - 6, y - a / 2 + 6, w=1.2, cor="#555")
+        if rot:
+            self.texto(x + l / 2, y - a / 2 - 8, rot, 10.5, anc="middle", peso="bold")
+        if sub:
+            self.texto(x + l / 2, y + a / 2 + 14, sub, 9.5, anc="middle", cor="#333")
+
     # ------------------------------------------------------------ saída
     def salvar(self, caminho, rodape=""):
         m = []

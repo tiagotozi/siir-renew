@@ -1,7 +1,9 @@
 # Instalação na propriedade e comissionamento
 
 Roteiro para a equipe de instalação: onde fica cada parte, como ligar os sensores, como
-ajustar o cadastro e o que conferir antes de entregar ao produtor.
+ajustar o cadastro e o que conferir antes de entregar ao produtor. A visão completa da
+instalação (linha de água, estação de fertirrigação e a ordem de montagem) está em
+[MONTAGEM.md](MONTAGEM.md).
 
 ![Instalação no cabeçal](img/05_instalacao_cabecal.svg)
 

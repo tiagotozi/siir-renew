@@ -2,6 +2,9 @@
 (rule "220 V x baixa tensao: isolacao reforcada"
   (condition "A.NetClass == 'Rede220' && B.NetClass != 'Rede220'")
   (constraint clearance (min 5mm)))
+(rule "220 V x baixa tensao: escoamento pela superficie (as fresas aumentam o caminho no rele)"
+  (condition "A.NetClass == 'Rede220' && B.NetClass != 'Rede220'")
+  (constraint creepage (min 5mm)))
 (rule "Pinos do proprio rele: espacamento do componente"
   (condition "A.NetClass == 'Rede220' && B.NetClass != 'Rede220' && ((A.Type == 'Pad' && A.memberOfFootprint('K*')) || (B.Type == 'Pad' && B.memberOfFootprint('K*')))")
   (constraint clearance (min 3.5mm)))

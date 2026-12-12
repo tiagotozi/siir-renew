@@ -45,7 +45,7 @@ def prop(nome, valor, x, y, oculto=False):
 
 # =============================================================================== símbolos
 # footprints que a biblioteca do KiCad já marca "fora da lista de materiais"
-SEM_BOM = ("MountingHole:", "Jumper:SolderJumper")
+SEM_BOM = ("MountingHole:", "Jumper:SolderJumper", "TestPoint:", "Fiducial:")
 
 
 class Simbolo:
@@ -142,7 +142,11 @@ SIMB = {
                        15.24, "U"),
     "PNP_SOT223": Simbolo("BCP53", [("1", "B")], [("3", "E"), ("2", "C")], 10.16, "Q"),
     "PNP_SOT23": Simbolo("BC857", [("1", "B")], [("2", "E"), ("3", "C")], 10.16, "Q"),
-    "NMOS": Simbolo("AO3400A", [("1", "G")], [("3", "D"), ("2", "S")], 10.16, "Q"),
+    "NMOS": Simbolo("NMOS", [("1", "G")], [("3", "D"), ("2", "S")], 10.16, "Q"),
+    "SRV05": Simbolo("SRV05-4", [("1", "IO1"), ("3", "IO2"), ("4", "IO3"), ("6", "IO4")],
+                     [("5", "VCC"), ("2", "GND")], 12.7, "U"),
+    "TP": Simbolo("PONTO_TESTE", [("1", "~")], [], 5.08, "TP", nomes_pinos=False),
+    "FID": Simbolo("FIDUCIAL", [], [], 5.08, "FID", nomes_pinos=False),
     "DCDC": Simbolo("B2424S-1WR3", [("2", "+VIN"), ("1", "-VIN")], [("4", "+VO"), ("3", "0V")], 15.24, "PS"),
     "MOV": dois("MOV", "RV"),
     "RELE": Simbolo("SRD-24VDC-SL-C", [("5", "BOBINA+"), ("2", "BOBINA-")], [("1", "COM"), ("3", "NA"), ("4", "NF")],
@@ -188,6 +192,8 @@ FP = {
     "SOT223": "Package_TO_SOT_SMD:SOT-223-3_TabPin2", "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "DCDC": "Converter_DCDC:Converter_DCDC_Murata_MEE1SxxxxSC_THT",
     "XH8": "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical", "MOV": "Varistor:RV_Disc_D7mm_W4.2mm_P5mm",
+    "SMC": "Diode_SMD:D_SMC", "SOT23_6": "Package_TO_SOT_SMD:SOT-23-6",
+    "TP": "TestPoint:TestPoint_Pad_D1.5mm", "FID": "Fiducial:Fiducial_1mm_Mask2mm",
 }
 # Bornes plugáveis Phoenix MSTBA 5,08 mm (plugue MSTB 2,5/N-ST-5,08): a placa sai sem soltar fios.
 for _n in range(2, 13):
@@ -343,18 +349,23 @@ class Placa:
             json.dump(pro, f, indent=2, ensure_ascii=False)
             f.write("\n")
 
-        # lista de materiais agrupada
+        # lista de materiais para compra: uma linha por peça (valor + footprint), com todas as
+        # referências; a descrição é a da primeira referência e as demais funções vão juntas
+        def chave_ref(r):
+            return (r.rstrip("0123456789"), int("0" + "".join(c for c in r if c.isdigit())))
         grupos = {}
-        for p in self.partes:
+        for p in sorted(self.partes, key=lambda p: chave_ref(p["ref"])):
             if p["fp"].startswith(SEM_BOM):
                 continue
-            k = (p["valor"], p["fp"], p["desc"])
-            grupos.setdefault(k, []).append(p["ref"])
+            g = grupos.setdefault((p["valor"], p["fp"]), {"refs": [], "desc": []})
+            g["refs"].append(p["ref"])
+            if p["desc"] and p["desc"] not in g["desc"]:
+                g["desc"].append(p["desc"])
         with open(os.path.join(pasta, "bom.csv"), "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, delimiter=";")
             w.writerow(["Qtd", "Referencias", "Valor", "Footprint", "Descricao"])
-            for (valor, fp, desc), refs in sorted(grupos.items(), key=lambda kv: kv[1][0]):
-                w.writerow([len(refs), " ".join(sorted(refs, key=lambda r: (r.rstrip("0123456789"), int("0" + "".join(c for c in r if c.isdigit()))))), valor, fp, desc])
+            for (valor, fp), g in sorted(grupos.items(), key=lambda kv: chave_ref(kv[1]["refs"][0])):
+                w.writerow([len(g["refs"]), " ".join(g["refs"]), valor, fp, " | ".join(g["desc"])])
         # ligações por rede
         with open(os.path.join(pasta, "ligacoes.txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write(f"Ligacoes da {self.titulo} (rede: componente.pino)\n\n")
@@ -371,15 +382,22 @@ def placa_cpu():
     P.add("J1", conector(2), "24 Vcc", "PLUG2", {"1": "+24V_IN", "2": GND},
           "Borne plugavel 5,08 mm: entrada 24 Vcc (fonte de CONTROLE, separada das solenoides)")
     P.add("F1", "F", "PTC 2A 33V", "PTC1812", {"1": "+24V_IN", "2": "+24V_F"}, "Fusivel rearmavel 1812 (2 A a 23 C)")
-    P.add("D1", "D", "SS54", "SMA", {"2": "+24V_F", "1": V24}, "Schottky 5 A 40 V: protecao contra inversao")
-    P.add("D2", "D", "SMBJ30A", "SMB", {"1": V24, "2": GND}, "TVS 30 V unidirecional")
+    P.add("D30", "D", "SMBJ33CA", "SMB", {"1": "+24V_F", "2": GND},
+          "TVS bidirecional 33 V antes do diodo: grampeia surto positivo e negativo; com fonte "
+          "errada (36 V ou mais) conduz e o F1 desarma")
+    P.add("D1", "D", "SS510", "SMC", {"2": "+24V_F", "1": V24},
+          "Schottky 5 A 100 V (SMC): protecao contra inversao; 100 V aguenta o surto negativo grampeado pelo D30")
+    P.add("D2", "D", "SMBJ30A", "SMB", {"1": V24, "2": GND}, "TVS 30 V unidirecional (segundo estagio)")
     P.add("C1", "CP", "100uF 50V", "CP8", {"1": V24, "2": GND}, "Eletrolitico 105 C, 5000 h")
+    P.add("C33", "C", "1uF 50V", "C1206", {"1": V24, "2": GND}, "Ceramico X7R junto ao pino VIN do LM2596")
     P.add("U1", "LM2596", "LM2596HVS-5.0", "LM2596", {"1": V24, "5": GND, "3": GND, "2": "SW_5V", "4": V5},
           "Regulador chaveado 5 V 3 A, versao HV (entrada ate 60 V: aguenta o surto que passa pelo TVS)")
-    P.add("D3", "D", "SS54", "SMA", {"2": GND, "1": "SW_5V"}, "Diodo de roda livre do LM2596")
+    P.add("D3", "D", "SS310", "SMA", {"2": GND, "1": "SW_5V"},
+          "Diodo de roda livre do LM2596: Schottky 3 A 100 V (aguenta a entrada grampeada em ~48 V)")
     P.add("L1", "L", "33uH 3A", "L", {"1": "SW_5V", "2": V5}, "Indutor de potencia 12x12 mm")
     P.add("C2", "CP", "220uF 16V", "CP8", {"1": V5, "2": GND}, "Eletrolitico low-ESR 105 C")
-    P.add("U2", "AMS1117", "AMS1117-3.3", "AMS1117", {"3": V5, "1": GND, "2": V3}, "Regulador linear 3,3 V 1 A")
+    P.add("U2", "AMS1117", "LDL1117S33R", "AMS1117", {"3": V5, "1": GND, "2": V3},
+          "LDO 3,3 V 1,2 A estavel com capacitor ceramico (mesma pinagem do AMS1117: 1 GND, 2 OUT, 3 IN)")
     P.add("C3", "C", "10uF", "C", {"1": V5, "2": GND}, "")
     P.add("C4", "C", "22uF", "C", {"1": V3, "2": GND}, "")
     P.add("R1", "R", "2k2", "R", {"1": V3, "2": "LED_PWR_A"}, "")
@@ -389,7 +407,8 @@ def placa_cpu():
     P.add("F4", "F", "PTC 100mA", "PTC1206", {"1": V24, "2": "+24V_DCDC"}, "Conversor isolado das entradas")
     P.add("F5", "F", "PTC 1,1A", "PTC1812", {"1": V24, "2": "+24V_REL"}, "Bobinas das placas de reles")
     P.add("F6", "F", "PTC 200mA", "PTC1206", {"1": V24, "2": "+24V_PAINEL"}, "Sinaleiros 24 V da porta")
-    P.add("F7", "F", "PTC 100mA", "PTC1206", {"1": V5, "2": "+5V_PAINEL"}, "Display da porta")
+    P.add("F7", "F", "PTC 100mA", "PTC1206", {"1": V3, "2": "+3V3_PAINEL"},
+          "Display da porta (OLED a 3,3 V: nenhum fio do painel passa de 3,3 V)")
 
     P.bloco("ESP32")
     P.add("U3", "ESP32UE", "ESP32-WROOM-32UE", "ESP32UE", {
@@ -412,6 +431,8 @@ def placa_cpu():
     P.add("SW2", "SW", "BOOT", "SW", {"1": "BOOT", "2": GND}, "Tatil 6 mm (segurar ao gravar pela serial)")
     P.add("J2", conector(6), "PROG", "PIN6", {"1": GND, "2": V3, "3": "U0TXD", "4": "U0RXD", "5": "EN", "6": "BOOT"},
           "Gravacao: adaptador USB-serial 3,3 V (1 GND, 2 3V3, 3 TX do ESP, 4 RX do ESP, 5 EN, 6 IO0)")
+    P.add("U13", "SRV05", "SRV05-4", "SOT23_6", {"1": "U0TXD", "3": "U0RXD", "4": "EN", "6": "BOOT", "5": V3, "2": GND},
+          "Protecao ESD dos pinos de gravacao (mao e cabo do adaptador)")
 
     P.bloco("WATCHDOG DAS SAIDAS")
     P.add("U12", "TPS3823", "TPS3823-33DBV", "SOT23_5", {"5": V3, "3": V3, "4": "WDI", "1": "RST_WD", "2": GND},
@@ -435,14 +456,21 @@ def placa_cpu():
                                                  "7": GND, "4": GND}, "FRAM 32 KB I2C, endereco 0x50")
     P.add("C9", "C", "100nF", "C", {"1": V3, "2": GND}, "")
     P.add("J10", conector(8), "PLACAS DE RELES", "XH8",
-          {"1": "+24V_REL", "2": GND, "3": V3, "4": GND, "5": "SDA", "6": "SCL", "7": GND, "8": "~RST_SAIDAS"},
+          {"1": "+24V_REL", "2": GND, "3": V3, "4": GND, "5": "SDA_X", "6": "SCL_X", "7": GND, "8": "~RST_SAIDAS"},
           "JST-XH 8 vias para as placas de reles (cabo curto, ate 50 cm no total)")
+    P.add("R47", "R", "47", "R", {"1": "SDA", "2": "SDA_X"}, "Serie do I2C no cabo: surto no cabo nao chega cheio ao RTC/FRAM")
+    P.add("R48", "R", "47", "R", {"1": "SCL", "2": "SCL_X"}, "Serie do I2C no cabo")
+    P.add("U14", "SRV05", "SRV05-4", "SOT23_6", {"1": "SDA_X", "3": "SCL_X", "4": "~RST_SAIDAS", "6": None, "5": V3, "2": GND},
+          "Protecao ESD do cabo das placas de reles")
+    P.add("D31", "D", "SMAJ30A", "SMA", {"1": "+24V_REL", "2": GND}, "TVS do +24 V que vai as placas de reles")
 
     P.bloco("RS485 (SENSOR DE CLIMA)")
     P.add("U6", "SP3485", "SP3485EN", "SOIC8", {"8": V3, "1": "RS485_RO", "2": "RS485_DE", "3": "RS485_DE",
                                                  "4": "RS485_DI", "6": "RS485_A", "7": "RS485_B", "5": GND},
           "Transceptor RS485 3,3 V (ou MAX3485)")
     P.add("C10", "C", "100nF", "C", {"1": V3, "2": GND}, "")
+    P.add("R52", "R", "10k", "R", {"1": "RS485_DE", "2": GND},
+          "Transmissor desligado no boot e com o ESP32 em reset (IO4 solto)")
     P.add("R6", "R", "680", "R", {"1": V3, "2": "RS485_A"}, "Polarizacao do barramento")
     P.add("R7", "R", "680", "R", {"1": "RS485_B", "2": GND}, "Polarizacao do barramento")
     P.add("R8", "R", "120", "R", {"1": "RS485_A", "2": "RS485_TERM"}, "Terminacao")
@@ -510,24 +538,44 @@ def placa_cpu():
         n += 2
 
     P.bloco("PAINEL FRONTAL (I2C PROPRIO)")
-    P.add("J9", conector(12), "PAINEL", "PLUG12", {
-        "1": "+5V_PAINEL", "2": GND, "3": "SDA_P", "4": "SCL_P", "5": "BTN_PARAR_C", "6": "BTN_PULAR_C",
-        "7": "BTN_TELA_C", "8": GND, "9": "+24V_PAINEL", "10": "SIN_VERDE_K", "11": "SIN_AZUL_K",
-        "12": "SIN_VERM_K"},
-        "Porta, com cabo multivias (nao usar cabo flat na dobradica): 1-4 display (5 V, 0V, SDA, SCL), "
-        "5-7 botoes para o 8 (0V), 9 +24 V dos sinaleiros, 10-12 retorno dos sinaleiros 24 V")
+    P.add("J9", conector(8), "PAINEL", "PLUG8", {
+        "1": "+3V3_PAINEL", "2": GND, "3": "SDA_P_C", "4": "SCL_P_C", "5": "BTN_PARAR_C", "6": "BTN_PULAR_C",
+        "7": "BTN_TELA_C", "8": GND},
+        "Porta, display e botoes (so 3,3 V neste borne): 1 3V3, 2 0V, 3 SDA, 4 SCL, 5-7 botoes para o 8 (0V). "
+        "Cabo multivias com folga na dobradica (nao usar cabo flat)")
+    P.add("J11", conector(4), "SINALEIROS", "PLUG4",
+          {"1": "+24V_PAINEL", "2": "SIN_VERDE_K", "3": "SIN_AZUL_K", "4": "SIN_VERM_K"},
+          "Porta, sinaleiros 24 V em borne separado (nao encaixa no do display): 1 +24 V, 2-4 retorno "
+          "verde, azul, vermelho")
+    P.add("D32", "D", "SMAJ5.0A", "SMA", {"1": "+3V3_PAINEL", "2": GND}, "TVS da alimentacao do display")
     P.add("R22", "R", "2k2", "R", {"1": V3, "2": "SDA_P"}, "Pull-up do I2C do painel")
     P.add("R23", "R", "2k2", "R", {"1": V3, "2": "SCL_P"}, "Pull-up do I2C do painel")
+    P.add("R50", "R", "100", "R", {"1": "SDA_P", "2": "SDA_P_C"}, "Serie do I2C do painel (limita a corrente de surto)")
+    P.add("R51", "R", "100", "R", {"1": "SCL_P", "2": "SCL_P_C"}, "Serie do I2C do painel")
+    P.add("U15", "SRV05", "SRV05-4", "SOT23_6",
+          {"1": "SDA_P_C", "3": "SCL_P_C", "4": "BTN_PARAR_C", "6": "BTN_PULAR_C", "5": V3, "2": GND},
+          "Protecao ESD do painel (descarga na mao do operador)")
+    P.add("U16", "SRV05", "SRV05-4", "SOT23_6",
+          {"1": "BTN_TELA_C", "3": None, "4": None, "6": None, "5": V3, "2": GND}, "Protecao ESD do botao TELA")
     for i, b in enumerate(["BTN_PARAR", "BTN_PULAR", "BTN_TELA"]):
         P.add(f"R{24 + i}", "R", "1k", "R", {"1": b + "_C", "2": b}, "Serie do botao")
         P.add(f"R{27 + i}", "R", "22k", "R", {"1": V3, "2": b}, "Pull-up do botao")
         P.add(f"C{17 + i}", "C", "100nF", "C", {"1": b, "2": GND}, "Filtro do botao")
-        P.add(f"D{26 + i}", "BAT54S", "BAT54S", "SOT23", {"3": b, "1": GND, "2": V3}, "Grampeamento (fio trocado)")
     for i, (led, sin) in enumerate([("LED_VERDE", "SIN_VERDE_K"), ("LED_AZUL", "SIN_AZUL_K"), ("LED_VERM", "SIN_VERM_K")]):
         P.add(f"R{30 + i}", "R", "100", "R", {"1": led, "2": f"G_{led}"}, "")
         P.add(f"R{33 + i}", "R", "100k", "R", {"1": f"G_{led}", "2": GND}, "Sinaleiro apagado com o ESP32 em reset")
-        P.add(f"Q{3 + i}", "NMOS", "AO3400A", "SOT23", {"1": f"G_{led}", "3": sin, "2": GND},
-              "Liga o sinaleiro 22 mm de 24 V (ate 200 mA)")
+        P.add(f"Q{3 + i}", "NMOS", "IRLML0060", "SOT23", {"1": f"G_{led}", "3": sin, "2": GND},
+              "MOSFET 60 V 2,7 A nivel logico: liga o sinaleiro 22 mm de 24 V (ate 200 mA)")
+        P.add(f"D{33 + i}", "D", "SMAJ30A", "SMA", {"1": sin, "2": GND}, "TVS do fio do sinaleiro (protege o MOSFET)")
+    P.add("D36", "D", "SMAJ30A", "SMA", {"1": "+24V_PAINEL", "2": GND}, "TVS do +24 V dos sinaleiros")
+
+    P.bloco("PONTOS DE TESTE E FIDUCIAIS")
+    for i, (rede, d) in enumerate([("+24V", "24 V depois do diodo"), ("+5V", "5 V"), (V3, "3,3 V"), (GND, "0 V"),
+                                   ("SDA", "I2C"), ("SCL", "I2C"), ("~RST_SAIDAS", "reset das placas de reles"),
+                                   ("WDI", "pulsos do watchdog")]):
+        P.add(f"TP{i + 1}", "TP", rede.lstrip("~/"), "TP", {"1": rede}, f"Ponto de teste: {d}")
+    for i in range(3):
+        P.add(f"FID{i + 1}", "FID", "FIDUCIAL", "FID", {}, "Marca de alinhamento para montagem automatica")
     for i in range(4):
         P.add(f"H{i + 1}", "H", "M3", "FURO", {"1": None}, "Furo de fixacao")
     return P
@@ -553,6 +601,8 @@ def placa_reles():
         "~RESET vem do watchdog da CPU: em reset todas as saidas ficam desligadas")
     P.add("R1", "R", "10k", "R", {"1": V3, "2": "~RST"}, "")
     P.add("C4", "C", "1nF", "C", {"1": "~RST", "2": GND}, "Filtro de ruido no reset")
+    P.add("U4", "SRV05", "SRV05-4", "SOT23_6", {"1": "SDA", "3": "SCL", "4": "~RST", "6": None, "5": V3, "2": GND},
+          "Protecao ESD do cabo (entrada e saida)")
     for i, a in enumerate(["A0", "A1", "A2"]):
         P.add(f"R{2 + i}", "R", "10k", "R", {"1": a, "2": GND}, f"{a} em 0 por padrao")
         P.add(f"JP{1 + i}", "JP", f"END {a}", "SJ", {"1": a, "2": V3}, f"Fechar = {a} em 1")
@@ -578,14 +628,19 @@ def placa_reles():
                   "Varistor no contato: montar so se a saida comandar bobina de 127/220 Vca sem supressor")
             P.add(f"J{2 + k}", conector(2), f"SAIDA {k}", "PLUG2", {"1": f"NA{k}", "2": f"COM{k}"},
                   "Borne plugavel 5,08 mm: 1 NA, 2 COM")
-    P.bloco("FIXACAO")
+    P.bloco("FIXACAO E TESTE")
     for i in range(4):
         P.add(f"H{i + 1}", "HNP", "M3", "FURO_NP", {}, "Furo de fixacao sem cobre (longe do 220 V)")
+    for i, (rede, d) in enumerate([(V24, "24 V das bobinas"), (V3, "3,3 V"), (GND, "0 V"),
+                                   ("~RST", "reset (alto = saidas liberadas)")]):
+        P.add(f"TP{i + 1}", "TP", rede.lstrip("~/"), "TP", {"1": rede}, f"Ponto de teste: {d}")
+    for i in range(3):
+        P.add(f"FID{i + 1}", "FID", "FIDUCIAL", "FID", {}, "Marca de alinhamento para montagem automatica")
     return P
 
 
 # =============================================================================== regras de robustez
-PROTECAO = ("SMAJ", "SMBJ", "SM712", "BAT54S")
+PROTECAO = ("SMAJ", "SMBJ", "SM712", "BAT54S", "SRV05")
 
 
 def regras_cpu(P):
@@ -594,21 +649,39 @@ def regras_cpu(P):
     redes = P.redes()
     partes = {p["ref"]: p for p in P.partes}
 
-    def tem_protecao(rede):
-        return any(partes[r.split(".")[0]]["valor"].startswith(PROTECAO) for r in redes.get(rede, []))
+    def tem_protecao(rede, via_ptc=True):
+        if any(partes[r.split(".")[0]]["valor"].startswith(PROTECAO) for r in redes.get(rede, [])):
+            return True
+        # o TVS logo depois do fusivel rearmavel tambem vale (sobretensao continua desarma o PTC)
+        if via_ptc:
+            for r in redes.get(rede, []):
+                ref = r.split(".")[0]
+                if partes[ref]["simb"].nome == "PTC":
+                    outra = [n for n in partes[ref]["lig"].values() if n != rede]
+                    if outra and tem_protecao(outra[0], via_ptc=False):
+                        return True
+        return False
 
-    # 1. todo fio que sai da caixa passa por um TVS ou grampeamento
-    for j in ["J3", "J4", "J5", "J6", "J7", "J8"]:
+    # 1. todo fio que sai da placa (campo, porta, cabo dos reles, gravacao) passa por TVS ou protecao ESD
+    for j in ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11"]:
         for pino, rede in partes[j]["lig"].items():
             if rede in ("GND", "0V_ISO"):
                 continue
             if not tem_protecao(rede):
-                erros.append(f"{j}.{pino} ({rede}) sai para o campo sem TVS")
-    # 2. o 3V3 e o 5V nunca vao direto para um borne de campo
-    for j in ["J3", "J4", "J5", "J6", "J7", "J8", "J9"]:
+                erros.append(f"{j}.{pino} ({rede}) sai da placa sem TVS/protecao ESD")
+    # 2. o 3V3 e o 5V nunca vao direto para um borne de campo ou da porta
+    for j in ["J3", "J4", "J5", "J6", "J7", "J8", "J9", "J11"]:
         for pino, rede in partes[j]["lig"].items():
             if rede in ("+3V3", "+5V", "+24V"):
                 erros.append(f"{j}.{pino}: {rede} direto no borne (use PTC ou resistor)")
+    # 2b. borne do display/botoes so com 3,3 V: um fio trocado na porta nao leva 24 V ao ESP32
+    for pino, rede in partes["J9"]["lig"].items():
+        if "24V" in rede or "5V" in rede:
+            erros.append(f"J9.{pino}: {rede} no borne do display (24 V e 5 V ficam no J11)")
+    # 2c. sinais do painel e do cabo dos reles com resistor em serie antes do ESP32/RTC
+    for rede_c, rede_esp in [("SDA_P_C", "SDA_P"), ("SCL_P_C", "SCL_P"), ("SDA_X", "SDA"), ("SCL_X", "SCL")]:
+        if not any(set(partes[r.split(".")[0]]["lig"].values()) >= {rede_c, rede_esp} for r in redes.get(rede_c, [])):
+            erros.append(f"{rede_c} sem resistor em serie ate {rede_esp}")
     # 3. pinos de boot do ESP32
     esp = partes["U3"]["lig"]
     if esp.get("14") is not None:
@@ -633,8 +706,19 @@ def regras_cpu(P):
 def regras_reles(P):
     erros = []
     partes = {p["ref"]: p for p in P.partes}
+    redes = P.redes()
     if partes["U1"]["lig"]["18"] != partes["J1"]["lig"]["8"]:
         erros.append("~RESET do MCP23017 nao vem do cabo (watchdog)")
+    # sinais do cabo com protecao ESD
+    for pino, rede in partes["J1"]["lig"].items():
+        if rede == "GND":
+            continue
+        if not any(partes[r.split(".")[0]]["valor"].startswith(PROTECAO) for r in redes.get(rede, [])):
+            erros.append(f"J1.{pino} ({rede}) sem TVS/protecao ESD")
+    # ULN2803: COM no +24 V (diodos de roda livre das bobinas)
+    for u in ("U2", "U3"):
+        if partes[u]["lig"]["10"] != "+24V":
+            erros.append(f"{u}: pino 10 (COM) fora do +24 V, sem diodo de roda livre nas bobinas")
     return erros
 
 

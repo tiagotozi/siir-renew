@@ -1,0 +1,107 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 1000' width='1500' height='1000'>
+<rect x='0' y='0' width='1500' height='1000' fill='#ffffff'/>
+<rect x='10' y='10' width='1480' height='980' fill='none' stroke='#111' stroke-width='1.2'/>
+<text x='24' y='38' font-size='18' font-weight='bold' font-family='Arial,Helvetica,sans-serif'>08 · Fluxo de montagem: da compra à entrega (cada etapa só começa com o teste da anterior ok)</text>
+<text x='24' y='58' font-size='12' fill='#444' font-family='Arial,Helvetica,sans-serif'>Detalhes em docs/MONTAGEM.md · placas em hardware/README.md · quadro em docs/QUADRO.md · campo em docs/INSTALACAO.md</text>
+<rect x='1170' y='938' width='310' height='42' fill='#fff' stroke='#111' stroke-width='1'/>
+<text x='1178' y='955' font-size='11' font-weight='bold' font-family='Arial,Helvetica,sans-serif'>Controlador de irrigação e fertirrigação</text>
+<text x='1178' y='971' font-size='10' fill='#444' font-family='Arial,Helvetica,sans-serif'>siir-renew · desenho de referência, sem escala</text>
+<rect x='70' y='100' width='300' height='170' rx='8' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='220.0' y='126' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>1 · Levantamento</text>
+<text x='220.0' y='152' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>rede, bomba, filtro, tanques,</text>
+<text x='220.0' y='169' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>solenoides, setores</text>
+<text x='220.0' y='186' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>(INSTALACAO §1)</text>
+<rect x='82' y='224' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='220.0' y='246' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ lista de material fechada</text>
+<rect x='425' y='100' width='300' height='170' rx='8' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='575.0' y='126' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>2 · Compra</text>
+<text x='575.0' y='152' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>placas (Gerber + BOM),</text>
+<text x='575.0' y='169' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>quadro, hidráulica,</text>
+<text x='575.0' y='186' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>sensores e cabos</text>
+<rect x='437' y='224' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='575.0' y='246' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ tudo conferido na nota</text>
+<rect x='780' y='100' width='300' height='170' rx='8' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='930.0' y='126' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>3 · Placas</text>
+<text x='930.0' y='152' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>fabricação e montagem;</text>
+<text x='930.0' y='169' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>verniz só depois do teste</text>
+<rect x='792' y='224' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='930.0' y='246' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ TP1..TP4: 24 / 5 / 3,3 V; watchdog</text>
+<rect x='1135' y='100' width='300' height='170' rx='8' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='1285.0' y='126' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>4 · Firmware</text>
+<text x='1285.0' y='152' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>J2 + adaptador USB-serial 3,3 V:</text>
+<text x='1285.0' y='169' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>pio run -e campo -t upload</text>
+<rect x='1147' y='224' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='1285.0' y='246' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ rede Irriga-XXXX no celular</text>
+<rect x='1135' y='360' width='300' height='170' rx='8' fill='#eef4fb' stroke='#111' stroke-width='1.6'/>
+<text x='1285.0' y='386' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>5 · Quadro na oficina</text>
+<text x='1285.0' y='412' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>caixa, trilhos, fontes,</text>
+<text x='1285.0' y='429' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>placas, porta (J9 e J11)</text>
+<rect x='1147' y='484' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='1285.0' y='506' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ isolação, emergência, seletora</text>
+<rect x='780' y='360' width='300' height='170' rx='8' fill='#fdf3e6' stroke='#111' stroke-width='1.6'/>
+<text x='930.0' y='386' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>6 · Cabeçal hidráulico</text>
+<text x='930.0' y='412' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>captação, bomba, retenção,</text>
+<text x='930.0' y='429' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>filtros, injeção, transdutor</text>
+<rect x='792' y='484' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='930.0' y='506' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ teste de pressão sem vazamento</text>
+<rect x='425' y='360' width='300' height='170' rx='8' fill='#fdf3e6' stroke='#111' stroke-width='1.6'/>
+<text x='575.0' y='386' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>7 · Fertirrigação</text>
+<text x='575.0' y='412' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>bacia, tanques, agitadores,</text>
+<text x='575.0' y='429' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>válvulas, tela, injetora</text>
+<rect x='437' y='484' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='575.0' y='506' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ injetora vence a pressão</text>
+<rect x='70' y='360' width='300' height='170' rx='8' fill='#fdf3e6' stroke='#111' stroke-width='1.6'/>
+<text x='220.0' y='386' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>8 · Campo</text>
+<text x='220.0' y='412' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>válvulas e solenoides dos</text>
+<text x='220.0' y='429' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>setores, gotejo, finais</text>
+<rect x='82' y='484' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='220.0' y='506' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ cada setor abre e fecha</text>
+<rect x='70' y='620' width='300' height='170' rx='8' fill='#eef7ee' stroke='#111' stroke-width='1.6'/>
+<text x='220.0' y='646' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>9 · Elétrica no local</text>
+<text x='220.0' y='672' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>haste ≤ 10 Ω, eletrodutos,</text>
+<text x='220.0' y='689' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>comando de K1, TC, DPS</text>
+<rect x='82' y='744' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='220.0' y='766' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ falta de fase derruba K1</text>
+<rect x='425' y='620' width='300' height='170' rx='8' fill='#eef7ee' stroke='#111' stroke-width='1.6'/>
+<text x='575.0' y='646' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>10 · Sensores</text>
+<text x='575.0' y='672' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>abrigo, pluviômetro,</text>
+<text x='575.0' y='689' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>DS18B20, transdutor</text>
+<rect x='437' y='744' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='575.0' y='766' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ leituras coerentes na aba Agora</text>
+<rect x='780' y='620' width='300' height='170' rx='8' fill='#eef7ee' stroke='#111' stroke-width='1.6'/>
+<text x='930.0' y='646' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>11 · Comissionamento</text>
+<text x='930.0' y='672' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>13 passos da</text>
+<text x='930.0' y='689' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>INSTALACAO §6</text>
+<rect x='792' y='744' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='930.0' y='766' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ fertirrigação com água limpa</text>
+<rect x='1135' y='620' width='300' height='170' rx='8' fill='#eef7ee' stroke='#111' stroke-width='1.6'/>
+<text x='1285.0' y='646' font-size='14' text-anchor='middle' font-weight='bold' fill='#111' font-family='Arial,Helvetica,sans-serif'>12 · Entrega</text>
+<text x='1285.0' y='672' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>etiqueta do Wi-Fi, produtor</text>
+<text x='1285.0' y='689' font-size='11.5' text-anchor='middle' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>treinado, cadastro salvo</text>
+<rect x='1147' y='744' width='276' height='34' rx='6' fill='#fff' stroke='#2e7d32' stroke-width='1.6'/>
+<text x='1285.0' y='766' font-size='11' text-anchor='middle' font-weight='bold' fill='#2e7d32' font-family='Arial,Helvetica,sans-serif'>✓ visita após 2 semanas</text>
+<line x1='370' y1='185.0' x2='417' y2='185.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='412,178.0 426,185.0 412,192.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='725' y1='185.0' x2='772' y2='185.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='767,178.0 781,185.0 767,192.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='1080' y1='185.0' x2='1127' y2='185.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='1122,178.0 1136,185.0 1122,192.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='1285.0' y1='270' x2='1285.0' y2='352' stroke='#111' stroke-width='2.2'/>
+<polygon points='1278.0,347 1292.0,347 1285.0,361' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='1135' y1='445.0' x2='1088' y2='445.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='1093,438.0 1079,445.0 1093,452.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='780' y1='445.0' x2='733' y2='445.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='738,438.0 724,445.0 738,452.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='425' y1='445.0' x2='378' y2='445.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='383,438.0 369,445.0 383,452.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='220.0' y1='530' x2='220.0' y2='612' stroke='#111' stroke-width='2.2'/>
+<polygon points='213.0,607 227.0,607 220.0,621' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='370' y1='705.0' x2='417' y2='705.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='412,698.0 426,705.0 412,712.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='725' y1='705.0' x2='772' y2='705.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='767,698.0 781,705.0 767,712.0' fill='#111' stroke='#111' stroke-width='0'/>
+<line x1='1080' y1='705.0' x2='1127' y2='705.0' stroke='#111' stroke-width='2.2'/>
+<polygon points='1122,698.0 1136,705.0 1122,712.0' fill='#111' stroke='#111' stroke-width='0'/>
+<text x='70' y='905' font-size='11.5' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>Azul: oficina (pode ser feito antes de ir à propriedade) · laranja: obra hidráulica · verde: no local, com o sistema completo.</text>
+<text x='70' y='925' font-size='11.5' text-anchor='start' font-weight='normal' fill='#333' font-family='Arial,Helvetica,sans-serif'>As etapas 6 a 8 podem andar em paralelo com 3 a 5 se a obra hidráulica for de outra equipe.</text>
+</svg>

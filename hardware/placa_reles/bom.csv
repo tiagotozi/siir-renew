@@ -4,23 +4,16 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;C3;10uF;Capacitor_SMD:C_0805_2012Metric;
 1;C4;1nF;Capacitor_SMD:C_0805_2012Metric;Filtro de ruido no reset
 1;D1;SMBJ30A;Diode_SMD:D_SMB;TVS 30 V
-1;D10;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 9 ligada
-1;D11;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 10 ligada
-1;D12;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 11 ligada
-1;D13;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 12 ligada
-1;D14;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 13 ligada
-1;D15;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 14 ligada
-1;D16;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 15 ligada
-1;D17;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 16 ligada
-1;D2;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 1 ligada
-1;D3;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 2 ligada
-1;D4;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 3 ligada
-1;D5;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 4 ligada
-1;D6;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 5 ligada
-1;D7;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 6 ligada
-1;D8;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 7 ligada
-1;D9;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 8 ligada
+16;D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17;vermelho;LED_SMD:LED_0805_2012Metric;Indica saida 1 ligada | Indica saida 2 ligada | Indica saida 3 ligada | Indica saida 4 ligada | Indica saida 5 ligada | Indica saida 6 ligada | Indica saida 7 ligada | Indica saida 8 ligada | Indica saida 9 ligada | Indica saida 10 ligada | Indica saida 11 ligada | Indica saida 12 ligada | Indica saida 13 ligada | Indica saida 14 ligada | Indica saida 15 ligada | Indica saida 16 ligada
 1;J1;ENTRADA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias da placa CPU (ou da placa anterior)
+1;J2;SAIDA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias para a proxima placa
+1;J3;SAIDA 1;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J4;SAIDA 2;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J5;SAIDA 3;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J6;SAIDA 4;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
+1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J10;SAIDA 8;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J11;SAIDA 9;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J12;SAIDA 10;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
@@ -30,21 +23,10 @@ Qtd;Referencias;Valor;Footprint;Descricao
 1;J16;SAIDA 14;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J17;SAIDA 15;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 1;J18;SAIDA 16;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J2;SAIDA;Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical;JST-XH 8 vias para a proxima placa
-1;J3;SAIDA 1;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J4;SAIDA 2;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J5;SAIDA 3;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J6;SAIDA 4;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J7;SAIDA 5;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J8;SAIDA 6;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
-1;J9;SAIDA 7;Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;Borne plugavel 5,08 mm: 1 NA, 2 COM
 16;K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 K15 K16;SRD-24VDC-SL-C;Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C;Rele 24 V, contato 10 A 250 Vca
-1;R1;10k;Resistor_SMD:R_0805_2012Metric;
-1;R2;10k;Resistor_SMD:R_0805_2012Metric;A0 em 0 por padrao
-1;R3;10k;Resistor_SMD:R_0805_2012Metric;A1 em 0 por padrao
-1;R4;10k;Resistor_SMD:R_0805_2012Metric;A2 em 0 por padrao
+4;R1 R2 R3 R4;10k;Resistor_SMD:R_0805_2012Metric;A0 em 0 por padrao | A1 em 0 por padrao | A2 em 0 por padrao
 16;R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20;4k7;Resistor_SMD:R_1206_3216Metric;LED indicador do rele
 16;RV1 RV2 RV3 RV4 RV5 RV6 RV7 RV8 RV9 RV10 RV11 RV12 RV13 RV14 RV15 RV16;S07K275 (NAO MONTAR);Varistor:RV_Disc_D7mm_W4.2mm_P5mm;Varistor no contato: montar so se a saida comandar bobina de 127/220 Vca sem supressor
 1;U1;MCP23017-E/SO;Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm;Expansor I2C 16 bits. Placa 1 = 0x20 (jumpers abertos), placa 2 = 0x21 (JP1), placa 3 = 0x22 (JP2). ~RESET vem do watchdog da CPU: em reset todas as saidas ficam desligadas
-1;U2;ULN2803A;Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm;Driver das bobinas S1..S8 (com diodos internos)
-1;U3;ULN2803A;Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm;Driver das bobinas S9..S16
+2;U2 U3;ULN2803A;Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm;Driver das bobinas S1..S8 (com diodos internos) | Driver das bobinas S9..S16
+1;U4;SRV05-4;Package_TO_SOT_SMD:SOT-23-6;Protecao ESD do cabo (entrada e saida)

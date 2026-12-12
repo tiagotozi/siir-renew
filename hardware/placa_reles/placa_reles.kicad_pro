@@ -9,8 +9,8 @@
         "silk_text_thickness": 0.15
       },
       "rules": {
-        "min_clearance": 0.15,
-        "min_track_width": 0.2,
+        "min_clearance": 0.2,
+        "min_track_width": 0.25,
         "min_connection": 0.2,
         "min_via_diameter": 0.5,
         "min_via_annular_width": 0.1,
@@ -55,7 +55,7 @@
     "classes": [
       {
         "name": "Default",
-        "clearance": 0.15,
+        "clearance": 0.2,
         "track_width": 0.25,
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -74,7 +74,7 @@
       {
         "name": "Rede220",
         "clearance": 2.5,
-        "track_width": 1.5,
+        "track_width": 2.0,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "microvia_diameter": 0.3,
@@ -91,7 +91,7 @@
       },
       {
         "name": "Bobinas",
-        "clearance": 0.15,
+        "clearance": 0.2,
         "track_width": 0.8,
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -132,7 +132,7 @@
   },
   "sheets": [
     [
-      "a87e4879-0a85-5c68-abc4-8c35740abb58",
+      "bfb13470-a7d3-5d5c-b9fd-fd8b7a0478c2",
       "Root"
     ]
   ]

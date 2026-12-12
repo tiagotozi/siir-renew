@@ -16,7 +16,9 @@ relés são para até 250 V.
 
 ## Diagramas
 
-Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf).
+Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf). A instalação completa (linha de
+água, estação de fertirrigação, sequência das saídas e fluxo de montagem) está em
+[MONTAGEM.md](MONTAGEM.md), desenhos 06 a 08.
 
 | Desenho | O que mostra |
 | --- | --- |
@@ -83,8 +85,8 @@ Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf).
 | S1 | Chave seletora 3 posições (MAN-0-AUT) 22 mm, com os contatos do diagrama 02 |
 | Bloco auxiliar de K1 | 2NA frontal, compatível com o contator existente da bomba |
 | Placas | Placa CPU + 1 a 3 placas de relés (ver `hardware/`), com **verniz de proteção** (acrílico) depois de testadas |
-| Painel | OLED 0,96" I2C (SSD1306, alimentação 3,3–5 V), 3 botões 22 mm (vermelho, preto, azul), 3 sinaleiros LED 22 mm **24 Vcc** (verde, azul, vermelho) |
-| Cabo da porta | Cabo multivias 12 × 0,5 mm² com folga na dobradiça (não usar cabo flat) |
+| Painel | OLED 0,96" I2C (SSD1306, alimentado com **3,3 V** pela placa), 3 botões 22 mm (vermelho, preto, azul), 3 sinaleiros LED 22 mm **24 Vcc** (verde, azul, vermelho) |
+| Cabo da porta | Dois cabos multivias 0,5 mm² com folga na dobradiça (não usar cabo flat): 8 vias para o display e os botões (J9) e 4 vias para os sinaleiros (J11) |
 | Bornes | Trilho DIN, 2,5 mm²: X1 (3: L1, L2, PE), X3 (10), X5 (3), X10 (até 30), barra PE |
 | Canaletas e prensa-cabos | Canaleta 40 × 40 mm; prensa-cabos M20/M25 na face de baixo |
 | DPS de sinal | Um por cabo que sai da casa de bomba (RS485, 4–20 mA, pluviômetro) |
@@ -99,8 +101,9 @@ Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf).
    **Teste:** 24 Vcc na saída de G1 e de G2, sem nada ligado depois dos fusíveis.
 3. **Fileira 2 (placas).** Ligue F2 → J1 da CPU e o cabo JST-XH 8 vias até as placas de relés.
    **Teste:** LED de alimentação aceso, 5 V e 3,3 V na CPU, e o controlador cria a rede Wi-Fi.
-4. **Porta.** Ligue o painel da porta (J9, cabo multivias) e confira: os botões respondem e os
-   sinaleiros acendem.
+4. **Porta.** Ligue o display e os botões no J9 (8 vias, só 3,3 V) e os sinaleiros no J11
+   (4 vias, 24 V). Os bornes têm tamanhos diferentes e não trocam de lugar. Confira: o display
+   acende, os botões respondem e os sinaleiros acendem.
 5. **Fileira 3 (contatores) e bornes.** Ligue os contatos dos relés às bobinas de K2..K5
    conforme o diagrama 02, com o RC em cada bobina.
 6. **Na propriedade.** Emergência, RF e seletora no comando do contator K1 da bomba, bloco
