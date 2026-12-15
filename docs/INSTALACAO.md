@@ -25,6 +25,9 @@ Levante na propriedade e anote:
 - **Tanques:** quantos, se têm agitador (e a potência do motor) e a bomba injetora.
 - **Setores:** vazão do emissor, emissores por planta, espaçamentos, data de plantio e o tempo
   que a linha leva para encher (avanço).
+- **Acesso remoto (se o produtor quiser):** onde há Wi-Fi de 2,4 GHz com internet (casa,
+  escritório), a distância e o que há no caminho até cada casa de bomba (morro, mata, galpão) e
+  onde dá para pôr um mastro. Ver [REMOTO.md](REMOTO.md).
 
 ## 2. Posicionamento
 
@@ -36,6 +39,8 @@ Levante na propriedade e anote:
 | TC (sensor de corrente) | Dentro do quadro da bomba, numa das fases do motor | Abraça um condutor só (não o cabo inteiro) |
 | Abrigo de sensores | Sobre grama, 5 a 10 m da casa de bomba, a 1,5–2 m do solo | A pelo menos 3 m de paredes; longe de telhado, asfalto e saída de ar quente; porta virada para o sul; mastro aterrado |
 | Pluviômetro | Poste próprio, boca a 1,5 m, nivelado | Distância de qualquer obstáculo de pelo menos 2× a altura dele; limpar o funil todo mês |
+| Antena do rádio LoRa (opcional) | Em cima da caixa do quadro ou no alto da casa de bomba, na vertical | Nunca dentro da caixa metálica; com visada para a ponte; protetor de surto coaxial aterrado na entrada do cabo |
+| Ponte LoRa (opcional) | Dentro de casa, perto da tomada e com bom sinal do Wi-Fi; antena no alto (mastro de 6 a 10 m se a distância for grande) | Mastro aterrado; cabo coaxial de baixa perda se passar de 5 m |
 
 ## 3. Cabos
 
@@ -49,6 +54,7 @@ Levante na propriedade e anote:
 | DS18B20 | 3 vias com blindagem, 0,5 mm² | Pode ir no mesmo eletroduto do RS485 |
 | Pluviômetro | 2 vias, 0,5 mm² | |
 | TC | Cabo do próprio TC, até 5 m | Se precisar emendar, use cabo blindado |
+| Antena do rádio (opcional) | Coaxial 50 Ω: RG-58 até 5 m; LMR-240 ou LMR-400 acima disso | Passa-parede SMA ou N na caixa; volta de gotejamento antes da entrada |
 
 Cabos de sinal vão em eletroduto separado do 220 V (ou, no mínimo, a 20 cm de distância).
 Blindagens vão ao PE **só no lado do quadro**. Todo cabo que sai da casa de bomba passa por um
@@ -61,6 +67,8 @@ DPS de sinal no quadro.
 - **Abrigo:** mastro aterrado na mesma malha, com cabo de pelo menos 16 mm².
 - **0 V:** o 0 V da fonte de 24 V vai ao PE em **um único ponto** (diagrama 01).
 - **Região com muito raio:** DPS também no quadro da bomba, se ainda não houver.
+- **Antena do rádio:** o mastro vai à mesma malha de terra; o protetor de surto coaxial, na
+  entrada do cabo na caixa, vai à barra PE com cabo curto.
 
 ## 5. Dimensionamento do sensor de corrente (TC)
 
@@ -146,4 +154,7 @@ Faça com a seletora em **0** até o passo 6.
 - [ ] Fotografias do quadro aberto, do cabeçal e do abrigo
 - [ ] Cadastro guardado: Configuração → **Baixar cadastro** (arquivo `config.json`). O mesmo
       arquivo carregado em outro controlador (**Carregar cadastro**) copia a configuração
+- [ ] Com acesso remoto: produtor entrou pela página remota no próprio celular (ícone na tela
+      inicial), viu cada controlador e sabe o nível liberado em cada um
+      ([REMOTO.md](REMOTO.md)); etiqueta da ponte com o Wi-Fi e a senha dela
 - [ ] Data da próxima visita, depois das 2 primeiras semanas, para conferir o histórico

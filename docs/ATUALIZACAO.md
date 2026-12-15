@@ -22,8 +22,8 @@ para zerar um controlador de propósito.
 
 ## Onde pegar a versão
 
-- No GitHub do projeto, em **Releases**: `siir-vX.Y.Z.zip` (pacote completo) e
-  `siir-campo-vX.Y.Z.bin` (só o arquivo para o Wi-Fi).
+- No GitHub do projeto, em **Releases**: `siir-vX.Y.Z.zip` (pacote completo),
+  `siir-campo-vX.Y.Z.bin` (só o arquivo para o Wi-Fi) e `siir-ponte-vX.Y.Z.bin` (ponte LoRa).
 - Ou gerada no PC de desenvolvimento por `tools\windows\gerar_versao.bat`, na pasta `versoes\`.
 
 O pacote tem:
@@ -31,9 +31,12 @@ O pacote tem:
 ```
 siir-campo-vX.Y.Z.bin      atualização pelo Wi-Fi, placa de campo
 siir-bancada-vX.Y.Z.bin    idem, montagem de bancada (módulos prontos)
+siir-ponte-vX.Y.Z.bin      idem, ponte LoRa (página da ponte → Programa da ponte)
 usb\campo\                 os 4 arquivos da gravação pelo cabo
 usb\bancada\
-atualizar_usb.bat          grava pelo cabo no Windows
+usb\ponte\
+atualizar_usb.bat          grava pelo cabo no Windows (campo, bancada ou ponte)
+remoto.html                página do acesso pela internet (docs/REMOTO.md)
 LEIA-ME.txt                resumo deste guia
 SHA256SUMS.txt             conferência dos arquivos
 ```
@@ -137,6 +140,14 @@ esptool --chip esp32 write-flash -z 0x1000 usb/campo/bootloader.bin 0x8000 usb/c
 
 Segure **BOOT**, aperte e solte **RESET**, solte **BOOT** e grave de novo. Isso põe o ESP32 em
 modo de gravação à mão.
+
+### A ponte LoRa
+
+A ponte se atualiza do mesmo jeito: pela página dela (**Programa da ponte (firmware)** → arquivo
+`siir-ponte-vX.Y.Z.bin` → **Instalar**), pela rede da casa ou pelo Wi-Fi próprio dela; ou pelo
+cabo, com `atualizar_usb.bat ponte`. A versão nova também fica "em teste" por 2 minutos e volta
+sozinha para a anterior se travar. Mantenha a ponte e os controladores na mesma versão: os
+dois lados do rádio mudam juntos.
 
 ## 3. Quando algo dá errado
 

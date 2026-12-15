@@ -1,5 +1,6 @@
 # Firmware e placas, a cada envio para a main e em pull requests:
-# - firmware: compila as duas placas, roda os testes e monta o pacote da versão;
+# - firmware: compila o controlador (campo e bancada) e a ponte LoRa, roda os testes, confere a
+#   página de acesso pela internet e monta o pacote da versão;
 # - placas: ERC e DRC no KiCad 10 (imagem oficial) e os arquivos de fabricação.
 # Os resultados ficam nos "artifacts" da execução por 30 dias.
 #
@@ -39,6 +40,12 @@ jobs:
 
       - name: Testes no PC
         run: pio test -e native
+
+      - name: Página pela internet (em dia com a do controlador; testada no Chrome)
+        run: |
+          python tools/gerar_remoto.py --conferir
+          pip install playwright
+          python tools/testar_remoto.py
 
       - name: Compila (campo, bancada e ponte)
         run: pio run -e campo -e esp32dev -e ponte
@@ -102,6 +109,7 @@ jobs:
           mkdir -p publicar
           cp dist/firmware/*.zip publicar/
           cp dist/firmware/siir-v*/siir-*.bin publicar/
+          cp docs/remoto.html publicar/siir-remoto.html
           cp dist/placas/fabricacao/placa_cpu-gerber.zip dist/placas/fabricacao/placa_reles-gerber.zip publicar/
           (cd dist/placas/fabricacao && zip -r ../../../publicar/placas-montagem.zip placa_cpu/bom.csv placa_cpu/posicao.csv placa_reles/bom.csv placa_reles/posicao.csv)
           ls -l publicar

@@ -104,6 +104,13 @@ Endereços para gravar pelo cabo com outra ferramenta (ESP32, pasta usb/campo):
 {enderecos}
 Não grave nada em 0x9000 (senha e rede Wi-Fi) nem em 0x310000 (cadastro e registros).
 
+PONTE LoRa (a placa que fica onde há internet):
+  - pela página dela: Atualizar a ponte > siir-ponte-v{v}.bin;
+  - pelo cabo: atualizar_usb.bat ponte (no fim, mostra o Wi-Fi e a senha da ponte).
+
+ACESSO PELA INTERNET: remoto.html é a página para o celular (a mesma do GitHub Pages).
+Passo a passo em docs/REMOTO.md.
+
 Conferência dos arquivos: SHA256SUMS.txt
 """
 
@@ -150,6 +157,7 @@ def main():
         print(f"  {placa:8s} v{v}: {len(dados)} bytes ({100 * len(dados) / tab:.1f}% da área de programa)")
 
     shutil.copy(os.path.join(RAIZ, "tools", "pacote", "atualizar_usb.bat"), pasta)
+    shutil.copy(os.path.join(RAIZ, "docs", "remoto.html"), pasta)
     enderecos = "".join(f"  0x{e:05X}  {arq}\n" for e, arq in ENDERECOS)
     open(os.path.join(pasta, "LEIA-ME.txt"), "w", encoding="utf-8", newline="\r\n").write(
         LEIA_ME.format(v=v, enderecos=enderecos))

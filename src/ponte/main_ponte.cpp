@@ -32,9 +32,12 @@ void iniciarWatchdog() {
 // Firmware novo fica "em teste": se reiniciar antes de 2 min, volta para o anterior.
 extern "C" bool verifyRollbackLater() { return true; }
 
+// ponte_net.cpp: identificação gravada no .bin. Usada aqui para o ligador não descartá-la.
+extern const char MARCA_FIRMWARE[];
+
 void setup() {
     Serial.begin(115200);
-    Serial.printf("\nPonte LoRa SIIR v%s\n", SIIR_VERSAO);
+    Serial.printf("\nPonte LoRa SIIR v%s (%s)\n", SIIR_VERSAO, MARCA_FIRMWARE);
     ponte::carregarOpcoes();
     iniciarWatchdog();
     ponte::iniciarRede();

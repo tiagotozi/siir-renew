@@ -29,6 +29,8 @@ imprimir e levar ao campo.
 | Abrigo de sensores | Área externa, a 5–10 m da casa de bomba | **J5** (temperatura e UR, RS485) e **J6** (DS18B20) |
 | Pluviômetro | Área externa, poste próprio | **J7** |
 | Quadro de automação | Casa de bomba, ao lado do quadro de força | Porta: display e botões no **J9**, sinaleiros no **J11** |
+| Rádio LoRaMESH (opcional) | Dentro do quadro; antena em cima da caixa ou no alto da casa de bomba | **J13** ([REMOTO.md](REMOTO.md)) |
+| Ponte LoRa (opcional) | Na casa ou no escritório, onde chega o Wi-Fi, com a antena no alto | Fala com todos os quadros pelo rádio |
 
 As saídas S25..S33 são as do cadastro de fábrica. Com uma placa de relés só, use S9..S16
 (Configuração → Saídas das funções auxiliares).
@@ -128,6 +130,11 @@ Cada etapa só começa quando o teste da anterior passou.
    3,3 V. **Teste:** a rede `Irriga-XXXX` aparece no celular.
 5. **Quadro na oficina.** Monte e teste como no [QUADRO.md](QUADRO.md): isolação,
    emergência, seletora, intertravamento da injetora e watchdog.
+
+   **Com acesso remoto:** grave a ponte (`atualizar_usb.bat ponte`) e anote o Wi-Fi e a senha
+   dela na etiqueta. Ligue o módulo no J13 de cada quadro, crie a rede na ponte e cole o código
+   em cada controlador ([REMOTO.md](REMOTO.md), seção 5). **Teste:** na oficina, cada quadro
+   aparece na página da ponte e obedece a um **Parar tudo** por ela.
 
 ### Obra hidráulica
 

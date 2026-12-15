@@ -4,7 +4,8 @@ Controlador de irrigação e fertirrigação **sem internet**, para café conilo
 ESP32 + PlatformIO. Calcula a demanda de água de até 24 setores (ETo pela rede neural do
 siir/UFV), monta a fila do dia, aplica a fertirrigação com avanço, injeção e limpeza,
 detecta falhas e retoma depois de uma queda de energia. É configurado pelo celular, pela rede
-Wi-Fi do próprio controlador.
+Wi-Fi do próprio controlador. Com um rádio LoRa opcional, uma **ponte** na casa leva o acesso
+para a rede da casa e para a internet; a irrigação continua sem depender dela.
 
 - Especificação funcional v0: https://claude.ai/artifact/8QuyLTyeySSmuWo7CbPnDF
 - **Montagem completa (visão geral, linha de água, fertirrigação, fluxo de montagem):
@@ -15,11 +16,14 @@ Wi-Fi do próprio controlador.
 - Placas próprias (esquemáticos KiCad, regras de layout): [hardware/README.md](hardware/README.md)
 - **Atualizar o firmware (celular, cabo USB-C, recuperação, publicar versão):
   [docs/ATUALIZACAO.md](docs/ATUALIZACAO.md)**
+- **Acesso remoto (rádio LoRa, ponte, servidor MQTT e página no celular):
+  [docs/REMOTO.md](docs/REMOTO.md)**
 
 | Fase | Hardware | Guia |
 | --- | --- | --- |
 | Bancada | DevKit ESP32 + módulos prontos (relés, RTC, FRAM, MCP23017) | BANCADA |
 | Campo | Placa CPU + placas de 16 relés, firmware `pio run -e campo` | hardware, QUADRO, INSTALACAO |
+| Acesso remoto (opcional) | Módulo LoRaMESH em cada quadro; ponte = DevKit (ou placa CPU) + módulo, firmware `pio run -e ponte` | REMOTO |
 
 ## Comandos
 
@@ -27,12 +31,14 @@ Wi-Fi do próprio controlador.
 | --- | --- |
 | Compilar o firmware (bancada, módulos prontos) | `pio run -e esp32dev` |
 | Compilar para a placa própria (campo) | `pio run -e campo` |
+| Compilar a ponte LoRa | `pio run -e ponte` |
 | Gravar no ESP32 (USB) | `pio run -e esp32dev -t upload` (ou `-e campo`) |
 | Ver as mensagens do ESP32 | `pio device monitor` |
 | Todos os testes no PC | `pio test -e native` |
 | Simulador de 60 dias com clima real | `pio run -e sim -t exec` |
 | Conferir as placas no KiCad 10 (ERC, DRC) e gerar os Gerbers | `python tools/conferir_placas.py --fabricacao pasta` |
 | Pacote de uma versão (`.bin` do Wi-Fi e arquivos do cabo) | `tools\windows\gerar_versao.bat`, ou `python tools/empacotar_versao.py` depois de compilar |
+| Página de acesso pela internet (gerar e testar no Chrome) | `python tools/gerar_remoto.py` e `python tools/testar_remoto.py` |
 
 No Windows, os ambientes `native` e `sim` precisam do gcc no PATH (WinLibs em `C:\mingw64\bin`).
 
@@ -43,16 +49,22 @@ lib/siir_core/     cálculo: Ra, ETo (rede neural e Hargreaves), Kc, balanço h�
 lib/siir_ctrl/     controle, sem hardware: fila do dia, sequência dos setores,
                    fertirrigação, intertravamentos, falhas, persistência com CRC
 lib/siir_fw/       marca de identificação do firmware (placa e versão), lida na atualização
-src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página
+lib/siir_lora/     rádio, sem hardware: quadros do LoRaMESH, cifra AES-128-CCM, fragmentos
+                   com confirmação, compressão, mensagens e código da rede
+src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página, rádio
+src/ponte/         firmware da ponte LoRa (Wi-Fi da casa, página, MQTT com TLS)
 src/sim/           simulador no PC (não entra no firmware)
 test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
 test/test_ctrl/    32 testes: controle com hardware simulado, segundo a segundo
 test/test_fw/      6 testes: leitura da marca do firmware, em pedaços como chega pelo Wi-Fi
+test/test_lora/    15 testes: cifra (vetores oficiais), quadros, enlace com perdas e repetição
 tools/             scripts que geram os pesos da rede e os dados de referência
-docs/              montagem completa, bancada, quadro elétrico, instalação; docs/img = diagramas
+docs/              montagem completa, bancada, quadro elétrico, instalação, acesso remoto;
+                   docs/img = diagramas; docs/remoto.html = página pela internet (gerada)
 hardware/          placas KiCad: esquemáticos (gerar_kicad.py) e placas roteadas (gerar_pcb.py)
 tools/desenhos/    gerador dos diagramas (python tools/desenhos/gerar_diagramas.py)
 tools/pacote/      o que vai junto no pacote de cada versão (atualizar_usb.bat)
+tools/gerar_remoto.py  gera docs/remoto.html a partir de src/pagina.h (testar_remoto.py testa)
 .github/workflows/ compila, testa e publica as versões (tag vX.Y.Z)
 ```
 
@@ -61,7 +73,9 @@ As saídas da bomba, injetora, tanques, agitadores e retrolavagem são configur�
 só, use S9..S16 e os setores em S1..S8.
 
 A lógica fica toda em `lib/`, sem nenhuma chamada ao Arduino. Por isso os mesmos arquivos
-rodam no ESP32, nos testes e no simulador.
+rodam no ESP32, nos testes e no simulador. A página do celular é uma só (`src/pagina.h`): no
+controlador ela fala direto com ele; na ponte e na internet, o mesmo código troca só o
+transporte (pelo rádio ou pelo servidor MQTT).
 
 ## Como o controlador funciona
 

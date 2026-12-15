@@ -199,6 +199,8 @@ async function transporte(m,u,o){
 window.SIIR_IDADE=function(s){const f=$('faixaRemota');if(LOCAL||!f)return;f.style.display='block';
  f.textContent=(MODO==='ponte'?'Pela ponte LoRa':'Pela internet')+': os dados levam alguns segundos para chegar'+(s>2?' · de '+s+' s atrás':'')+'.'};
 async function get(u){return transporte('GET',u)}
+// leitura que não chegou (rádio fora, controlador desligado): avisa em vez de ficar em "Carregando"
+window.addEventListener('unhandledrejection',ev=>{ev.preventDefault();aviso(LOCAL?'Sem resposta do controlador':'Sem resposta pelo rádio: tente de novo')});
 async function post(u,o){try{const j=await transporte('POST',u,o);aviso(j.ok?(j.mensagem||'Feito'):(j.mensagem||'Não foi possível'));return j}catch(e){aviso(LOCAL?'Sem resposta do controlador':'Sem resposta pelo rádio: tente de novo');return {ok:false}}}
 async function baixarCadastro(){try{const c=await get('/api/config');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download='config.json';a.click()}catch(e){aviso('Não foi possível baixar')}}
 async function cmd(o){await post('/api/comando',o);atualizar();if(aba==='hoje')carregarFila()}
@@ -393,7 +395,17 @@ async function carregarLora(){let l;try{l=await get('/api/lora')}catch(e){return
  if(e)t+=' · '+(e.ultimoContatoSeg<0?'ainda sem contato com a ponte':'último contato há '+e.ultimoContatoSeg+' s')+' · '+e.quadrosEnviados+' enviados, '+e.quadrosRecebidos+' recebidos'+(e.recusadosChave?' · '+e.recusadosChave+' recusados (chave)':'');
  $('loraInfo').textContent=t}
 async function salvarLora(){const r=await post('/api/lora',{ativo:$('loraAtivo').checked,id:+$('loraId').value,nivel:+$('loraNivel').value,codigo:$('loraCodigo').value.trim()});carregarLora()}
-carregarNomes();novaAplicacao();atualizar();setInterval(atualizar,LOCAL?2000:10000);
+// Pela ponte ou pela internet cada atualização ocupa o rádio (e gasta dados do servidor):
+// com a página escondida ou parada há 10 min, deixa de atualizar até um toque.
+let ultimoUso=Date.now(),pausada=false,ocupado=false;
+function emUso(){ultimoUso=Date.now();if(pausada){pausada=false;ciclo()}}
+async function ciclo(){
+ if(!LOCAL){if(document.hidden)return;
+  if(Date.now()-ultimoUso>600000){if(!pausada){pausada=true;const f=$('faixaRemota');f.style.display='block';f.textContent='Atualização pausada para poupar o rádio: toque na tela para continuar.'}return}}
+ if(ocupado)return;ocupado=true;try{await atualizar()}finally{ocupado=false}}
+if(!LOCAL){['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,emUso,{passive:true}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ultimoUso=Date.now();pausada=false;ciclo()}})}
+carregarNomes();novaAplicacao();ciclo();setInterval(ciclo,LOCAL?2000:10000);
 </script>
 </body>
 </html>

@@ -70,6 +70,7 @@ Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf). A instalação com
 | --- | --- |
 | Caixa | **Policarbonato** IP65, 600 × 400 × 200 mm, com placa de montagem (500 × 400 mm para até 16 saídas). Caixa metálica bloqueia o Wi-Fi |
 | Antena Wi-Fi | Antena 2,4 GHz RP-SMA de 3 a 5 dBi, prensa na lateral da caixa, cabo pigtail U.FL → RP-SMA de 15 a 20 cm (o módulo é o ESP32-WROOM-32UE) |
+| Rádio LoRa (opcional) | Módulo Radioenge LoRaMESH **com regulador**, conector SMA; cabo JST XH de 4 vias (até 30 cm) no J13; antena 915 MHz por passa-parede no alto da caixa ou cabo coaxial até uma antena externa, com protetor de surto coaxial aterrado. Detalhes em [REMOTO.md](REMOTO.md) |
 | Q1 | Disjuntor bipolar 10 A, curva C |
 | F1 | DPS classe II, 2 polos, 275 V, 20 kA (L1–PE e L2–PE) |
 | Q2 | Disjuntor bipolar 2 A, curva C (fonte de controle) |
@@ -95,14 +96,18 @@ Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf). A instalação com
 ## Montagem: ordem sugerida
 
 1. **Caixa.** Fure a caixa: prensa-cabos só embaixo; porta com display, botões, sinaleiros,
-   emergência e seletora; antena na lateral, longe dos fios de 220 V. Monte trilhos e canaletas
-   na placa de montagem, nas 4 fileiras do diagrama 04.
+   emergência e seletora; antena na lateral, longe dos fios de 220 V. Com rádio LoRa, o
+   passa-parede da antena dele vai no alto da outra lateral, longe da antena Wi-Fi. Monte trilhos
+   e canaletas na placa de montagem, nas 4 fileiras do diagrama 04.
 2. **Fileira 1 (proteção e fontes).** Ligue L1 e L2 até as fontes.
    **Teste:** 24 Vcc na saída de G1 e de G2, sem nada ligado depois dos fusíveis.
 3. **Fileira 2 (placas).** Ligue F2 → J1 da CPU e o cabo JST-XH 8 vias até as placas de relés.
    Deixe uns 4 cm livres acima da USB-C da CPU (borda de cima, ao lado de RESET e BOOT), para
    encaixar o cabo de gravação com a placa no lugar.
+   Com rádio LoRa: prenda o módulo na placa de montagem perto da CPU (fita dupla-face de espuma ou
+   suporte plástico), longe dos contatores, e ligue o cabo no J13 com o quadro desligado.
    **Teste:** LED de alimentação aceso, 5 V e 3,3 V na CPU, e o controlador cria a rede Wi-Fi.
+   Com rádio, Configuração → Rádio LoRa mostra o número do módulo.
 4. **Porta.** Ligue o display e os botões no J9 (8 vias, só 3,3 V) e os sinaleiros no J11
    (4 vias, 24 V). Os bornes têm tamanhos diferentes e não trocam de lugar. Confira: o display
    acende, os botões respondem e os sinaleiros acendem.

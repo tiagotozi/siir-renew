@@ -34,13 +34,13 @@ input,select{font:inherit;width:100%;padding:9px;border:1px solid var(--borda);b
  <p class="fraco">Cada controlador aparece aqui quando manda o primeiro sinal (até 5 min depois de parear).</p></div>
 <div class="card"><h2>Alarmes recebidos</h2><div id="eventos" class="fraco">Nenhum.</div></div>
 <div class="card"><h2>Internet (servidor MQTT)</h2><p id="mqttInfo" class="fraco">--</p>
- <label>Servidor (ex.: xxxx.s1.eu.hivemq.cloud)</label><input id="mqttHost">
- <label>Porta (8883 com TLS)</label><input id="mqttPorta" type="number">
+ <label>Servidor (ex.: xxxx.emqxsl.com)</label><input id="mqttHost">
+ <label>Porta (8883, com TLS)</label><input id="mqttPorta" type="number">
  <label>Usuário</label><input id="mqttUsuario" autocomplete="off">
  <label>Senha (em branco mantém a atual)</label><input id="mqttSenha" type="password" autocomplete="new-password">
  <label>Nome da propriedade nos tópicos</label><input id="fazenda">
  <div class="botoes"><button onclick="salvarMqtt()">Salvar</button></div>
- <p class="fraco">Página para acessar de qualquer lugar: <a href="https://tiagotozi.github.io/siir-renew/remoto.html">tiagotozi.github.io/siir-renew/remoto.html</a>, com o mesmo servidor, usuário e senha (porta 8884).</p></div>
+ <p class="fraco">Página para acessar de qualquer lugar: <a href="https://tiagotozi.github.io/siir-renew/remoto.html">tiagotozi.github.io/siir-renew/remoto.html</a>, com o mesmo servidor (porta 8084 no EMQX) e um usuário do servidor. Passo a passo em docs/REMOTO.md.</p></div>
 <div class="card"><h2>Wi-Fi da casa</h2><p id="wifiInfo" class="fraco">--</p>
  <label>Nome da rede</label><input id="wifiSsid">
  <label>Senha (em branco mantém a atual)</label><input id="wifiSenha" type="password" autocomplete="new-password">

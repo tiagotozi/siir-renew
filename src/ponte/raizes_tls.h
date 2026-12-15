@@ -4,7 +4,7 @@
 #pragma once
 
 static const char RAIZES_TLS[] = 
-    // Let's Encrypt (HiveMQ Cloud e a maioria dos servidores)
+    // Let's Encrypt (HiveMQ Cloud, Mosquitto com certbot e a maioria dos servidores)
     "-----BEGIN CERTIFICATE-----\n"
     "MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\n"
     "TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh\n"

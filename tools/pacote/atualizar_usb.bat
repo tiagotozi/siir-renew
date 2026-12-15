@@ -5,6 +5,7 @@ rem
 rem   atualizar_usb.bat                placa de campo, porta encontrada sozinha
 rem   atualizar_usb.bat campo COM5     escolhe a porta
 rem   atualizar_usb.bat bancada        montagem de bancada (modulos prontos)
+rem   atualizar_usb.bat ponte          ponte LoRa (no fim mostra o Wi-Fi e a senha dela)
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
@@ -15,7 +16,7 @@ set "PORTA="
 if not "%~2"=="" set "PORTA=--port %~2"
 set "D=usb\%PLACA%"
 if not exist "%D%\firmware.bin" (
-  echo Nao achei %D%\firmware.bin. Use: atualizar_usb.bat campo   ou   atualizar_usb.bat bancada
+  echo Nao achei %D%\firmware.bin. Use: atualizar_usb.bat campo, bancada ou ponte
   goto fim
 )
 
@@ -52,8 +53,18 @@ if errorlevel 1 (
   echo Se precisar, segure BOOT, aperte e solte RESET, solte BOOT e grave de novo.
 ) else (
   echo.
-  echo Pronto. O controlador reiniciou com a versao nova.
+  echo Pronto. A placa reiniciou com a versao nova.
+  if /i "%PLACA%"=="ponte" call :senha_ponte "%~2"
 )
 :fim
 echo.
 pause
+exit /b
+
+rem A ponte nao tem tela: a senha de fabrica do Wi-Fi dela sai na serial ao ligar. Reinicia a
+rem placa pela linha RTS (como o esptool faz) e mostra as linhas da partida por ate 30 s.
+:senha_ponte
+echo.
+echo Lendo a partida da ponte (nome e senha do Wi-Fi dela). Anote na etiqueta da caixa.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$n='%~1'; if(-not $n){$ps=@([System.IO.Ports.SerialPort]::GetPortNames()); if($ps.Count -ne 1){Write-Host ('Mais de uma porta ('+($ps -join ', ')+'): rode atualizar_usb.bat ponte COMx'); exit}; $n=$ps[0]}; $p=New-Object System.IO.Ports.SerialPort $n,115200; $p.ReadTimeout=300; $p.Open(); $p.DtrEnable=$false; $p.RtsEnable=$true; Start-Sleep -Milliseconds 150; $p.RtsEnable=$false; $fim=(Get-Date).AddSeconds(30); while((Get-Date) -lt $fim){ try { $l=$p.ReadLine().Trim(); if($l -match 'Ponte|Radio|senha'){ Write-Host ('  '+$l) }; if($l -match 'senha'){ break } } catch {} }; $p.Close()"
+exit /b

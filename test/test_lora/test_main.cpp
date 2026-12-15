@@ -20,6 +20,7 @@
 #include "perfil.h"
 #include "seguranca.h"
 #include "sinal.h"
+#include "topico.h"
 
 using namespace siir::lora;
 
@@ -527,6 +528,31 @@ void test_enlace_contador_reservado_e_restaurado() {
     TEST_ASSERT_EQUAL(antes + 1, c.oPonte.sinais.size());
 }
 
+// Mesmos casos de tools/testar_remoto.py: a página e a ponte chegam ao mesmo nome.
+void test_nome_da_propriedade_nos_topicos() {
+    char s[32];
+    siir::normalizarNomeTopico("Sítio Boa Vista", s, sizeof(s));
+    TEST_ASSERT_EQUAL_STRING("sitio-boa-vista", s);
+    siir::normalizarNomeTopico("  FAZENDA São João / lote #2+ ", s, sizeof(s));
+    TEST_ASSERT_EQUAL_STRING("fazenda-sao-joao-lote-2", s);
+    siir::normalizarNomeTopico("Açaí_Ñandú.ÆØ", s, sizeof(s));
+    TEST_ASSERT_EQUAL_STRING("acai_nandu", s);
+    siir::normalizarNomeTopico("já-normal_1", s, sizeof(s));
+    TEST_ASSERT_EQUAL_STRING("ja-normal_1", s);
+    siir::normalizarNomeTopico("€ ✓", s, sizeof(s));
+    TEST_ASSERT_EQUAL_STRING("", s);
+    char p[6];
+    siir::normalizarNomeTopico("abcdefgh", p, sizeof(p));
+    TEST_ASSERT_EQUAL_STRING("abcde", p);
+    siir::normalizarNomeTopico("abcd efgh", p, sizeof(p));
+    TEST_ASSERT_EQUAL_STRING("abcd", p);
+    char f[33];  // tamanho do campo na ponte (op.fazenda)
+    siir::normalizarNomeTopico((std::string(31, 'a') + " bc").c_str(), f, sizeof(f));
+    TEST_ASSERT_EQUAL_STRING(std::string(31, 'a').c_str(), f);
+    siir::normalizarNomeTopico(std::string(40, 'x').c_str(), f, sizeof(f));
+    TEST_ASSERT_EQUAL_STRING(std::string(32, 'x').c_str(), f);
+}
+
 void test_mensagens_pedido_e_resposta() {
     uint8_t m[256];
     const char* corpo = "{\"acao\":\"parar\"}";
@@ -565,6 +591,7 @@ int rodarTestes() {
     RUN_TEST(test_lzss_ida_e_volta);
     RUN_TEST(test_sinal_codigo_e_perfis);
     RUN_TEST(test_mensagens_pedido_e_resposta);
+    RUN_TEST(test_nome_da_propriedade_nos_topicos);
     RUN_TEST(test_enlace_mensagem_grande_sem_perda);
     RUN_TEST(test_enlace_com_perdas_entrega_uma_vez);
     RUN_TEST(test_enlace_pedido_e_resposta_e_sinal);

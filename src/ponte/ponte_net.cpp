@@ -17,6 +17,7 @@
 #include "pagina_ponte.h"
 #include "ponte.h"
 #include "raizes_tls.h"
+#include "topico.h"
 
 using namespace siir;
 
@@ -148,7 +149,11 @@ void apiConfigSalvar() {
     copiar(d, "mqttHost", op.mqttHost, sizeof(op.mqttHost), false);
     copiar(d, "mqttUsuario", op.mqttUsuario, sizeof(op.mqttUsuario), false);
     copiar(d, "mqttSenha", op.mqttSenha, sizeof(op.mqttSenha), true);
-    copiar(d, "fazenda", op.fazenda, sizeof(op.fazenda), false);
+    if (d["fazenda"].is<const char*>()) {
+        char nome[sizeof(op.fazenda)];
+        siir::normalizarNomeTopico(d["fazenda"], nome, sizeof(nome));
+        if (nome[0]) memcpy(op.fazenda, nome, sizeof(nome));
+    }
     if (d["mqttPorta"].is<int>()) op.mqttPorta = d["mqttPorta"];
     salvarOpcoes();
     base = String(op.prefixo) + "/" + op.fazenda;
