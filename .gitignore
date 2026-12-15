@@ -18,3 +18,6 @@ tools/windows/saida/
 hardware/pcb/*.so
 hardware/pcb/*.dll
 hardware/placa_*/rotas.json
+
+# pacotes de versão gerados por tools/empacotar_versao.py
+versoes/

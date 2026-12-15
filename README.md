@@ -13,6 +13,8 @@ Wi-Fi do próprio controlador.
 - Quadro de automação (diagramas elétricos e material): [docs/QUADRO.md](docs/QUADRO.md)
 - Instalação na propriedade e comissionamento: [docs/INSTALACAO.md](docs/INSTALACAO.md)
 - Placas próprias (esquemáticos KiCad, regras de layout): [hardware/README.md](hardware/README.md)
+- **Atualizar o firmware (celular, cabo USB-C, recuperação, publicar versão):
+  [docs/ATUALIZACAO.md](docs/ATUALIZACAO.md)**
 
 | Fase | Hardware | Guia |
 | --- | --- | --- |
@@ -29,6 +31,7 @@ Wi-Fi do próprio controlador.
 | Ver as mensagens do ESP32 | `pio device monitor` |
 | Todos os testes no PC | `pio test -e native` |
 | Simulador de 60 dias com clima real | `pio run -e sim -t exec` |
+| Pacote de uma versão (`.bin` do Wi-Fi e arquivos do cabo) | `tools\windows\gerar_versao.bat`, ou `python tools/empacotar_versao.py` depois de compilar |
 
 No Windows, os ambientes `native` e `sim` precisam do gcc no PATH (WinLibs em `C:\mingw64\bin`).
 
@@ -38,14 +41,18 @@ No Windows, os ambientes `native` e `sim` precisam do gcc no PATH (WinLibs em `C
 lib/siir_core/     cálculo: Ra, ETo (rede neural e Hargreaves), Kc, balanço hídrico
 lib/siir_ctrl/     controle, sem hardware: fila do dia, sequência dos setores,
                    fertirrigação, intertravamentos, falhas, persistência com CRC
+lib/siir_fw/       marca de identificação do firmware (placa e versão), lida na atualização
 src/               firmware do ESP32: hardware, relógio, FRAM, registro, Wi-Fi, página
 src/sim/           simulador no PC (não entra no firmware)
 test/test_core/    17 testes: cálculo em C++ igual ao siir em Python
 test/test_ctrl/    32 testes: controle com hardware simulado, segundo a segundo
+test/test_fw/      6 testes: leitura da marca do firmware, em pedaços como chega pelo Wi-Fi
 tools/             scripts que geram os pesos da rede e os dados de referência
 docs/              montagem completa, bancada, quadro elétrico, instalação; docs/img = diagramas
 hardware/          placas KiCad: esquemáticos (gerar_kicad.py) e placas roteadas (gerar_pcb.py)
 tools/desenhos/    gerador dos diagramas (python tools/desenhos/gerar_diagramas.py)
+tools/pacote/      o que vai junto no pacote de cada versão (atualizar_usb.bat)
+.github/workflows/ compila, testa e publica as versões (tag vX.Y.Z)
 ```
 
 As saídas da bomba, injetora, tanques, agitadores e retrolavagem são configuráveis
@@ -119,10 +126,11 @@ Se a queda passou do horário da fila seguinte, os setores pendentes ficam como 
    corrente ligados, desmarque "Usar transdutor de pressão" e "Usar sensor de corrente";
    senão a injeção não é liberada.
 
-As atualizações seguintes podem ir pelo Wi-Fi: **Configuração → Atualizar firmware**, com o
-arquivo `.pio/build/esp32dev/firmware.bin` (ou `.pio/build/campo/firmware.bin` na placa
-própria). Um firmware novo que reiniciar antes de 2 minutos funcionando volta para a versão
-anterior, quando o núcleo do ESP32 tem essa opção habilitada.
+As atualizações seguintes podem ir pelo Wi-Fi: **Configuração → Programa do controlador**,
+com o `siir-bancada-vX.Y.Z.bin` (ou `siir-campo-...` na placa própria) do pacote da versão.
+O controlador recusa arquivo de outra placa e volta sozinho para a versão anterior se a nova
+não funcionar. Na placa própria também dá para gravar e recuperar pela USB-C. Tudo em
+[docs/ATUALIZACAO.md](docs/ATUALIZACAO.md).
 
 ## Histórico
 

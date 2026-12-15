@@ -7,8 +7,10 @@ erro se alguma for violada.
 
 | Pasta | Placa | Componentes |
 | --- | --- | --- |
-| `placa_cpu/` | ESP32 com antena externa, fontes 24 → 5 → 3,3 V, watchdog das saídas, relógio, FRAM, RS485, 4–20 mA com limitador, TC, 1-Wire, 3 entradas isoladas, painel com I2C próprio | 130 |
-| `placa_reles/` | MCP23017 (I2C) com reset pelo watchdog, 2 × ULN2803, 16 relés 24 V com LED, bornes plugáveis COM/NA, varistor opcional | 101 |
+| `placa_cpu/` | ESP32 com antena externa, fontes 24 → 5 → 3,3 V, watchdog das saídas, relógio, FRAM, RS485, 4–20 mA com limitador, TC, 1-Wire, 3 entradas isoladas, painel com I2C próprio, USB-C para gravar e recuperar o firmware | 171 |
+| `placa_reles/` | MCP23017 (I2C) com reset pelo watchdog, 2 × ULN2803, 16 relés 24 V com LED, bornes plugáveis COM/NA, varistor opcional | 109 |
+
+(Contagem do gerador, com pontos de teste e fiduciais.)
 
 Cada pasta tem:
 
@@ -46,13 +48,16 @@ Falhas da primeira versão e o que mudou:
 
 O script para com erro se alguma destas regras for quebrada:
 
-1. Todo borne que sai da caixa (J3 a J8) tem TVS ou grampeamento em cada fio que não é terra.
+1. Todo fio que sai da placa (bornes de campo, porta, cabo dos relés, gravação e USB-C: J1 a
+   J12) tem TVS ou proteção ESD em cada fio que não é terra.
 2. Nenhum borne recebe 3V3, 5V ou 24V direto: sempre passa por PTC ou resistor.
 3. IO12 do ESP32 não é usado: com pull-up, o módulo não dá boot. IO2 não tem pull-up, para não
    atrapalhar a gravação pela serial.
 4. Nada do lado do campo das entradas isoladas encosta no GND da lógica. As exceções são o
    optoacoplador e o conversor isolado, que atravessam a barreira de isolação.
 5. O reset do watchdog chega ao cabo das placas de relés, e o MCP23017 usa esse reset.
+6. O 5 V da USB-C só entra por Schottky (anodo do lado da USB), e o +5V da placa chega ao
+   regulador por outro diodo: nada da placa volta para a porta do computador.
 
 Também confere se todo pino tem ligação definida e se não sobrou rede com uma ponta só.
 
@@ -81,8 +86,8 @@ face de cima; azul: face de baixo).
 | Tamanho | 140 × 110 mm | 160 × 128 mm |
 | Camadas | 2, FR-4 1,6 mm, cobre 1 oz | 2, FR-4 1,6 mm, cobre 1 oz |
 | Fixação | 4 furos M3 com cobre (GND), a 4,5 mm dos cantos | 4 furos M3 sem cobre, longe do 220 V |
-| Trilhas | sinais 0,25 mm; 24 V 1,5 mm; 5 V 1,2 mm; 3,3 V 0,4 mm | contatos 2,0 mm nas duas faces; +24 V 0,8 mm; bobinas 0,5 mm; sinais 0,25 mm |
-| Folga mínima | 0,2 mm; 1,5 mm entre a ilha isolada e a lógica | 0,2 mm na baixa tensão; 5 mm entre 220 V e baixa tensão; 2,5 mm entre saídas |
+| Trilhas | sinais 0,25 mm; 24 V 1,5 mm; 5 V 1,2 mm; 3,3 V 0,4 mm; USB 0,2 mm (só na saída do conector) | contatos 2,0 mm nas duas faces; +24 V 0,8 mm; bobinas 0,5 mm; sinais 0,25 mm |
+| Folga mínima | 0,2 mm; 0,15 mm só entre os pinos da USB-C (passo de 0,5 mm); 1,5 mm entre a ilha isolada e a lógica | 0,2 mm na baixa tensão; 5 mm entre 220 V e baixa tensão; 2,5 mm entre saídas |
 | GND | plano nas duas faces (menos na ilha isolada), vias de costura e cerca de vias na borda | trilha ligando todos os pinos de GND e plano nas duas faces na faixa de baixa tensão, com vias de costura |
 | Fresas | sob os 3 optoacopladores, na barreira de isolação | entre o COM e os pinos da bobina de cada relé |
 
@@ -91,7 +96,10 @@ com os TVS logo atrás. Na borda de cima ficam:
 
 - o display e os botões da porta (J9, só 3,3 V);
 - os sinaleiros (J11, 24 V), em outro borne;
-- o ESP32, com o U.FL para fora.
+- o ESP32, com o U.FL para fora;
+- a USB-C de gravação (J12), rente à borda, com os botões RESET e BOOT ao lado. O conversor
+  CH340C e o reset automático ficam logo abaixo, entre a USB e o ESP32. Como gravar e
+  recuperar: [docs/ATUALIZACAO.md](../docs/ATUALIZACAO.md).
 
 As entradas isoladas (PC817 e B2424S) ficam no canto de baixo à direita, numa ilha sem plano de
 GND. A zona proibida vai até 1 mm da barreira, e nenhum cobre da lógica chega a menos de 1,5 mm.
@@ -118,6 +126,7 @@ o COM e a bobina de ~3,6 mm para mais de 6 mm.
 | Porta: sinaleiros (J11) | Surto no fio do sinaleiro | Borne separado de 4 vias, TVS em cada fio, MOSFET de 60 V |
 | Cabo das placas de relés (J10) | Descarga e ruído do quadro | 47 Ω em série no I2C, SRV05-4, TVS no +24 V; na placa de relés, SRV05-4 no J1 |
 | Gravação (J2) | Descarga ao encostar o adaptador | SRV05-4 |
+| USB-C (J12) | Descarga no conector, curto no cabo, computador alimentado pela placa | USBLC6-2SC6 no D+, D− e VBUS junto do conector; PTC de 500 mA; Schottky SS34 da USB para o regulador e outro do +5V para o regulador (nenhum volta para o computador); 5,1 kΩ em CC1 e CC2; 1 kΩ em série no RX do ESP32, para um adaptador no J2 ainda funcionar |
 | RS485 | Transmissor ligado no boot | Pull-down de 10 kΩ no DE |
 | Isolação | Surto que "anda" pela superfície | Fresas sob os optoacopladores (CPU) e entre COM e bobina (relés) |
 | Trilhas e vias | Trinca por vibração e dilatação | Gotas (teardrops) na entrada de pads e vias, trilhas mais largas, folga de 0,2 mm |

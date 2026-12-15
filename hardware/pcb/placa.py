@@ -73,6 +73,7 @@ class PlacaPCB:
         self.bloqueios = []      # caixas onde não se põe componente
         self.textos = []         # (x, y, texto, tamanho, camada, rot)
         self.furos_borda = []    # recortes (rasgos) em Edge.Cuts: (x0,y0,x1,y1)
+        self.na_borda = set()    # conectores com a boca rente à borda (o pátio pode passar da borda)
         self.margem = {}         # ref -> espaço livre extra em volta (saída das trilhas dos pinos)
 
     # ------------------------------------------------------------ posicionamento manual
@@ -202,7 +203,9 @@ class PlacaPCB:
                 (ra, A), (rb, B) = cx[a], cx[b]
                 if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
                     erros.append((ra, rb))
+        tol = lambda i: 0.6 if i.ref in self.na_borda else 0.0
         fora = [i.ref for i in self.inst.values() if i.colocado and
-                (i.caixa()[0] < 0 or i.caixa()[1] < 0 or i.caixa()[2] > self.W or i.caixa()[3] > self.H)]
+                (i.caixa()[0] < -tol(i) or i.caixa()[1] < -tol(i) or i.caixa()[2] > self.W + tol(i)
+                 or i.caixa()[3] > self.H + tol(i))]
         nao = [r for r, i in self.inst.items() if not i.colocado]
         return erros, fora, nao

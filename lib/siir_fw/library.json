@@ -1,0 +1,7 @@
+{
+  "name": "siir_fw",
+  "version": "0.1.0",
+  "description": "Identificação do firmware (placa e versão) dentro do arquivo .bin, lida durante a atualização",
+  "frameworks": "*",
+  "platforms": "*"
+}

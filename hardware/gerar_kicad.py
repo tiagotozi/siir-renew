@@ -146,6 +146,17 @@ SIMB = {
     "SRV05": Simbolo("SRV05-4", [("1", "IO1"), ("3", "IO2"), ("4", "IO3"), ("6", "IO4")],
                      [("5", "VCC"), ("2", "GND")], 12.7, "U"),
     "TP": Simbolo("PONTO_TESTE", [("1", "~")], [], 5.08, "TP", nomes_pinos=False),
+    "USBC": Simbolo("USB_C_USB2", [("A4", "VBUS"), ("A9", "VBUS"), ("B4", "VBUS"), ("B9", "VBUS"),
+                                   ("A6", "D+"), ("B6", "D+"), ("A7", "D-"), ("B7", "D-"),
+                                   ("A5", "CC1"), ("B5", "CC2"), ("A8", "SBU1"), ("B8", "SBU2")],
+                    [("A1", "GND"), ("A12", "GND"), ("B1", "GND"), ("B12", "GND"), ("SH", "BLINDAGEM")],
+                    15.24, "J"),
+    "CH340C": Simbolo("CH340C", [("16", "VCC"), ("4", "V3"), ("5", "UD+"), ("6", "UD-"), ("1", "GND")],
+                      [("2", "TXD"), ("3", "RXD"), ("13", "~DTR"), ("14", "~RTS"), ("9", "~CTS"), ("10", "~DSR"),
+                       ("11", "~RI"), ("12", "~DCD"), ("15", "R232"), ("7", "NC"), ("8", "NC")], 15.24, "U"),
+    "USBLC6": Simbolo("USBLC6-2SC6", [("1", "IO1"), ("6", "IO1"), ("3", "IO2"), ("4", "IO2")],
+                      [("5", "VBUS"), ("2", "GND")], 12.7, "U"),
+    "NPN": Simbolo("NPN", [("1", "B")], [("3", "C"), ("2", "E")], 10.16, "Q"),
     "FID": Simbolo("FIDUCIAL", [], [], 5.08, "FID", nomes_pinos=False),
     "DCDC": Simbolo("B2424S-1WR3", [("2", "+VIN"), ("1", "-VIN")], [("4", "+VO"), ("3", "0V")], 15.24, "PS"),
     "MOV": dois("MOV", "RV"),
@@ -193,6 +204,7 @@ FP = {
     "DCDC": "Converter_DCDC:Converter_DCDC_Murata_MEE1SxxxxSC_THT",
     "XH8": "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical", "MOV": "Varistor:RV_Disc_D7mm_W4.2mm_P5mm",
     "SMC": "Diode_SMD:D_SMC", "SOT23_6": "Package_TO_SOT_SMD:SOT-23-6",
+    "USBC": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "SOIC16N": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "TP": "TestPoint:TestPoint_Pad_D1.5mm", "FID": "Fiducial:Fiducial_1mm_Mask2mm",
 }
 # Bornes plugáveis Phoenix MSTBA 5,08 mm (plugue MSTB 2,5/N-ST-5,08): a placa sai sem soltar fios.
@@ -396,9 +408,11 @@ def placa_cpu():
           "Diodo de roda livre do LM2596: Schottky 3 A 100 V (aguenta a entrada grampeada em ~48 V)")
     P.add("L1", "L", "33uH 3A", "L", {"1": "SW_5V", "2": V5}, "Indutor de potencia 12x12 mm")
     P.add("C2", "CP", "220uF 16V", "CP8", {"1": V5, "2": GND}, "Eletrolitico low-ESR 105 C")
-    P.add("U2", "AMS1117", "LDL1117S33R", "AMS1117", {"3": V5, "1": GND, "2": V3},
+    P.add("D37", "D", "SS34", "SMA", {"2": V5, "1": "+5V_LDO"},
+          "Schottky 3 A 40 V: 5 V do LM2596 para o regulador (a USB nao volta para o LM2596)")
+    P.add("U2", "AMS1117", "LDL1117S33R", "AMS1117", {"3": "+5V_LDO", "1": GND, "2": V3},
           "LDO 3,3 V 1,2 A estavel com capacitor ceramico (mesma pinagem do AMS1117: 1 GND, 2 OUT, 3 IN)")
-    P.add("C3", "C", "10uF", "C", {"1": V5, "2": GND}, "")
+    P.add("C3", "C", "10uF", "C", {"1": "+5V_LDO", "2": GND}, "")
     P.add("C4", "C", "22uF", "C", {"1": V3, "2": GND}, "")
     P.add("R1", "R", "2k2", "R", {"1": V3, "2": "LED_PWR_A"}, "")
     P.add("D4", "LED", "verde", "LED", {"2": "LED_PWR_A", "1": GND}, "LED de alimentacao")
@@ -433,6 +447,37 @@ def placa_cpu():
           "Gravacao: adaptador USB-serial 3,3 V (1 GND, 2 3V3, 3 TX do ESP, 4 RX do ESP, 5 EN, 6 IO0)")
     P.add("U13", "SRV05", "SRV05-4", "SOT23_6", {"1": "U0TXD", "3": "U0RXD", "4": "EN", "6": "BOOT", "5": V3, "2": GND},
           "Protecao ESD dos pinos de gravacao (mao e cabo do adaptador)")
+
+    P.bloco("USB-C: ATUALIZACAO E RECUPERACAO PELO CABO")
+    P.add("J12", "USBC", "USB-C", "USBC", {
+        "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A6": "USB_DP", "B6": "USB_DP",
+        "A7": "USB_DM", "B7": "USB_DM", "A5": "USB_CC1", "B5": "USB_CC2", "A8": None, "B8": None,
+        "A1": GND, "A12": GND, "B1": GND, "B12": GND, "SH": GND},
+        "USB-C so USB 2.0 (HRO TYPE-C-31-M-12, carcaca com 4 pernas passantes): grava o firmware sem "
+        "adaptador e sem apertar botao; alimenta a logica pelo cabo quando nao ha 24 V")
+    P.add("R53", "R", "5k1", "R", {"1": "USB_CC1", "2": GND}, "CC1: pede 5 V ao computador (dispositivo)")
+    P.add("R54", "R", "5k1", "R", {"1": "USB_CC2", "2": GND}, "CC2: idem, com o cabo virado")
+    P.add("U17", "USBLC6", "USBLC6-2SC6", "SOT23_6",
+          {"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": GND},
+          "Protecao ESD do D+, D- e VBUS, junto do conector")
+    P.add("F8", "F", "PTC 500mA", "PTC1206", {"1": "VBUS", "2": "VBUS_F"}, "Protege a porta USB do computador")
+    P.add("C34", "C", "4.7uF", "C", {"1": "VBUS_F", "2": GND}, "")
+    P.add("D38", "D", "SS34", "SMA", {"2": "VBUS_F", "1": "+5V_LDO"},
+          "Schottky: 5 V da USB para o regulador (o 24 V nunca volta para o computador)")
+    P.add("U18", "CH340C", "CH340C", "SOIC16N", {
+        "16": V3, "4": V3, "5": "USB_DP", "6": "USB_DM", "1": GND, "2": "CH_TXD", "3": "U0TXD",
+        "13": "CH_DTR", "14": "CH_RTS", "9": None, "10": None, "11": None, "12": None, "15": None,
+        "7": None, "8": None},
+        "Conversor USB-serial com cristal interno, alimentado com 3,3 V (V3 no VCC)")
+    P.add("C35", "C", "100nF", "C", {"1": V3, "2": GND}, "")
+    P.add("R55", "R", "1k", "R", {"1": "CH_TXD", "2": "U0RXD"},
+          "Serie: um adaptador no J2 ainda consegue falar com o ESP32")
+    P.add("Q6", "NPN", "MMBT3904", "SOT23", {"1": "Q6_B", "2": "CH_RTS", "3": "EN"},
+          "Reset automatico (DTR=1, RTS=0 -> EN baixo)")
+    P.add("R56", "R", "10k", "R", {"1": "CH_DTR", "2": "Q6_B"}, "")
+    P.add("Q7", "NPN", "MMBT3904", "SOT23", {"1": "Q7_B", "2": "CH_DTR", "3": "BOOT"},
+          "Modo de gravacao automatico (DTR=0, RTS=1 -> IO0 baixo)")
+    P.add("R57", "R", "10k", "R", {"1": "CH_RTS", "2": "Q7_B"}, "")
 
     P.bloco("WATCHDOG DAS SAIDAS")
     P.add("U12", "TPS3823", "TPS3823-33DBV", "SOT23_5", {"5": V3, "3": V3, "4": "WDI", "1": "RST_WD", "2": GND},
@@ -640,7 +685,7 @@ def placa_reles():
 
 
 # =============================================================================== regras de robustez
-PROTECAO = ("SMAJ", "SMBJ", "SM712", "BAT54S", "SRV05")
+PROTECAO = ("SMAJ", "SMBJ", "SM712", "BAT54S", "SRV05", "USBLC6")
 
 
 def regras_cpu(P):
@@ -663,9 +708,10 @@ def regras_cpu(P):
         return False
 
     # 1. todo fio que sai da placa (campo, porta, cabo dos reles, gravacao) passa por TVS ou protecao ESD
-    for j in ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11"]:
+    for j in ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "J12"]:
         for pino, rede in partes[j]["lig"].items():
-            if rede in ("GND", "0V_ISO"):
+            # CC1/CC2 da USB-C: so um resistor de 5,1 k ao GND, que absorve a descarga
+            if rede in ("GND", "0V_ISO", "USB_CC1", "USB_CC2") or rede is None:
                 continue
             if not tem_protecao(rede):
                 erros.append(f"{j}.{pino} ({rede}) sai da placa sem TVS/protecao ESD")
@@ -682,6 +728,19 @@ def regras_cpu(P):
     for rede_c, rede_esp in [("SDA_P_C", "SDA_P"), ("SCL_P_C", "SCL_P"), ("SDA_X", "SDA"), ("SCL_X", "SCL")]:
         if not any(set(partes[r.split(".")[0]]["lig"].values()) >= {rede_c, rede_esp} for r in redes.get(rede_c, [])):
             erros.append(f"{rede_c} sem resistor em serie ate {rede_esp}")
+    # 2d. USB-C: o 5 V do computador so entra por Schottky (anodo na USB) e nada da placa
+    #     volta para a porta do computador
+    if "J12" in partes:
+        alim = {"+5V", "+5V_LDO", "+3V3", "+24V", "+24V_F", "+24V_IN", "SW_5V"}
+        for ref, p in partes.items():
+            lig = set(p["lig"].values())
+            if lig & {"VBUS", "VBUS_F"} and lig & alim:
+                if not (p["simb"].nome == "D" and p["lig"].get("2") in ("VBUS", "VBUS_F")
+                        and p["lig"].get("1") == "+5V_LDO"):
+                    erros.append(f"{ref}: liga a USB direto na alimentacao da placa (use Schottky com o anodo na USB)")
+        if not any(p["simb"].nome == "D" and p["lig"].get("2") == "+5V" and p["lig"].get("1") == "+5V_LDO"
+                   for p in partes.values()):
+            erros.append("+5V chega ao regulador sem o diodo que impede o 5 V da placa de voltar para a USB")
     # 3. pinos de boot do ESP32
     esp = partes["U3"]["lig"]
     if esp.get("14") is not None:

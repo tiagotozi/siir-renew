@@ -8,18 +8,34 @@
 #include <Update.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_ota_ops.h>
+#include <esp_partition.h>
 #include <esp_task_wdt.h>
+#include <sdkconfig.h>
 
 #include "config_json.h"
 #include "datas.h"
+#include "marca_firmware.h"
 #include "pagina.h"
 #include "placa.h"
+#include "versao.h"
 
 using namespace siir;
 
-namespace {
+// Volta automática de versão: depende de como o bootloader do núcleo Arduino foi compilado.
+// A mensagem aparece na compilação para conferir a cada troca de núcleo.
+#if defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) || defined(CONFIG_APP_ROLLBACK_ENABLE)
+#define VOLTA_AUTOMATICA 1
+#pragma message("siir: bootloader com volta automatica de versao (firmware novo em teste ate se confirmar)")
+#else
+#define VOLTA_AUTOMATICA 0
+#warning "siir: o bootloader deste nucleo NAO volta sozinho para a versao anterior"
+#endif
 
-const char* const VERSAO = "0.4.0";
+// Identificação deste firmware dentro do .bin (procurada pela atualização e pela página).
+extern const char MARCA_FIRMWARE[] __attribute__((used)) = SIIR_MARCA_PREFIXO SIIR_PLACA "|" SIIR_VERSAO "|";
+
+namespace {
 
 WebServer servidor(80);
 DNSServer dns;
@@ -134,7 +150,8 @@ void apiEstado() {
     JsonDocument doc;
     char hora[24];
     textoDataHora(c.ultimoTick(), hora, sizeof(hora));
-    doc["versao"] = VERSAO;
+    doc["versao"] = SIIR_VERSAO;
+    doc["placa"] = SIIR_PLACA;
     doc["nome"] = sis->cfg.geral.nomePropriedade;
     doc["agora"] = c.ultimoTick();
     doc["hora"] = hora;
@@ -510,16 +527,36 @@ void apiArquivo() {
     f.close();
 }
 
-void atualizacaoFim() {
-    const bool ok = !Update.hasError();
-    servidor.sendHeader("Connection", "close");
-    servidor.send(200, "text/plain; charset=utf-8",
-                  ok ? "Firmware atualizado. Reiniciando..." : "Falha na atualizacao.");
-    if (ok) {
-        sis->ctrl.salvarAgora();
-        reiniciarPendente = true;
-        reiniciarEm = millis() + 1500;
-    }
+// ------------------------------------------------------------------ atualização do firmware
+//
+// O arquivo é gravado na outra área de programa enquanto chega; só no fim, se ele tiver a
+// marca desta placa e passar na conferência do ESP32 (cabeçalho, soma e SHA-256), vira a área
+// de partida. Qualquer recusa deixa a versão atual intacta. Depois de reiniciar, a versão nova
+// fica "em teste" por 2 min (main.cpp): se reiniciar antes, o ESP32 volta sozinho para a anterior.
+
+LeitorMarca leitorEnvio;
+String erroEnvio;
+bool envioGravado = false;
+bool envioParouFila = false;
+
+// Pedido de retomar a irrigação que a atualização parou. Fica na memória do RTC, que passa
+// pelo reinício por software (não por uma queda de energia, que tem a retomada dela).
+const uint32_t RETOMAR_APOS_ATUALIZAR = 0x52455431;  // "RET1"
+RTC_NOINIT_ATTR uint32_t pedidoRetomada;
+
+struct OutraVersao {
+    bool lida = false;
+    bool temPrograma = false;   // há um programa do ESP32 gravado na outra área
+    bool identificada = false;  // e ele tem a marca (versões 0.5.0 em diante)
+    bool falhou = false;        // foi a última atualização e não chegou a se confirmar
+    char placa[LeitorMarca::MAX_CAMPO] = "";
+    char versao[LeitorMarca::MAX_CAMPO] = "";
+};
+OutraVersao outra;
+
+void recusarEnvio(const String& motivo) {
+    if (erroEnvio.length() == 0) erroEnvio = motivo;
+    if (Update.isRunning()) Update.abort();
 }
 
 void atualizacaoDados() {
@@ -529,17 +566,130 @@ void atualizacaoDados() {
     HardwareEsp32::batimento();
     HTTPUpload& up = servidor.upload();
     if (up.status == UPLOAD_FILE_START) {
+        erroEnvio = "";
+        envioGravado = false;
+        leitorEnvio.reiniciar();
+        outra.lida = false;  // o arquivo novo vai para a outra área: o que estava lá deixa de valer
         // Nada pode estar irrigando durante a gravação do firmware.
-        sis->ctrl.pararTudo();
+        envioParouFila = sis->ctrl.pararTudo();
         sis->hw.saidasEmRepouso();
-        if (!Update.begin(UPDATE_SIZE_UNKNOWN)) Update.abort();
+        if (!Update.begin(UPDATE_SIZE_UNKNOWN)) recusarEnvio(String("sem espaço (") + Update.errorString() + ").");
     } else if (up.status == UPLOAD_FILE_WRITE) {
-        if (Update.isRunning()) Update.write(up.buf, up.currentSize);
+        if (!Update.isRunning()) return;
+        if (!leitorEnvio.achou() && leitorEnvio.alimentar(up.buf, up.currentSize) &&
+            strcmp(leitorEnvio.placa(), SIIR_PLACA) != 0) {
+            return recusarEnvio(String("o arquivo é da placa \"") + leitorEnvio.placa() + "\" e este controlador é \"" +
+                                SIIR_PLACA + "\".");
+        }
+        if (Update.write(up.buf, up.currentSize) != up.currentSize) {
+            recusarEnvio(String("erro ao gravar (") + Update.errorString() + ").");
+        }
     } else if (up.status == UPLOAD_FILE_END) {
-        Update.end(true);
+        if (!Update.isRunning()) return;
+        if (!leitorEnvio.achou()) return recusarEnvio("o arquivo não é um firmware deste controlador.");
+        if (Update.end(true)) {
+            envioGravado = true;
+        } else {
+            recusarEnvio(String("arquivo incompleto ou com defeito (") + Update.errorString() + ").");
+        }
     } else if (up.status == UPLOAD_FILE_ABORTED) {
-        Update.abort();
+        recusarEnvio("o envio foi interrompido.");
     }
+}
+
+void atualizacaoFim() {
+    servidor.sendHeader("Connection", "close");
+    if (envioGravado) {
+        String m = String("Versão ") + leitorEnvio.versao() + " gravada. Reiniciando...";
+        if (envioParouFila) {
+            m += " A irrigação que estava rodando continua quando o controlador voltar.";
+            pedidoRetomada = RETOMAR_APOS_ATUALIZAR;
+        }
+        servidor.send(200, "text/plain; charset=utf-8", m);
+        sis->ctrl.salvarAgora();
+        reiniciarPendente = true;
+        reiniciarEm = millis() + 1500;
+        return;
+    }
+    if (erroEnvio.length() == 0) erroEnvio = "falha desconhecida.";
+    servidor.send(400, "text/plain; charset=utf-8",
+                  String("Atualização recusada: ") + erroEnvio + " O controlador continua com a versão " +
+                      SIIR_VERSAO + ".");
+    // Nada foi trocado: a irrigação que estava rodando continua de onde parou.
+    if (envioParouFila) sis->ctrl.retomar();
+    envioParouFila = false;
+}
+
+// Lê a marca do programa gravado na outra área (uma vez; ela só muda numa atualização, que
+// termina reiniciando). Em geral a marca está nos primeiros 200 kB.
+void lerOutraVersao() {
+    if (outra.lida) return;
+    outra = OutraVersao();
+    outra.lida = true;
+    const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
+    esp_app_desc_t desc;
+    if (!p || esp_ota_get_partition_description(p, &desc) != ESP_OK) return;
+    outra.temPrograma = true;
+    outra.falhou = esp_ota_get_last_invalid_partition() == p;
+    LeitorMarca l;
+    uint8_t buf[1024];
+    for (uint32_t pos = 0; pos < p->size && !l.achou(); pos += sizeof(buf)) {
+        const uint32_t n = (p->size - pos < sizeof(buf)) ? p->size - pos : sizeof(buf);
+        if (esp_partition_read(p, pos, buf, n) != ESP_OK) break;
+        l.alimentar(buf, n);
+        if ((pos & 0xFFFF) == 0) {
+            esp_task_wdt_reset();
+            HardwareEsp32::batimento();
+        }
+    }
+    if (l.achou()) {
+        outra.identificada = true;
+        strncpy(outra.placa, l.placa(), sizeof(outra.placa) - 1);
+        strncpy(outra.versao, l.versao(), sizeof(outra.versao) - 1);
+    }
+}
+
+bool firmwareEmTeste() {
+    esp_ota_img_states_t st;
+    return esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK &&
+           st == ESP_OTA_IMG_PENDING_VERIFY;
+}
+
+void apiFirmware() {
+    lerOutraVersao();
+    JsonDocument doc;
+    doc["versao"] = SIIR_VERSAO;
+    doc["placa"] = SIIR_PLACA;
+    doc["emTeste"] = firmwareEmTeste();
+    doc["voltaAutomatica"] = VOLTA_AUTOMATICA == 1;
+    const esp_partition_t* rodando = esp_ota_get_running_partition();
+    doc["area"] = rodando ? rodando->label : "";
+    JsonObject a = doc["anterior"].to<JsonObject>();
+    a["existe"] = outra.temPrograma;
+    a["identificada"] = outra.identificada;
+    a["versao"] = outra.versao;
+    a["placa"] = outra.placa;
+    a["falhou"] = outra.falhou;
+    a["podeVoltar"] = outra.temPrograma && !outra.falhou &&
+                      (!outra.identificada || strcmp(outra.placa, SIIR_PLACA) == 0);
+    enviarJson(doc);
+}
+
+void apiVoltarVersao() {
+    lerOutraVersao();
+    if (!outra.temPrograma) return enviarResultado(false, "Não há outra versão guardada.");
+    if (outra.falhou) return enviarResultado(false, "A outra versão não chegou a funcionar; envie um arquivo.");
+    if (outra.identificada && strcmp(outra.placa, SIIR_PLACA) != 0) {
+        return enviarResultado(false, "A outra versão é de outra placa.");
+    }
+    // Confere o programa inteiro (soma e SHA-256) antes de trocar a área de partida.
+    if (esp_ota_set_boot_partition(esp_ota_get_next_update_partition(nullptr)) != ESP_OK) {
+        return enviarResultado(false, "A outra versão está danificada; envie um arquivo.");
+    }
+    sis->ctrl.salvarAgora();
+    reiniciarPendente = true;
+    reiniciarEm = millis() + 1500;
+    enviarResultado(true, "Voltando para a outra versão. Reiniciando...");
 }
 
 void naoEncontrado() {
@@ -600,7 +750,8 @@ void restaurarWifiFabrica() {
 
 const char* nomeRedeWifi() { return ssid; }
 const char* senhaRedeWifi() { return senha; }
-const char* versaoFirmware() { return VERSAO; }
+const char* versaoFirmware() { return SIIR_VERSAO; }
+const char* marcaFirmware() { return MARCA_FIRMWARE; }
 
 void iniciarWeb(Sistema& s) {
     sis = &s;
@@ -626,6 +777,8 @@ void iniciarWeb(Sistema& s) {
     servidor.on("/api/dias", HTTP_GET, apiDias);
     servidor.on("/arquivo", HTTP_GET, apiArquivo);
     servidor.on("/update", HTTP_POST, atualizacaoFim, atualizacaoDados);
+    servidor.on("/api/firmware", HTTP_GET, apiFirmware);
+    servidor.on("/api/firmware/voltar", HTTP_POST, apiVoltarVersao);
     servidor.onNotFound(naoEncontrado);
     servidor.begin();
 }
@@ -633,6 +786,12 @@ void iniciarWeb(Sistema& s) {
 void atenderWeb() {
     dns.processNextRequest();
     servidor.handleClient();
+    // Depois de uma atualização: retoma a fila quando as entradas já foram lidas (emergência,
+    // saídas respondendo). Se não puder, ela fica parada com o alarme que impediu.
+    if (pedidoRetomada == RETOMAR_APOS_ATUALIZAR && millis() > 10000) {
+        pedidoRetomada = 0;
+        sis->ctrl.retomar();
+    }
     if (reiniciarPendente && static_cast<int32_t>(millis() - reiniciarEm) >= 0) {
         sis->ctrl.salvarAgora();
         sis->hw.saidasEmRepouso();

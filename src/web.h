@@ -22,5 +22,7 @@ void atenderWeb();
 const char* nomeRedeWifi();
 const char* senhaRedeWifi();
 const char* versaoFirmware();
+// "SIIR-FW|<placa>|<versão>|": identificação gravada no .bin (src/versao.h)
+const char* marcaFirmware();
 // Volta nome e senha da rede para os de fábrica e reinicia (botão TELA segurado 10 s).
 void restaurarWifiFabrica();

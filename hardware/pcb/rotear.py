@@ -171,6 +171,16 @@ class Roteador:
         sub = o[j0:j1 + 1, i0:i1 + 1]
         sub[sub == 0] = -1
 
+    def via_fixa(self, rede, x, y):
+        """Via já desenhada (ex.: cruzamento do D+ da USB-C)."""
+        nid = self.id[rede]
+        cel = self.celulas_seg(x, y, x, y, self.R.via_d / 2 + 0.5 * self.g)
+        for L in range(2):
+            o = self.occ[L]
+            o[cel] = np.where(o[cel] == 0, nid, o[cel])
+        self.vias.append(dict(x=round(x, 4), y=round(y, 4), d=self.R.via_d, furo=self.R.via_furo, rede=rede))
+        self._bloquear_via(x, y)
+
     def cobre_fixo(self, rede, camada, x0, y0, x1, y1, w, inflar=0.0):
         """Trilha já desenhada (ex.: 220 V). inflar: área extra reservada (não vira cobre)."""
         nid = self.id[rede]
@@ -478,6 +488,26 @@ class Roteador:
             print(f"  melhor: redes com problema {nota[0]}, células disputadas {nota[1]}; "
                   f"{len(self.trilhas)} trechos, {len(self.vias)} vias, {time.time() - t0:.0f} s")
         return nota[0] == 0
+
+
+# ================================================================ pontas de trilhas fixas
+class PontaFixa:
+    """Ponta redonda de uma trilha já desenhada: o roteador liga aqui."""
+
+    def __init__(self, ref, num, x, y, rede, w=0.4, camadas=("F.Cu",)):
+        self.ref, self.num, self.x, self.y, self.rede = ref, num, x, y, rede
+        self.w = self.h = w
+        self.forma = "circle"
+        self.camadas = set(camadas)
+        self.drill = 0.0
+        self.tht = False
+
+    def caixa(self):
+        r = self.w / 2
+        return (self.x - r, self.y - r, self.x + r, self.y + r)
+
+    def contem(self, px, py, folga=0.0):
+        return math.hypot(px - self.x, py - self.y) <= self.w / 2 + folga
 
 
 # ================================================================ entrada nos pads

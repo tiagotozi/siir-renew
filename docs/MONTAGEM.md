@@ -119,10 +119,13 @@ Cada etapa só começa quando o teste da anterior passou.
    - com o ESP32 e o firmware: TP8 pulsando e o teste do watchdog (o relé desliga com o ESP32 em
      reset).
 
-   Só depois de tudo certo aplique o verniz.
-4. **Firmware.** Pelo J2, com adaptador USB-serial de 3,3 V: `pio run -e campo -t upload`. A
-   primeira gravação é sempre pela USB, porque a tabela de partições mudou. **Teste:** a rede
-   `Irriga-XXXX` aparece no celular.
+   Só depois de tudo certo aplique o verniz, com fita na USB-C, no J2, nos botões e nos bornes:
+   verniz dentro de um conector impede o contato.
+4. **Firmware.** Pela USB-C da placa (J12), sem adaptador: `atualizar_usb.bat` do pacote da
+   versão, ou `pio run -e campo -t upload` com o cabo ligado. A primeira gravação é sempre
+   pelo cabo, porque a tabela de partições mudou. As seguintes podem ir pelo Wi-Fi
+   ([ATUALIZACAO.md](ATUALIZACAO.md)). O J2 fica de reserva, para adaptador USB-serial de
+   3,3 V. **Teste:** a rede `Irriga-XXXX` aparece no celular.
 5. **Quadro na oficina.** Monte e teste como no [QUADRO.md](QUADRO.md): isolação,
    emergência, seletora, intertravamento da injetora e watchdog.
 

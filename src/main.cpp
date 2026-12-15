@@ -71,7 +71,7 @@ void setup() {
     fram.iniciar();
     hw.iniciar();
 
-    Serial.printf("\nControlador de irrigacao v%s\n", versaoFirmware());
+    Serial.printf("\nControlador de irrigacao v%s (%s)\n", versaoFirmware(), marcaFirmware());
     Serial.printf("Cadastro: %s | Relogio: %s | FRAM: %s | Expansores: %d\n",
                   temCadastro ? "carregado" : "padrao", relogio.valido() ? "ok" : "SEM HORA",
                   fram.presente() ? "ok" : "AUSENTE", hw.expansoresPresentes());

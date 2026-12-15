@@ -9,8 +9,8 @@
         "silk_text_thickness": 0.15
       },
       "rules": {
-        "min_clearance": 0.2,
-        "min_track_width": 0.25,
+        "min_clearance": 0.15,
+        "min_track_width": 0.2,
         "min_connection": 0.2,
         "min_via_diameter": 0.5,
         "min_via_annular_width": 0.1,
@@ -106,6 +106,24 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0
+      },
+      {
+        "name": "USB",
+        "clearance": 0.15,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0
       }
     ],
     "meta": {
@@ -163,6 +181,26 @@
       {
         "netclass": "Isolado",
         "pattern": "/OPT3_A"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "/USB_CC1"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "/USB_CC2"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "/USB_DM"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "/USB_DP"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "/VBUS"
       }
     ]
   },

@@ -102,7 +102,9 @@ Cada teste tem o resultado esperado. O controlador registra tudo em **Histórico
 | 10 | Chuva | Acionar a báscula 20 vezes (5 mm) durante a fila | Fila interrompida pela chuva, setores restantes "não atendidos" |
 | 11 | Relógio | Tirar a bateria do DS3231 com tudo desligado e religar | Faixa "relógio sem hora", a fila automática não começa até acertar |
 | 12 | Parar e pular pelos botões | Botões físicos durante a fila | Parar desliga tudo; apertar de novo retoma; pular vai ao próximo setor |
-| 13 | Atualização pelo Wi-Fi | Configuração → Atualizar firmware | Para a irrigação, grava, reinicia e retoma |
+| 13 | Atualização pelo Wi-Fi | Configuração → Programa do controlador, durante uma fila | Para a irrigação, grava, reinicia com a versão nova e retoma a fila |
+| 14 | Arquivo errado | Enviar o `.bin` da outra placa (campo × bancada) | A página avisa antes de enviar; forçando, o controlador recusa e a fila continua |
+| 15 | Voltar de versão | **Usar a vX.Y.Z** e depois de novo para a mais nova | Reinicia com a outra versão; o cadastro e a senha do Wi-Fi continuam |
 
 No PC, `pio test -e native` roda os mesmos cenários em simulação (32 testes do controle).
 `pio run -e sim -t exec` roda 60 dias de clima real com cano rompido e queda de energia.

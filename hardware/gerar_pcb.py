@@ -45,7 +45,8 @@ def _projeto(pasta, nome, classes, padroes, regras, dru):
 
 
 REGRAS_FAB = {
-    "min_clearance": 0.2, "min_track_width": 0.25, "min_connection": 0.2, "min_via_diameter": 0.5,
+    # mínimos absolutos da placa (só a saída do USB-C usa 0,15/0,2); o resto vem das classes (0,2/0,25)
+    "min_clearance": 0.15, "min_track_width": 0.2, "min_connection": 0.2, "min_via_diameter": 0.5,
     "min_via_annular_width": 0.1, "min_through_hole_diameter": 0.2, "min_hole_clearance": 0.25,
     "min_hole_to_hole": 0.25, "min_copper_edge_clearance": 0.3, "min_silk_clearance": 0.0,
     "min_text_height": 0.6, "min_text_thickness": 0.08, "solder_mask_to_copper_clearance": 0.0,
@@ -86,6 +87,8 @@ def placa_cpu(reusar=False):
             if A.desc.startswith("PS1.") and B.desc.startswith("PS1."):
                 return 0.5
             return 1.5
+        if a in C.USB and b in C.USB:
+            return 0.15          # pinos de passo 0,5 mm do USB-C
         return 0.2
 
     reforco.lagrimas(P, trilhas, vias, folga, alcance=1.5)
@@ -112,9 +115,10 @@ def placa_cpu(reusar=False):
                       nome="dissipacao Q1", prioridade=1))
     K.escrever_placa(P, trilhas, vias, zonas, os.path.join(pasta, "placa_cpu.kicad_pcb"),
                      "Controlador de irrigacao - placa CPU (ESP32)")
-    classes = [K.classe("Default", 0.2, 0.25), K.classe("Potencia", 0.2, 1.2), K.classe("Isolado", 0.2, 0.5)]
+    classes = [K.classe("Default", 0.2, 0.25), K.classe("Potencia", 0.2, 1.2), K.classe("Isolado", 0.2, 0.5),
+               K.classe("USB", 0.15, 0.2)]
     padroes = [(r, "Potencia") for r in ["/+24V_IN", "/+24V_F", "/+24V", "/SW_5V", "/+5V"]] + \
-              [(r, "Isolado") for r in sorted(C.ILHA)]
+              [(r, "Isolado") for r in sorted(C.ILHA)] + [(r, "USB") for r in sorted(C.USB)]
     dru = """(version 1)
 (rule "Isolacao das entradas de campo"
   (condition "A.NetClass == 'Isolado' && B.NetClass != 'Isolado'")

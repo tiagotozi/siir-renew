@@ -100,6 +100,8 @@ Todos juntos em [Diagramas_quadro.pdf](Diagramas_quadro.pdf). A instalação com
 2. **Fileira 1 (proteção e fontes).** Ligue L1 e L2 até as fontes.
    **Teste:** 24 Vcc na saída de G1 e de G2, sem nada ligado depois dos fusíveis.
 3. **Fileira 2 (placas).** Ligue F2 → J1 da CPU e o cabo JST-XH 8 vias até as placas de relés.
+   Deixe uns 4 cm livres acima da USB-C da CPU (borda de cima, ao lado de RESET e BOOT), para
+   encaixar o cabo de gravação com a placa no lugar.
    **Teste:** LED de alimentação aceso, 5 V e 3,3 V na CPU, e o controlador cria a rede Wi-Fi.
 4. **Porta.** Ligue o display e os botões no J9 (8 vias, só 3,3 V) e os sinaleiros no J11
    (4 vias, 24 V). Os bornes têm tamanhos diferentes e não trocam de lugar. Confira: o display

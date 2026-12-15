@@ -29,8 +29,15 @@ def montar():
     P.por("FID3", 4.5, H - 10.5)
     # ESP32 no alto, no meio: pinos para os dois lados; U.FL para cima
     P.por_caixa("U3", 78.0, 1.0, 0)
-    P.por_caixa("SW1", 101.0, 1.5, 0)
-    P.por_caixa("SW2", 112.5, 1.5, 0)
+    P.por_caixa("SW1", 99.5, 1.5, 0)
+    P.por_caixa("SW2", 110.5, 1.5, 0)
+    # USB-C de gravação na borda de cima (boca para fora); a saída dos pinos é desenhada à mão
+    P.por("J12", X_USB, Y_USB, 180)
+    P.na_borda.add("J12")
+    P.bloqueios.append((X_USB - 4.0, Y_USB + 5.2, X_USB + 4.0, Y_USB + 4.77 + 4.3))
+    P.textos.append((X_USB, Y_USB + 4.77 + 5.0, "USB-C", 0.8, "F.SilkS", 0))
+    P.por("U17", X_USB, Y_USB + 4.77 + 7.4, 0)     # proteção ESD logo depois da saída do conector
+    P.por("U18", 112.5, 20.5, 0)                    # conversor USB-serial entre o conector e o ESP32
     # placas de relés e gravação na borda direita
     P.por_caixa("J10", W - 7.1, 24.0, 90)
     P.por_caixa("J2", W - 4.0, 52.0, 0)
@@ -49,14 +56,18 @@ def montar():
         P.furos_borda.append((x - 1.6, Y_BARREIRA - 0.6, x + 2.54 + 1.6, Y_BARREIRA + 0.6))
 
     # CIs de passo fino: espaço livre em volta para as trilhas saírem dos pinos do meio
-    for ref in ("U13", "U14", "U15", "U16", "U12"):
+    for ref in ("U13", "U14", "U15", "U16", "U12", "U17"):
         P.margem[ref] = 1.2
+    P.margem["U18"] = 0.8
     # ------------------------------------------------------------ regiões dos demais
     P.regiao(["F1", "D30", "D1", "D2", "C1"], 1, 60, 24, 94.0)
-    P.regiao(["D3", "C2", "C33", "U2", "C3", "C4", "R1", "D4", "F2", "F3", "F4", "F5", "F6",
+    P.regiao(["D3", "C2", "C33", "D37", "U2", "C3", "C4", "R1", "D4", "F2", "F3", "F4", "F5", "F6",
               "TP1", "TP2", "TP3", "TP4"], 1, 14, 49, 66)
+    # USB: proteção junto do conector, conversor perto dos pinos de gravação do ESP32
+    P.regiao(["R53", "R54", "F8", "C34", "D38"], 117.0, 12.2, 133.6, 26.0)
+    P.regiao(["C35", "R55", "Q6", "R56", "Q7", "R57"], 98.5, 10.5, 122.0, 30.0)
     P.regiao(["R6", "R7", "R8", "JP1", "D5", "D20"], 24, 64, 48, 94.0)
-    P.regiao(["U6", "C10", "R52"], 100, 11, 131.5, 40)
+    P.regiao(["U6", "C10", "R52"], 100, 22, 131.5, 44)
     P.regiao(["R44", "R45", "R15", "D9", "D23", "D24"], 48, 62, 67, 94.0)
     P.regiao(["R42", "Q1", "Q2", "R43", "D21", "R9", "D6", "R10", "C11", "D7",
               "D22", "R11", "R12", "C12", "R13", "R14", "C13", "D8"], 66, 58, X_BARREIRA - 1.2, 94.0)
@@ -78,7 +89,8 @@ def montar():
     P.regiao(["C32", "R46", "D25", "R16", "R18", "R20", "D10", "D11", "D12", "D13", "D14", "D15"],
              X_BARREIRA + 1.2, Y_BARREIRA + 1.2, 139.4, 94.0)
 
-    ordem = ["F1", "D30", "D1", "D2", "C1", "D3", "C2", "C33", "U2", "C3", "C4", "R1", "D4",
+    ordem = ["R53", "R54", "F8", "C34", "D38", "C35", "R55", "Q6", "R56", "Q7", "R57",
+             "F1", "D30", "D1", "D2", "C1", "D3", "C2", "C33", "D37", "U2", "C3", "C4", "R1", "D4",
              "C5", "C6", "R2", "C7", "R3",
              "U4", "C8", "U5", "C9", "R4", "R5",
              "U12", "C30", "R40", "R41", "U14", "R47", "R48", "D31", "U13",
@@ -137,12 +149,60 @@ if __name__ == "__main__":
 # ================================================================ roteamento
 ILHA = {"/+24V_ISO", "/0V_ISO", "/DI_CHUVA", "/DI_CONT", "/DI_EMERG", "/OPT1_A", "/OPT2_A", "/OPT3_A"}
 
+# USB-C: posição do conector (girado 180°, boca na borda de cima) e nets da classe USB
+X_USB, Y_USB = 126.0, 3.65
+USB = {"/USB_DP", "/USB_DM", "/USB_CC1", "/USB_CC2", "/VBUS"}
+
+
+def saida_usb():
+    """Saída dos pinos do USB-C (passo de 0,5 mm), desenhada à mão com trilhas de 0,2 mm e folga de
+    0,15 mm (classe USB). O conector tem D+ e D- dos dois lados (o cabo encaixa virado): os dois D+
+    se juntam pela face de baixo e os dois D- pela de cima. Devolve trilhas, vias, pontas para o
+    roteador e os pads que ficam fora do roteamento."""
+    from rotear import PontaFixa
+    X, ye = X_USB, Y_USB + 4.77          # ye: ponta de dentro dos pads
+    tr, vias, pontas = [], [], []
+
+    def seg(rede, pts, w=0.2, camada="F.Cu"):
+        for (a, b), (c, d) in zip(pts, pts[1:]):
+            tr.append(dict(x0=round(X + a, 4), y0=round(ye + b, 4), x1=round(X + c, 4), y1=round(ye + d, 4),
+                           w=w, camada=camada, rede=rede, fixo=True))
+
+    def ponta(rede, a, b, camada="F.Cu"):
+        pontas.append(PontaFixa("J12", "s" + rede.strip("/"), X + a, ye + b, rede, w=0.4, camadas=(camada,)))
+
+    seg("/USB_CC2", [(-1.75, -0.3), (-1.75, 0.5), (-2.0, 0.75), (-2.0, 3.4)])
+    ponta("/USB_CC2", -2.0, 3.4)
+    # D+: B6 (esquerda) e A6 descem a vias e se juntam embaixo; segue pela face de baixo
+    seg("/USB_DP", [(-0.75, -0.3), (-0.75, 0.25), (-1.25, 0.75), (-1.25, 1.4)])
+    seg("/USB_DP", [(0.25, -0.3), (0.25, 0.75), (0.5, 1.0), (0.5, 1.4)])
+    vias += [(X - 1.25, ye + 1.4, "/USB_DP"), (X + 0.5, ye + 1.4, "/USB_DP")]
+    seg("/USB_DP", [(-1.25, 1.4), (0.5, 1.4), (0.5, 3.4)], camada="B.Cu")
+    ponta("/USB_DP", 0.5, 3.4, "B.Cu")
+    # D-: A7 e B7 se juntam em cima, abaixo das vias do D+
+    seg("/USB_DM", [(-0.25, -0.3), (-0.25, 2.2), (1.25, 2.2)])
+    seg("/USB_DM", [(0.75, -0.3), (0.75, 0.25), (1.25, 0.75), (1.25, 2.2), (1.25, 3.4)])
+    ponta("/USB_DM", 1.25, 3.4)
+    seg("/USB_CC1", [(1.25, -0.3), (1.25, 0.25), (1.75, 0.75), (1.75, 2.6), (2.35, 3.2), (2.35, 3.4)])
+    ponta("/USB_CC1", 2.35, 3.4)
+    for s in (-1, 1):
+        seg("/VBUS", [(s * 2.45, -0.3), (s * 2.45, 0.3), (s * 2.95, 0.8), (s * 2.95, 2.4), (s * 3.45, 2.9),
+                      (s * 3.45, 3.4)], w=0.4)
+        ponta("/VBUS", s * 3.45, 3.4)
+        # GND do conector direto na carcaça (pernas passantes, ligadas aos planos)
+        seg("/GND", [(s * 3.25, -0.7), (s * 4.32, -1.1)], w=0.4)
+    excluir = {("J12", n) for n in ("A1", "A12", "B1", "B12", "A4", "A9", "B4", "B9", "A5", "B5", "A6", "B6",
+                                    "A7", "B7")}
+    return tr, vias, pontas, excluir
+
+
 LARGURAS = {
     "/+24V_IN": 1.5, "/+24V_F": 1.5, "/+24V": 1.5, "/SW_5V": 1.5, "/+5V": 1.2,
     "/+3V3": 0.4, "/+24V_REL": 1.0, "/+24V_SENS": 0.5, "/+24V_LOOP_F": 0.5, "/+24V_LOOP": 0.5,
     "/LIM_E": 0.5, "/+24V_DCDC": 0.5, "/+24V_ISO": 0.5, "/0V_ISO": 0.5, "/+24V_PAINEL": 0.6,
     "/+3V3_PAINEL": 0.5, "/AI_LOOP": 0.4, "/TC_A": 0.4, "/TC_BIAS": 0.4, "/+3V3_1W": 0.4,
     "/SIN_VERDE_K": 0.5, "/SIN_AZUL_K": 0.5, "/SIN_VERM_K": 0.5, "/VBAT": 0.4,
+    "/VBUS": 0.5, "/VBUS_F": 0.5, "/+5V_LDO": 0.8,
 }
 
 
@@ -169,7 +229,13 @@ def rotear(P, log=True):
     def fazer(grupos):
         # 0,4 mm é a largura máxima que entra no pino do meio dos SOT-23-6 (passo 0,95 mm) com folga de 0,2 mm
         regras = Regras(folga=0.2, padrao=0.25, larguras=dict(LARGURAS, **({"/GND": 0.45} if grupos else {})))
-        R = Roteador(P, regras, regiao_de=lambda r: 1 if r in ILHA else 0, mapa_regioes=reg)
+        fixos, vias_fixas, pontas, excl = saida_usb()
+        R = Roteador(P, regras, regiao_de=lambda r: 1 if r in ILHA else 0, mapa_regioes=reg,
+                     virtuais=pontas, excluir=excl)
+        for t in fixos:
+            R.cobre_fixo(t["rede"], t["camada"], t["x0"], t["y0"], t["x1"], t["y1"], t["w"])
+        for x, y, rede in vias_fixas:
+            R.via_fixa(rede, x, y)
         _proibir(P, R)
         n = R.fanout_gnd()
         if log:
@@ -191,9 +257,11 @@ def rotear(P, log=True):
 
 
 def _proibir(P, R):
-    """Áreas sem trilha na camada de cima: miolo do módulo ESP32 e entre os pads do indutor."""
+    """Áreas sem trilha na camada de cima: miolo do módulo ESP32, entre os pads do indutor e sob a
+    carcaça metálica da USB-C (até antes dos pads de sinal)."""
     from fp import girar
-    for ref, (lx0, ly0, lx1, ly1) in [("U3", (-7.6, -9.85, 7.6, 8.1)), ("L1", (-3.3, -6.0, 3.3, 6.0))]:
+    for ref, (lx0, ly0, lx1, ly1) in [("U3", (-7.6, -9.85, 7.6, 8.1)), ("L1", (-3.3, -6.0, 3.3, 6.0)),
+                                      ("J12", (-4.5, -3.25, 4.5, 3.65))]:
         i = P.inst[ref]
         pts = [girar(a, b, i.rot) for a, b in ((lx0, ly0), (lx1, ly1))]
         xs = [i.x + p[0] for p in pts]

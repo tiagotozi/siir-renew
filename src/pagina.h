@@ -151,9 +151,13 @@ summary{font-weight:600;cursor:pointer}
   <label>Nome da rede</label><input id="wifiSsid">
   <label>Senha (8 ou mais caracteres)</label><input id="wifiSenha" type="password">
   <div class="botoes"><button onclick="salvarWifi()">Salvar e reiniciar</button></div></div>
- <div class="card"><h2>Atualizar firmware</h2>
-  <input type="file" id="arquivoFw" accept=".bin">
-  <div class="botoes"><button onclick="enviarFirmware()">Enviar firmware</button><button class="sec" onclick="if(confirm('Reiniciar o controlador?'))post('/api/reiniciar',{})">Reiniciar</button></div>
+ <div class="card"><h2>Programa do controlador (firmware)</h2>
+  <p id="fwInfo">--</p><p class="fraco" id="fwOutra"></p>
+  <div class="botoes" id="fwVoltarBox" style="display:none"><button class="sec" id="fwVoltar" onclick="voltarVersao()">Usar a outra versão</button></div>
+  <label>Atualizar: escolha o arquivo siir-...-vX.Y.Z.bin</label>
+  <input type="file" id="arquivoFw" accept=".bin" onchange="conferirArquivoFw(this)">
+  <p class="fraco" id="fwArquivo"></p>
+  <div class="botoes"><button id="fwEnviar" onclick="enviarFirmware()" disabled>Instalar</button><button class="sec" onclick="if(confirm('Reiniciar o controlador?'))post('/api/reiniciar',{})">Reiniciar</button></div>
   <p class="fraco" id="fwStatus"></p></div>
 </section>
 </main>
@@ -181,7 +185,7 @@ async function cmd(o){await post('/api/comando',o);atualizar();if(aba==='hoje')c
 function acertarHora(){const d=new Date();const ep=Math.floor(d.getTime()/1000)-d.getTimezoneOffset()*60;post('/api/hora',{epoch:ep}).then(atualizar)}
 
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>{aba=a.dataset.aba;document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('ativo',x===a));document.querySelectorAll('.aba').forEach(s=>s.classList.toggle('ativa',s.id==='aba-'+aba));abrir()});
-function abrir(){if(aba==='hoje')carregarFila();if(aba==='setores')carregarSetores();if(aba==='fert')carregarAplicacoes();if(aba==='clima')carregarDias();if(aba==='config')carregarConfig();if(aba==='hist')desenharEventos()}
+function abrir(){if(aba==='hoje')carregarFila();if(aba==='setores')carregarSetores();if(aba==='fert')carregarAplicacoes();if(aba==='clima')carregarDias();if(aba==='config'){carregarConfig();carregarFirmware()}if(aba==='hist')desenharEventos()}
 
 async function atualizar(){
  try{estado=await get('/api/estado')}catch(e){$('hora').textContent='sem conexão';return}
@@ -324,12 +328,44 @@ function carregarArquivoCfg(el){const f=el.files[0];if(!f)return;const r=new Fil
   if(!confirm('Substituir o cadastro atual pelo do arquivo?'))return;const j=await post('/api/config',o);if(j.ok){carregarConfig();carregarNomes()}el.value=''};
  r.readAsText(f)}
 function salvarWifi(){post('/api/wifi',{ssid:$('wifiSsid').value,senha:$('wifiSenha').value})}
-function enviarFirmware(){const f=$('arquivoFw').files[0];if(!f)return aviso('Escolha o arquivo firmware.bin');
- if(!confirm('A irrigação vai parar durante a atualização. Continuar?'))return;
- const fd=new FormData();fd.append('firmware',f,f.name);const x=new XMLHttpRequest();
+// Firmware: o arquivo é conferido aqui antes do envio (placa e versão gravadas nele) e de novo
+// no controlador, que só troca de versão se tudo bater.
+let fw=null,fwArq=null;
+function nomeVer(a){return a.identificada?'v'+a.versao:'versão sem identificação (anterior à 0.5.0)'}
+async function carregarFirmware(){try{fw=await(await fetch('/api/firmware')).json()}catch(e){return}
+ $('fwInfo').innerHTML='Instalada: <b>v'+fw.versao+'</b> · placa '+fw.placa+(fw.emTeste?'<br><span class="aviso">Em teste: fica definitiva depois de 2 min funcionando. Se reiniciar antes disso, o controlador volta sozinho para a versão anterior.</span>':'');
+ const a=fw.anterior;
+ $('fwOutra').innerHTML=!a.existe?'Nenhuma outra versão guardada.':a.falhou?'<span class="erro">A '+nomeVer(a)+' não chegou a funcionar e o controlador voltou para esta.</span>':'Outra versão guardada: '+nomeVer(a)+'.';
+ $('fwVoltarBox').style.display=a.podeVoltar?'':'none';$('fwVoltar').textContent='Usar a '+(a.identificada?'v'+a.versao:'outra versão')}
+function marcaFw(b){const p=[83,73,73,82,45,70,87,124];
+ for(let i=0;i+8<b.length;i++){if(b[i]!==83)continue;let k=1;while(k<8&&b[i+k]===p[k])k++;if(k<8)continue;
+  let s='';for(let j=i+8;j<b.length&&j<i+48&&b[j]>31&&b[j]<127;j++)s+=String.fromCharCode(b[j]);
+  const m=/^([a-z0-9_-]{1,15})\|([0-9A-Za-z.+-]{1,15})\|/.exec(s);if(m)return{placa:m[1],versao:m[2]}}
+ return null}
+function cmpVer(a,b){const x=a.split(/[.-]/),y=b.split(/[.-]/);for(let i=0;i<3;i++){const d=(parseInt(x[i])||0)-(parseInt(y[i])||0);if(d)return d}return 0}
+function conferirArquivoFw(el){fwArq=null;$('fwEnviar').disabled=true;$('fwStatus').textContent='';const f=el.files[0],o=$('fwArquivo');if(!f){o.textContent='';return}
+ const r=new FileReader();r.onload=()=>{const b=new Uint8Array(r.result),m=b[0]===0xE9?marcaFw(b):null;
+  if(!m){o.innerHTML='<span class="erro">Este arquivo não é um firmware do controlador.</span>';return}
+  if(fw&&m.placa!==fw.placa){o.innerHTML='<span class="erro">Arquivo da placa "'+m.placa+'", mas este controlador é "'+fw.placa+'": use o siir-'+fw.placa+'-v'+m.versao+'.bin.</span>';return}
+  const c=fw?cmpVer(m.versao,fw.versao):1;
+  o.innerHTML='Arquivo: <b>v'+m.versao+'</b>'+(c>0?' (mais nova)':c<0?' <span class="aviso">(mais antiga que a instalada)</span>':' <span class="aviso">(a mesma que está instalada)</span>');
+  fwArq={f:f,versao:m.versao};$('fwEnviar').disabled=false};
+ r.readAsArrayBuffer(f)}
+function enviarFirmware(){if(!fwArq)return aviso('Escolha o arquivo .bin');
+ if(!confirm('Instalar a v'+fwArq.versao+'? A irrigação para durante a atualização (cerca de 1 min) e o controlador reinicia.'))return;
+ const fd=new FormData();fd.append('firmware',fwArq.f,fwArq.f.name);const x=new XMLHttpRequest();$('fwEnviar').disabled=true;
  x.upload.onprogress=e=>{$('fwStatus').textContent='Enviando: '+Math.round(100*e.loaded/e.total)+'%'};
- x.onload=()=>{$('fwStatus').textContent=x.responseText};x.onerror=()=>{$('fwStatus').textContent='Falha no envio'};
+ x.onload=()=>{$('fwStatus').textContent=x.responseText;if(x.status===200)esperarVolta(fwArq.versao);else{$('fwEnviar').disabled=false;carregarFirmware()}};
+ x.onerror=()=>{$('fwStatus').textContent='Falha no envio: confira se o celular continua no Wi-Fi do controlador e tente de novo.';$('fwEnviar').disabled=false};
  x.open('POST','/update');x.send(fd)}
+function esperarVolta(v){let n=0;const t=setInterval(async()=>{n++;
+ try{const e=await(await fetch('/api/estado')).json();clearInterval(t);
+  $('fwStatus').innerHTML=!v||e.versao===v?'<span class="ok">Controlador de volta com a v'+e.versao+'. Ela fica definitiva depois de 2 min funcionando.</span>':'<span class="erro">O controlador voltou com a v'+e.versao+': a versão nova não iniciou.</span>';
+  $('arquivoFw').value='';$('fwArquivo').textContent='';carregarFirmware()}
+ catch(e){if(n>40){clearInterval(t);$('fwStatus').textContent='O controlador não respondeu. Reconecte o celular ao Wi-Fi dele e recarregue a página.'}}},3000)}
+async function voltarVersao(){const a=fw&&fw.anterior;if(!a)return;
+ if(!confirm('Trocar para a '+(a.identificada?'v'+a.versao:'outra versão')+'? O controlador reinicia e a irrigação em andamento para.'))return;
+ const j=await post('/api/firmware/voltar',{});if(j.ok){$('fwStatus').textContent=j.mensagem;esperarVolta(a.identificada?a.versao:'')}}
 
 carregarNomes();novaAplicacao();atualizar();setInterval(atualizar,2000);
 </script>
