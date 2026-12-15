@@ -52,9 +52,18 @@ def listar(titulo, itens, maximo=15):
         print(f"      ... e mais {len(itens) - maximo}")
 
 
+# Avisos de ligação com as bibliotecas do KiCad: aparecem onde elas não estão instaladas (a imagem
+# do KiCad no GitHub). Não pesam: os footprints e símbolos vão inteiros dentro da placa e do esquemático.
+BIBLIOTECA = {"footprint_link_issues", "lib_footprint_issues", "lib_footprint_mismatch", "lib_symbol_issues"}
+
+
 def contar(violacoes):
     erros = [v for v in violacoes if v.get("severity") == "error"]
-    avisos = collections.Counter(v.get("type") for v in violacoes if v.get("severity") != "error")
+    avisos = collections.Counter(v.get("type") for v in violacoes
+                                 if v.get("severity") != "error" and v.get("type") not in BIBLIOTECA)
+    n_bib = sum(1 for v in violacoes if v.get("severity") != "error" and v.get("type") in BIBLIOTECA)
+    if n_bib:
+        avisos["biblioteca"] = n_bib
     return erros, avisos
 
 

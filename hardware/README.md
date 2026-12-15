@@ -164,7 +164,11 @@ no Windows, `tools/windows/verificar_kicad.bat` roda o ERC e o DRC do próprio K
 paridade com o esquemático e preenchimento das zonas). Os resultados ficam em
 `tools/windows/saida/`.
 
-Última conferência, no KiCad 10.0.8:
+A mesma conferência roda no GitHub a cada envio (job "Placas (KiCad 10)", com
+`tools/conferir_placas.py` na imagem oficial do KiCad), que também gera os Gerbers. Relatórios
+e arquivos de fabricação ficam nos "artifacts" da execução.
+
+Última conferência, no KiCad 10.0.9 (GitHub), já com a USB-C (a anterior, sem ela, foi no 10.0.8 do PC):
 
 - ERC sem nenhuma violação nas duas placas;
 - DRC sem erro, sem item desconectado e sem diferença com o esquemático, incluindo a regra de 5 mm

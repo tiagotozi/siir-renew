@@ -31,6 +31,7 @@ Wi-Fi do próprio controlador.
 | Ver as mensagens do ESP32 | `pio device monitor` |
 | Todos os testes no PC | `pio test -e native` |
 | Simulador de 60 dias com clima real | `pio run -e sim -t exec` |
+| Conferir as placas no KiCad 10 (ERC, DRC) e gerar os Gerbers | `python tools/conferir_placas.py --fabricacao pasta` |
 | Pacote de uma versão (`.bin` do Wi-Fi e arquivos do cabo) | `tools\windows\gerar_versao.bat`, ou `python tools/empacotar_versao.py` depois de compilar |
 
 No Windows, os ambientes `native` e `sim` precisam do gcc no PATH (WinLibs em `C:\mingw64\bin`).
