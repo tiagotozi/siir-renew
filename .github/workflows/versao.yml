@@ -3,8 +3,9 @@
 # - placas: ERC e DRC no KiCad 10 (imagem oficial) e os arquivos de fabricação.
 # Os resultados ficam nos "artifacts" da execução por 30 dias.
 #
-# Ao enviar uma tag vX.Y.Z (igual a src/versao.h), publica a versão no GitHub com o .zip e
-# os .bin para atualizar pelo Wi-Fi.
+# Ao enviar uma tag vX.Y.Z (igual a src/versao.h), publica a versão no GitHub com o pacote do
+# firmware, os .bin para atualizar pelo Wi-Fi e os arquivos de fabricação das placas. O texto
+# da versão vem de docs/versoes/vX.Y.Z.md.
 name: Firmware
 
 on:
@@ -56,15 +57,6 @@ jobs:
           path: versoes/
           retention-days: 30
 
-      - name: Publica a versão
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            versoes/*.zip
-            versoes/siir-v*/siir-*.bin
-          generate_release_notes: true
-
   placas:
     name: Placas (KiCad 10)
     runs-on: ubuntu-latest
@@ -85,3 +77,37 @@ jobs:
             relatorios/
             fabricacao/
           retention-days: 30
+
+  publicar:
+    name: Publica a versão
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [firmware, placas]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: firmware
+          path: dist/firmware
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: placas
+          path: dist/placas
+
+      - name: Junta os arquivos
+        run: |
+          set -e
+          mkdir -p publicar
+          cp dist/firmware/*.zip publicar/
+          cp dist/firmware/siir-v*/siir-*.bin publicar/
+          cp dist/placas/fabricacao/placa_cpu-gerber.zip dist/placas/fabricacao/placa_reles-gerber.zip publicar/
+          (cd dist/placas/fabricacao && zip -r ../../../publicar/placas-montagem.zip placa_cpu/bom.csv placa_cpu/posicao.csv placa_reles/bom.csv placa_reles/posicao.csv)
+          ls -l publicar
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: SIIR ${{ github.ref_name }}
+          body_path: docs/versoes/${{ github.ref_name }}.md
+          files: publicar/*

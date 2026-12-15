@@ -115,6 +115,8 @@ def main():
     v = versao_do_codigo()
     if a.tag and a.tag.lstrip("v") != v:
         falhar(f"a tag {a.tag} não bate com src/versao.h ({v}): mude SIIR_VERSAO antes de marcar a versão")
+    if a.tag and not os.path.exists(os.path.join(RAIZ, "docs", "versoes", f"v{v}.md")):
+        falhar(f"falta docs/versoes/v{v}.md com o texto da versão (o que mudou, o que testar)")
     nome = f"siir-v{v}"
     pasta = os.path.join(a.saida, nome)
     if os.path.isdir(pasta):
