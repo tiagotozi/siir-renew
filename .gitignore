@@ -21,3 +21,4 @@ hardware/placa_*/rotas.json
 
 # pacotes de versão gerados por tools/empacotar_versao.py
 versoes/
+tools/saida_placas/
