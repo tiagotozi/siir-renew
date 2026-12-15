@@ -54,11 +54,14 @@ summary{font-weight:600;cursor:pointer}
 .etiqueta.verde{background:#e0f2e1;color:var(--verde)}.etiqueta.azul{background:#e3effd;color:var(--azul)}.etiqueta.verm{background:#fdecea;color:var(--verm)}
 #msg{position:fixed;left:10px;right:10px;bottom:80px;background:#263238;color:#fff;padding:12px;border-radius:8px;display:none;z-index:9}
 .kc input{padding:5px 2px;text-align:center;font-size:13px}
+.remoto .so-local{display:none}
 </style>
+<script src="/modo.js"></script>
 </head>
 <body>
 <header><div><h1 id="nome">Controlador</h1><small id="hora">--</small></div><small id="ver"></small></header>
 <main>
+<div id="faixaRemota" class="faixa" style="display:none"></div>
 <div id="faixaRelogio" class="faixa" style="display:none">O relógio está sem hora válida e a irrigação automática não começa.
 <div class="botoes"><button onclick="acertarHora()">Acertar pela hora do celular</button></div></div>
 <div id="alarmes"></div>
@@ -125,7 +128,7 @@ summary{font-weight:600;cursor:pointer}
 
 <section id="aba-hist" class="aba">
  <div class="card"><h2>Eventos recentes</h2><div id="eventos"></div></div>
- <div class="card"><h2>Baixar histórico (planilha)</h2>
+ <div class="card so-local"><h2>Baixar histórico (planilha)</h2>
   <div class="botoes">
    <a class="botao" href="/arquivo?nome=eventos">Eventos</a>
    <a class="botao" href="/arquivo?nome=balanco">Balanço</a>
@@ -142,16 +145,23 @@ summary{font-weight:600;cursor:pointer}
 <section id="aba-config" class="aba">
  <div id="formConfig">Carregando...</div>
  <div class="card"><h2>Cadastro em arquivo</h2><p class="fraco">Guarde uma cópia depois da instalação ou copie a configuração para outro controlador.</p>
-  <div class="botoes"><a class="botao" href="/api/config" download="config.json">Baixar cadastro</a>
+  <div class="botoes"><button onclick="baixarCadastro()">Baixar cadastro</button>
   <button class="sec" onclick="$('arquivoCfg').click()">Carregar cadastro</button></div>
   <input type="file" id="arquivoCfg" accept=".json" style="display:none" onchange="carregarArquivoCfg(this)"></div>
  <div class="card"><h2>Relógio</h2><p class="fraco" id="infoRelogio"></p>
   <div class="botoes"><button onclick="acertarHora()">Acertar pela hora do celular</button></div></div>
- <div class="card"><h2>Rede Wi-Fi do controlador</h2>
+ <div class="card so-local" id="cardLora"><h2>Rádio LoRa (acesso pela internet)</h2>
+  <p class="fraco" id="loraInfo">--</p>
+  <label><input type="checkbox" id="loraAtivo">Usar o rádio LoRaMESH até a ponte</label>
+  <label>Código da rede (copie da página da ponte; em branco mantém o atual)</label><input id="loraCodigo" placeholder="SIIR-XXXXXX-XXXXXX-..." autocomplete="off">
+  <label>Número deste controlador na rede (1 a 2046, um para cada)</label><input id="loraId" type="number" min="1" max="2046">
+  <label>O que se pode fazer pela internet</label><select id="loraNivel"><option value="1">Só ver</option><option value="2">Ver e comandar (parar, retomar, irrigar)</option><option value="3">Ver, comandar e mudar o cadastro</option></select>
+  <div class="botoes"><button onclick="salvarLora()">Salvar e ligar o rádio</button></div></div>
+ <div class="card so-local"><h2>Rede Wi-Fi do controlador</h2>
   <label>Nome da rede</label><input id="wifiSsid">
   <label>Senha (8 ou mais caracteres)</label><input id="wifiSenha" type="password">
   <div class="botoes"><button onclick="salvarWifi()">Salvar e reiniciar</button></div></div>
- <div class="card"><h2>Programa do controlador (firmware)</h2>
+ <div class="card so-local"><h2>Programa do controlador (firmware)</h2>
   <p id="fwInfo">--</p><p class="fraco" id="fwOutra"></p>
   <div class="botoes" id="fwVoltarBox" style="display:none"><button class="sec" id="fwVoltar" onclick="voltarVersao()">Usar a outra versão</button></div>
   <label>Atualizar: escolha o arquivo siir-...-vX.Y.Z.bin</label>
@@ -179,13 +189,23 @@ function aviso(t){const m=$('msg');m.textContent=t;m.style.display='block';clear
 function mmss(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return(h?h+'h ':'')+String(m).padStart(h?2:1,'0')+'min '+String(ss).padStart(2,'0')+'s'}
 function min(s){return s<=0?'0 min':n(s/60,s<600?1:0)+' min'}
 function n(v,d){return (v==null||isNaN(v))?'--':Number(v).toFixed(d).replace('.',',')}
-async function get(u){const r=await fetch(u,{cache:'no-store'});return r.json()}
-async function post(u,o){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});const j=await r.json();aviso(j.ok?(j.mensagem||'Feito'):(j.mensagem||'Não foi possível'));return j}catch(e){aviso('Sem resposta do controlador');return {ok:false}}}
+// Transporte: direto no controlador (Wi-Fi dele), pela ponte LoRa (rede da casa) ou pela
+// internet (MQTT). /modo.js define SIIR_MODO e, fora do controlador, SIIR_TRANSPORTE.
+const MODO=window.SIIR_MODO||'local',LOCAL=MODO==='local';
+if(!LOCAL)document.documentElement.classList.add('remoto');
+async function transporte(m,u,o){
+ if(window.SIIR_TRANSPORTE)return window.SIIR_TRANSPORTE(m,u,o);
+ const r=await fetch(u,m==='GET'?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});return r.json()}
+window.SIIR_IDADE=function(s){const f=$('faixaRemota');if(LOCAL||!f)return;f.style.display='block';
+ f.textContent=(MODO==='ponte'?'Pela ponte LoRa':'Pela internet')+': os dados levam alguns segundos para chegar'+(s>2?' · de '+s+' s atrás':'')+'.'};
+async function get(u){return transporte('GET',u)}
+async function post(u,o){try{const j=await transporte('POST',u,o);aviso(j.ok?(j.mensagem||'Feito'):(j.mensagem||'Não foi possível'));return j}catch(e){aviso(LOCAL?'Sem resposta do controlador':'Sem resposta pelo rádio: tente de novo');return {ok:false}}}
+async function baixarCadastro(){try{const c=await get('/api/config');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download='config.json';a.click()}catch(e){aviso('Não foi possível baixar')}}
 async function cmd(o){await post('/api/comando',o);atualizar();if(aba==='hoje')carregarFila()}
 function acertarHora(){const d=new Date();const ep=Math.floor(d.getTime()/1000)-d.getTimezoneOffset()*60;post('/api/hora',{epoch:ep}).then(atualizar)}
 
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>{aba=a.dataset.aba;document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('ativo',x===a));document.querySelectorAll('.aba').forEach(s=>s.classList.toggle('ativa',s.id==='aba-'+aba));abrir()});
-function abrir(){if(aba==='hoje')carregarFila();if(aba==='setores')carregarSetores();if(aba==='fert')carregarAplicacoes();if(aba==='clima')carregarDias();if(aba==='config'){carregarConfig();carregarFirmware()}if(aba==='hist')desenharEventos()}
+function abrir(){if(aba==='hoje')carregarFila();if(aba==='setores')carregarSetores();if(aba==='fert')carregarAplicacoes();if(aba==='clima')carregarDias();if(aba==='config'){carregarConfig();if(LOCAL){carregarFirmware();carregarLora()}}if(aba==='hist')desenharEventos()}
 
 async function atualizar(){
  try{estado=await get('/api/estado')}catch(e){$('hora').textContent='sem conexão';return}
@@ -367,7 +387,13 @@ async function voltarVersao(){const a=fw&&fw.anterior;if(!a)return;
  if(!confirm('Trocar para a '+(a.identificada?'v'+a.versao:'outra versão')+'? O controlador reinicia e a irrigação em andamento para.'))return;
  const j=await post('/api/firmware/voltar',{});if(j.ok){$('fwStatus').textContent=j.mensagem;esperarVolta(a.identificada?a.versao:'')}}
 
-carregarNomes();novaAplicacao();atualizar();setInterval(atualizar,2000);
+async function carregarLora(){let l;try{l=await get('/api/lora')}catch(e){return}
+ $('loraAtivo').checked=l.ativo;$('loraId').value=l.id||'';$('loraNivel').value=l.nivel||2;$('loraCodigo').value='';
+ const m=l.modulo||{},e=l.enlace;let t=!l.ativo?'Desligado.':!l.temRede?'Falta o código da rede.':m.presente?'Módulo '+m.uid+' na rede '+l.rede+' (perfil '+l.perfil+')':'Módulo com problema: '+(m.erro||'sem resposta');
+ if(e)t+=' · '+(e.ultimoContatoSeg<0?'ainda sem contato com a ponte':'último contato há '+e.ultimoContatoSeg+' s')+' · '+e.quadrosEnviados+' enviados, '+e.quadrosRecebidos+' recebidos'+(e.recusadosChave?' · '+e.recusadosChave+' recusados (chave)':'');
+ $('loraInfo').textContent=t}
+async function salvarLora(){const r=await post('/api/lora',{ativo:$('loraAtivo').checked,id:+$('loraId').value,nivel:+$('loraNivel').value,codigo:$('loraCodigo').value.trim()});carregarLora()}
+carregarNomes();novaAplicacao();atualizar();setInterval(atualizar,LOCAL?2000:10000);
 </script>
 </body>
 </html>

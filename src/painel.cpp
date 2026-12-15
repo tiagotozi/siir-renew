@@ -18,7 +18,6 @@ U8G2_SSD1306_128X64_NONAME_F_2ND_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE);
 #else
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE);
 #endif
-const int PINOS_BOTAO[3] = {PINO_BOTAO_PARAR, PINO_BOTAO_PULAR, PINO_BOTAO_TELA};
 const uint32_t FILTRO_MS = 80;          // leitura estável por 80 ms (ruído de contator não aperta)
 const uint32_t SEGURAR_MS = 2000;       // retomar e pular setor: segurar 2 s
 const uint32_t SEGURAR_WIFI_MS = 10000; // TELA por 10 s: rede Wi-Fi de fábrica
@@ -47,18 +46,28 @@ const char* textoFase(uint8_t f) {
     }
 }
 
+// Escada de resistores: qual botão está apertado (0 parar, 1 pular, 2 tela, -1 nenhum).
+int botaoApertado() {
+    const uint32_t mv = analogReadMilliVolts(PINO_BOTOES);
+    if (mv < LIMITE_PARAR_MV) return 0;
+    if (mv < LIMITE_PULAR_MV) return 1;
+    if (mv < LIMITE_TELA_MV) return 2;
+    return -1;
+}
+
 }  // namespace
 
 void Painel::iniciar() {
-    for (int i = 0; i < 3; ++i) pinMode(PINOS_BOTAO[i], INPUT_PULLUP);
+    pinMode(PINO_BOTOES, INPUT);  // atenuação padrão do núcleo: lê de 0 a ~3,1 V
     pinMode(PINO_LED_VERDE, OUTPUT);
     pinMode(PINO_LED_AZUL, OUTPUT);
     pinMode(PINO_LED_VERMELHO, OUTPUT);
     digitalWrite(PINO_LED_VERDE, HIGH);
     const uint32_t ms = millis();
+    const int apertado = botaoApertado();
     for (int i = 0; i < 3; ++i) {
         Botao& b = botoes_[i];
-        b.lido = b.estavel = digitalRead(PINOS_BOTAO[i]) == LOW;
+        b.lido = b.estavel = apertado == i;
         b.armado = !b.lido;
         b.mudouMs = ms;
     }
@@ -80,9 +89,10 @@ void Painel::mensagem(const char* texto, uint32_t ms) {
 
 void Painel::lerBotoes() {
     const uint32_t ms = millis();
+    const int apertado = botaoApertado();
     for (int i = 0; i < 3; ++i) {
         Botao& b = botoes_[i];
-        const bool lido = digitalRead(PINOS_BOTAO[i]) == LOW;
+        const bool lido = apertado == i;
         if (lido != b.lido) {
             b.lido = lido;
             b.mudouMs = ms;

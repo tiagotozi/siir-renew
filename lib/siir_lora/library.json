@@ -1,0 +1,7 @@
+{
+  "name": "siir_lora",
+  "version": "0.1.0",
+  "description": "Enlace LoRa do SIIR sobre o LoRaMESH da Radioenge: quadros do módulo, AES-128-CCM com contador anti-repetição, compressão e transferência confiável em fragmentos",
+  "frameworks": "*",
+  "platforms": "*"
+}

@@ -40,8 +40,8 @@ jobs:
       - name: Testes no PC
         run: pio test -e native
 
-      - name: Compila (campo e bancada)
-        run: pio run -e campo -e esp32dev
+      - name: Compila (campo, bancada e ponte)
+        run: pio run -e campo -e esp32dev -e ponte
 
       - name: Monta o pacote
         run: |

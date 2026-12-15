@@ -83,12 +83,23 @@ static const int PINO_RETORNO_CONTATOR = 32;
 static const int PINO_EMERGENCIA = 33;
 
 // ---------------------------------------------------------------- painel
-static const int PINO_BOTAO_PARAR = 25;     // para o GND
-static const int PINO_BOTAO_PULAR = 26;
-static const int PINO_BOTAO_TELA = 14;
+// Os três botões da porta chegam por uma escada de resistores num pino analógico só (sobra
+// pino para o rádio): solto ~3,3 V; TELA ~1,45 V; PULAR ~0,8 V; PARAR ~0,3 V. Dois apertados
+// juntos leem como o de tensão menor (PARAR ganha de todos).
+static const int PINO_BOTOES = 36;  // SENSOR_VP, só entrada, ADC1 (funciona com o Wi-Fi ligado)
+static const int LIMITE_PARAR_MV = 550;
+static const int LIMITE_PULAR_MV = 1100;
+static const int LIMITE_TELA_MV = 2200;
 static const int PINO_LED_VERDE = 18;
 static const int PINO_LED_AZUL = 19;
 static const int PINO_LED_VERMELHO = 23;
+
+// ---------------------------------------------------------------- rádio LoRaMESH (Radioenge)
+// Serial de comandos do módulo, 9600 bps. Na placa própria vai pelo conector J13, com a
+// alimentação do módulo ligada por um transistor (o módulo não tem pino de reset).
+static const int PINO_RADIO_TX = 25;    // ESP32 -> RX1 do módulo (pino 2)
+static const int PINO_RADIO_RX = 39;    // TX1 do módulo (pino 3) -> ESP32 (SENSOR_VN, só entrada)
+static const int PINO_RADIO_LIGA = 26;  // 1 = módulo alimentado
 
 // ---------------------------------------------------------------- Wi-Fi
 // A senha de fábrica é derivada do número de série (MAC) de cada controlador: cada quadro

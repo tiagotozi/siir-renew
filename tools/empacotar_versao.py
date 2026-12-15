@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Monta o pacote de uma versão do firmware a partir do que o PlatformIO compilou.
 
-    pio run -e campo -e esp32dev
+    pio run -e campo -e esp32dev -e ponte
     python tools/empacotar_versao.py [--tag v0.5.0]
 
 Gera versoes/siir-vX.Y.Z/ e versoes/siir-vX.Y.Z.zip com:
     siir-campo-vX.Y.Z.bin       atualização pelo Wi-Fi (página do controlador), placa de campo
     siir-bancada-vX.Y.Z.bin     idem, montagem de bancada (módulos prontos)
-    usb/campo/, usb/bancada/    bootloader, tabela de partições, boot_app0 e programa (cabo USB)
+    siir-ponte-vX.Y.Z.bin       idem, ponte LoRa -> internet (página da ponte)
+    usb/campo/, usb/bancada/, usb/ponte/   bootloader, partições, boot_app0 e programa (cabo USB)
     atualizar_usb.bat           grava pelo cabo no Windows sem apagar cadastro nem registros
     LEIA-ME.txt, SHA256SUMS.txt
 
@@ -24,7 +25,8 @@ import struct
 import sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PLACAS = [("campo", "campo"), ("bancada", "esp32dev")]   # (placa gravada na marca, ambiente do PlatformIO)
+# (placa gravada na marca, ambiente do PlatformIO)
+PLACAS = [("campo", "campo"), ("bancada", "esp32dev"), ("ponte", "ponte")]
 # Endereços da gravação pelo cabo (ESP32): o cadastro (nvs 0x9000) e o LittleFS ficam de fora.
 ENDERECOS = [(0x1000, "bootloader.bin"), (0x8000, "partitions.bin"), (0xE000, "boot_app0.bin"),
              (0x10000, "firmware.bin")]

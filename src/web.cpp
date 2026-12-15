@@ -18,6 +18,7 @@
 #include "marca_firmware.h"
 #include "pagina.h"
 #include "placa.h"
+#include "remoto.h"
 #include "versao.h"
 
 using namespace siir;
@@ -47,6 +48,16 @@ uint32_t reiniciarEm = 0;
 
 // Cópia de trabalho do cadastro para receber o JSON sem mexer no que está rodando.
 Config configNova;
+
+// Pedido que chegou pelo rádio (ponte LoRa): as mesmas funções da página respondem, mas o
+// corpo vem daqui e a resposta volta para cá em vez de ir para o navegador.
+struct PedidoRemoto {
+    const char* corpo;
+    size_t n;
+    int codigo;
+    String resposta;
+};
+PedidoRemoto* remotoAtual = nullptr;
 
 const char* nomeEstadoFila(EstadoFila e) {
     switch (e) {
@@ -114,6 +125,12 @@ void nomeSaida(const Config& c, int n, char* s, size_t tam) {
 }
 
 void enviarJson(JsonDocument& doc, int codigo = 200) {
+    if (remotoAtual) {
+        remotoAtual->resposta = "";
+        serializeJson(doc, remotoAtual->resposta);
+        remotoAtual->codigo = codigo;
+        return;
+    }
     String s;
     serializeJson(doc, s);
     servidor.sendHeader("Cache-Control", "no-store");
@@ -128,6 +145,7 @@ void enviarResultado(bool ok, const char* msg = nullptr) {
 }
 
 bool lerCorpo(JsonDocument& doc) {
+    if (remotoAtual) return remotoAtual->n && !deserializeJson(doc, remotoAtual->corpo, remotoAtual->n);
     if (!servidor.hasArg("plain")) return false;
     return !deserializeJson(doc, servidor.arg("plain"));
 }
@@ -692,6 +710,45 @@ void apiVoltarVersao() {
     enviarResultado(true, "Voltando para a outra versão. Reiniciando...");
 }
 
+// ------------------------------------------------------------------ rádio LoRa
+
+void apiLoraLer() {
+    JsonDocument doc;
+    estadoRemoto(doc);
+    enviarJson(doc);
+}
+
+void apiLoraSalvar() {
+    JsonDocument doc;
+    if (!lerCorpo(doc)) return enviarResultado(false, "JSON invalido");
+    const char* msg = "";
+    const bool ok = salvarRemoto(doc.as<JsonVariantConst>(), msg);
+    enviarResultado(ok, msg);
+}
+
+// O que pode ser feito de longe, e com que nível de acesso (o controlador escolhe o nível).
+// Firmware, Wi-Fi, rádio, reinício e planilhas ficam só na página local.
+struct RotaRemota {
+    char metodo;
+    const char* caminho;
+    void (*tratar)();
+    uint8_t nivel;
+};
+const RotaRemota ROTAS_REMOTAS[] = {
+    {'G', "/api/estado", apiEstado, REMOTO_VER},
+    {'G', "/api/fila", apiFila, REMOTO_VER},
+    {'G', "/api/setores", apiSetores, REMOTO_VER},
+    {'G', "/api/aplicacoes", apiAplicacoes, REMOTO_VER},
+    {'G', "/api/config", apiConfigLer, REMOTO_VER},
+    {'G', "/api/dias", apiDias, REMOTO_VER},
+    {'G', "/api/firmware", apiFirmware, REMOTO_VER},
+    {'P', "/api/comando", apiComando, REMOTO_COMANDAR},
+    {'P', "/api/hora", apiHora, REMOTO_COMANDAR},
+    {'P', "/api/aplicacao", apiAplicacaoSalvar, REMOTO_CONFIGURAR},
+    {'P', "/api/aplicacao/remover", apiAplicacaoRemover, REMOTO_CONFIGURAR},
+    {'P', "/api/config", apiConfigSalvar, REMOTO_CONFIGURAR},
+};
+
 void naoEncontrado() {
     // Portal cativo: qualquer endereço abre a página.
     servidor.sendHeader("Location", "http://192.168.4.1/", true);
@@ -751,6 +808,27 @@ void restaurarWifiFabrica() {
 const char* nomeRedeWifi() { return ssid; }
 const char* senhaRedeWifi() { return senha; }
 const char* versaoFirmware() { return SIIR_VERSAO; }
+
+int executarApiRemota(char metodo, const char* caminho, const char* corpo, size_t n, uint8_t nivel,
+                      String& resposta) {
+    for (const RotaRemota& r : ROTAS_REMOTAS) {
+        if (r.metodo != metodo || strcmp(r.caminho, caminho) != 0) continue;
+        if (nivel < r.nivel) {
+            resposta = r.nivel == REMOTO_CONFIGURAR
+                           ? "{\"ok\":false,\"mensagem\":\"Este controlador nao aceita mudar o cadastro pela internet\"}"
+                           : "{\"ok\":false,\"mensagem\":\"Este controlador nao aceita comandos pela internet\"}";
+            return 403;
+        }
+        PedidoRemoto p{corpo, n, 200, String()};
+        remotoAtual = &p;
+        r.tratar();
+        remotoAtual = nullptr;
+        resposta = p.resposta;
+        return p.codigo;
+    }
+    resposta = "{\"ok\":false,\"mensagem\":\"So na pagina local do controlador\"}";
+    return 404;
+}
 const char* marcaFirmware() { return MARCA_FIRMWARE; }
 
 void iniciarWeb(Sistema& s) {
@@ -762,6 +840,8 @@ void iniciarWeb(Sistema& s) {
     dns.start(53, "*", WiFi.softAPIP());
 
     servidor.on("/", HTTP_GET, paginaPrincipal);
+    // a página é a mesma da ponte e do acesso pela internet; aqui ela fala direto com a API
+    servidor.on("/modo.js", HTTP_GET, [] { servidor.send(200, "application/javascript", "window.SIIR_MODO='local';"); });
     servidor.on("/api/estado", HTTP_GET, apiEstado);
     servidor.on("/api/fila", HTTP_GET, apiFila);
     servidor.on("/api/setores", HTTP_GET, apiSetores);
@@ -779,6 +859,8 @@ void iniciarWeb(Sistema& s) {
     servidor.on("/update", HTTP_POST, atualizacaoFim, atualizacaoDados);
     servidor.on("/api/firmware", HTTP_GET, apiFirmware);
     servidor.on("/api/firmware/voltar", HTTP_POST, apiVoltarVersao);
+    servidor.on("/api/lora", HTTP_GET, apiLoraLer);
+    servidor.on("/api/lora", HTTP_POST, apiLoraSalvar);
     servidor.onNotFound(naoEncontrado);
     servidor.begin();
 }

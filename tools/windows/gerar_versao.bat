@@ -12,8 +12,8 @@ if not exist "%PY%" set "PY=python"
 if not exist tools\windows\saida mkdir tools\windows\saida
 set "S=tools\windows\saida"
 
-echo [1/2] Compilando as duas placas (campo e bancada)...
-"%PIO%" run -e campo -e esp32dev > "%S%\versao_compilar.txt" 2>&1
+echo [1/2] Compilando campo, bancada e ponte...
+"%PIO%" run -e campo -e esp32dev -e ponte > "%S%\versao_compilar.txt" 2>&1
 >"%S%\versao_compilar.codigo" echo %ERRORLEVEL%
 
 echo [2/2] Conferindo e montando o pacote...

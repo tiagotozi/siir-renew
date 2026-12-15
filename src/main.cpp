@@ -15,6 +15,7 @@
 #include "placa.h"
 #include "registro_arquivos.h"
 #include "relogio.h"
+#include "remoto.h"
 #include "web.h"
 
 using namespace siir;
@@ -81,6 +82,7 @@ void setup() {
     painel.iniciar();
     iniciarWatchdog();
     Serial.printf("Wi-Fi: %s (senha %s) -> http://192.168.4.1\n", nomeRedeWifi(), senhaRedeWifi());
+    iniciarRemoto(sistema);  // rádio LoRa até a ponte (se ligado na página)
 }
 
 void loop() {
@@ -95,6 +97,7 @@ void loop() {
         controlador.tick(relogio.agora(), relogio.valido());
     }
     painel.atualizar();
+    atenderRemoto();
 
     if (!firmwareConfirmado && millis() > CONFIRMAR_FIRMWARE_MS && hw.saidasOk()) {
         esp_ota_mark_app_valid_cancel_rollback();

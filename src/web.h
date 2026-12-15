@@ -24,5 +24,9 @@ const char* senhaRedeWifi();
 const char* versaoFirmware();
 // "SIIR-FW|<placa>|<versão>|": identificação gravada no .bin (src/versao.h)
 const char* marcaFirmware();
+// Atende um pedido da API vindo do rádio (ponte LoRa). Devolve o código HTTP e o JSON da
+// resposta; recusa o que exige nível de acesso maior que `nivel` ou que é só da página local.
+int executarApiRemota(char metodo, const char* caminho, const char* corpo, size_t n, uint8_t nivel,
+                      String& resposta);
 // Volta nome e senha da rede para os de fábrica e reinicia (botão TELA segurado 10 s).
 void restaurarWifiFabrica();

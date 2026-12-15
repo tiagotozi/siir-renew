@@ -4,11 +4,13 @@
 
 #include "placa.h"
 
-#define SIIR_VERSAO "0.5.0"
+#define SIIR_VERSAO "0.6.0"
 
 // Tipo de placa gravado no firmware: a atualização recusa arquivo de outra placa (outros
 // pinos e outra lógica de saídas: um firmware trocado poderia ligar a saída errada).
-#if PLACA_PROPRIA
+#if defined(SIIR_PONTE) && SIIR_PONTE
+#define SIIR_PLACA "ponte"
+#elif PLACA_PROPRIA
 #define SIIR_PLACA "campo"
 #else
 #define SIIR_PLACA "bancada"
