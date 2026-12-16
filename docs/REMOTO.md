@@ -58,7 +58,8 @@ da ponte mostrar "Módulo com problema", tire a ponte da tomada por 10 s.
 
 **Opção B: placa CPU do SIIR.** A mesma placa do controlador, sem placa de relés e sem os
 bornes de campo, com o módulo no J13 como no controlador (seção 3). Tem a chave de alimentação
-do rádio, as proteções e a USB-C. Alimente pelos 24 V (J1) ou só pela USB-C.
+do rádio, as proteções e a USB-C. Alimente pelos 24 V (J1): o rádio usa o 5 V da fonte da placa,
+e só com a USB-C ele fica desligado (a USB-C alimenta só a lógica, para gravar).
 
 **Gravar a ponte.** Pelo cabo USB, com o pacote da versão: `atualizar_usb.bat ponte`. No fim, o
 script reinicia a ponte e mostra o nome e a senha do Wi-Fi dela (`SIIR-Ponte-XXXX`). **Anote os
@@ -107,7 +108,7 @@ a antena pequena pode ficar no próprio módulo.
   autofusão nos conectores que ficam do lado de fora.
 - **Teste de alcance.** Com a ponte ligada, a página de cada controlador mostra em Configuração
   → Rádio LoRa o tempo do último contato e os quadros enviados e recebidos. A página da ponte
-  mostra o mesmo de cada controlador.
+  mostra, para cada controlador, o último contato e os pedidos que ficaram sem resposta.
 
 ## 5. Configurar, passo a passo
 

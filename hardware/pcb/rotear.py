@@ -165,11 +165,12 @@ class Roteador:
         lib().distancia(tmp, np.zeros(self.N, np.int8), self.nx, self.ny, 0, 0, self.dist_pad)
 
     def bloquear(self, camada, x0, y0, x1, y1, manter_pads=True):
-        """Área proibida para trilhas numa camada (ex.: embaixo do módulo ESP32)."""
+        """Área proibida para trilhas numa camada (ex.: embaixo do módulo ESP32). Marca -2 (a borda
+        é -1): trilha não passa, mas o plano de GND preenche ali, como o KiCad faz."""
         i0, i1, j0, j1 = self._janela(x0, y0, x1, y1)
         o = self.occ[CAMADAS.index(camada)].reshape(self.ny, self.nx)
         sub = o[j0:j1 + 1, i0:i1 + 1]
-        sub[sub == 0] = -1
+        sub[sub == 0] = -2
 
     def via_fixa(self, rede, x, y):
         """Via já desenhada (ex.: cruzamento do D+ da USB-C)."""
@@ -572,7 +573,9 @@ def ligar_plano(R, rede, area, folga_zona=0.3, w=0.4, extra=(), log=True):
         zero = np.zeros(R.N, np.int8)
         for L in range(2):
             d = np.zeros(R.N, np.float32)
-            lib().distancia(R.occ[L], zero, R.nx, R.ny, nid, 0, d)
+            # área só sem trilha (-2, ex.: embaixo do ESP32) recebe o plano, como no KiCad
+            occ_plano = np.ascontiguousarray(np.where(R.occ[L] == -2, 0, R.occ[L]).astype(np.int32))
+            lib().distancia(occ_plano, zero, R.nx, R.ny, nid, 0, d)
             pour = (d >= folga_zona / g + 1.45) & area[L]
             for ids, f in ids_extra:
                 tmp = np.isin(R.occ[L], ids).astype(np.int32)

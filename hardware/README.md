@@ -7,7 +7,7 @@ erro se alguma for violada.
 
 | Pasta | Placa | Componentes |
 | --- | --- | --- |
-| `placa_cpu/` | ESP32 com antena externa, fontes 24 → 5 → 3,3 V, watchdog das saídas, relógio, FRAM, RS485, 4–20 mA com limitador, TC, 1-Wire, 3 entradas isoladas, painel com I2C próprio, USB-C para gravar e recuperar o firmware | 171 |
+| `placa_cpu/` | ESP32 com antena externa, fontes 24 → 5 → 3,3 V, watchdog das saídas, relógio, FRAM, RS485, 4–20 mA com limitador, TC, 1-Wire, 3 entradas isoladas, painel com I2C próprio, USB-C para gravar e recuperar o firmware, conector do rádio LoRaMESH com chave de alimentação | 182 |
 | `placa_reles/` | MCP23017 (I2C) com reset pelo watchdog, 2 × ULN2803, 16 relés 24 V com LED, bornes plugáveis COM/NA, varistor opcional | 109 |
 
 (Contagem do gerador, com pontos de teste e fiduciais.)
@@ -44,12 +44,35 @@ Falhas da primeira versão e o que mudou:
 | 13 | RS485 e sensor sem TVS na alimentação | Surto pelo cabo do abrigo | TVS no +24 V do sensor |
 | 14 | Saídas de relé comandando bobina de 220 V sem supressor | Arco gasta o contato e gera ruído | Supressor RC nos contatores (quadro) e varistor opcional em cada saída (RV1..RV16) |
 
+### Rádio LoRa (v2.1)
+
+Para o acesso remoto ([docs/REMOTO.md](../docs/REMOTO.md)), a placa CPU ganhou o **J13**: um
+JST XH de 4 vias para o cabo do módulo Radioenge LoRaMESH, que fica solto na caixa.
+
+- **Pinos:** os três botões da porta passaram a usar uma entrada analógica só (IO36), por uma
+  escada de resistores no borne: PARAR 1 kΩ, PULAR 3,3 kΩ e TELA 8,2 kΩ até o IO36, com
+  pull-up de 10 kΩ e 100 nF. Solto lê ~3,3 V, TELA ~1,5 V, PULAR ~0,8 V e PARAR ~0,3 V; dois
+  apertados juntos leem como o de menor tensão (PARAR ganha). Isso liberou o IO25 (TX do rádio),
+  o IO26 (liga o rádio) e o IO14. O RX do rádio usa o IO39, que só é entrada. O IO12 continua
+  sem uso (pino de partida).
+- **Alimentação chaveada:** o módulo não tem pino de reset. O IO26 liga um 2N7002 (Q9), que liga
+  um AO3401A (Q8) entre o +5V da fonte e o módulo (com a placa só na USB-C, o rádio fica
+  desligado). Com o ESP32 em reset, o R64 mantém o módulo desligado.
+  O C36 faz a partida suave, para o módulo não derrubar o 3,3 V ao ligar. O firmware desliga e
+  religa o módulo se ele parar de responder.
+- **Proteções:** PTC de 500 mA (F9), TVS de 5 V (D39) e 10 µF no 5 V do cabo; SRV05-4 (U19) e
+  1 kΩ em série nos dois fios de dados. Com o módulo desligado, o firmware deixa o TX em 0 V e
+  o R61 limita o que passaria pela serial.
+- **Lugar na placa:** o J13 e a chave ficam onde era a bateria do relógio, à esquerda do relógio
+  e da FRAM. A bateria (BT1) foi para o canto de baixo, à esquerda. Embaixo do ESP32 ficou tudo
+  como na v2, para as entradas isoladas continuarem descendo pela direita do relógio.
+
 ## Regras conferidas pelo gerador
 
 O script para com erro se alguma destas regras for quebrada:
 
-1. Todo fio que sai da placa (bornes de campo, porta, cabo dos relés, gravação e USB-C: J1 a
-   J12) tem TVS ou proteção ESD em cada fio que não é terra.
+1. Todo fio que sai da placa (bornes de campo, porta, cabo dos relés, gravação, USB-C e rádio:
+   J1 a J13) tem TVS ou proteção ESD em cada fio que não é terra.
 2. Nenhum borne recebe 3V3, 5V ou 24V direto: sempre passa por PTC ou resistor.
 3. IO12 do ESP32 não é usado: com pull-up, o módulo não dá boot. IO2 não tem pull-up, para não
    atrapalhar a gravação pela serial.
@@ -96,7 +119,8 @@ com os TVS logo atrás. Na borda de cima ficam:
 
 - o display e os botões da porta (J9, só 3,3 V);
 - os sinaleiros (J11, 24 V), em outro borne;
-- o ESP32, com o U.FL para fora;
+- o ESP32, com o U.FL para fora (o conector do rádio, J13, fica abaixo e à esquerda dele, com a
+  chave de alimentação e as proteções em volta);
 - a USB-C de gravação (J12), rente à borda, com os botões RESET e BOOT ao lado. O conversor
   CH340C e o reset automático ficam logo abaixo, entre a USB e o ESP32. Como gravar e
   recuperar: [docs/ATUALIZACAO.md](../docs/ATUALIZACAO.md).
@@ -122,7 +146,8 @@ o COM e a bobina de ~3,6 mm para mais de 6 mm.
 | Entrada 24 V (J1) | Surto, fonte invertida, fonte errada | F1 (PTC 2 A) → D30 (TVS bidirecional 33 V, grampeia surto positivo e negativo; com 36 V ou mais conduz e o F1 desarma) → D1 (Schottky 100 V, bloqueia inversão) → D2 (TVS 30 V) + C1 + C33. LM2596HVS (60 V) e diodo de roda livre de 100 V |
 | 3,3 V | Oscilação do regulador | LDL1117S33R, estável com capacitor cerâmico |
 | Bornes de campo (J3..J8) | Surto no cabo, curto, fio trocado | TVS em cada fio, PTC em cada alimentação, limitador de 27 mA no 4–20 mA, entradas isoladas |
-| Porta: display e botões (J9) | Descarga na mão do operador | Só 3,3 V no borne (24 V nunca chega ao ESP32 por fio trocado); SRV05-4 no borne, 100 Ω em série no I2C e 1 kΩ nos botões |
+| Porta: display e botões (J9) | Descarga na mão do operador | Só 3,3 V no borne (24 V nunca chega ao ESP32 por fio trocado); SRV05-4 no borne, 100 Ω em série no I2C; os botões chegam ao ESP32 pela escada de resistores (1 kΩ ou mais em série) com 100 nF |
+| Rádio LoRaMESH (J13) | Curto no cabo, descarga, módulo travado | Chave P-MOSFET comandada pelo ESP32 (religa o módulo), PTC de 500 mA, TVS de 5 V, SRV05-4 e 1 kΩ em série nos dados |
 | Porta: sinaleiros (J11) | Surto no fio do sinaleiro | Borne separado de 4 vias, TVS em cada fio, MOSFET de 60 V |
 | Cabo das placas de relés (J10) | Descarga e ruído do quadro | 47 Ω em série no I2C, SRV05-4, TVS no +24 V; na placa de relés, SRV05-4 no J1 |
 | Gravação (J2) | Descarga ao encostar o adaptador | SRV05-4 |

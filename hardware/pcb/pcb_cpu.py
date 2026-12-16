@@ -1,4 +1,7 @@
 """Posicionamento da placa CPU (140 x 110 mm)."""
+import json
+import os
+
 import gerar_kicad as G
 
 from placa import PlacaPCB
@@ -29,6 +32,16 @@ def montar():
     P.por("FID3", 4.5, H - 10.5)
     # ESP32 no alto, no meio: pinos para os dois lados; U.FL para cima
     P.por_caixa("U3", 78.0, 1.0, 0)
+    # faixa livre embaixo dos pinos de baixo GND/IO13/NC (o IO13 do 1-Wire sai por ali)
+    P.bloqueios.append((78.0, 21.2, 86.6, 23.8))
+    # Embaixo do ESP32, tudo como na placa v2, que roteou sem disputa: as entradas isoladas
+    # descem na diagonal da esquerda do ESP32 até os optoacopladores, à direita do relógio.
+    for ref, x, y, rot in (("C5", 77.55, 31.0, 180), ("C6", 77.4, 28.0, 90), ("R2", 86.7, 26.0, 90),
+                           ("R3", 91.4, 25.0, 90), ("C7", 99.0, 21.85, 270), ("U4", 85.8, 34.75, 0),
+                           ("C8", 78.45, 36.7, 270), ("U5", 83.45, 44.25, 90), ("C9", 78.55, 40.7, 90),
+                           ("R4", 76.35, 40.65, 90), ("R5", 87.35, 42.15, 90), ("TP5", 94.55, 30.25, 0),
+                           ("TP6", 97.5, 29.55, 0)):
+        P.por(ref, x, y, rot)
     P.por_caixa("SW1", 99.5, 1.5, 0)
     P.por_caixa("SW2", 110.5, 1.5, 0)
     # USB-C de gravação na borda de cima (boca para fora); a saída dos pinos é desenhada à mão
@@ -41,8 +54,8 @@ def montar():
     # placas de relés e gravação na borda direita
     P.por_caixa("J10", W - 7.1, 24.0, 90)
     P.por_caixa("J2", W - 4.0, 52.0, 0)
-    # bateria do relógio no meio
-    P.por_caixa("BT1", 50.0, 34.0, 0)
+    # bateria do relógio embaixo, à esquerda (o meio ficou para o rádio, perto do ESP32)
+    P.por_caixa("BT1", 28.5, 75.3, 0)
     # fonte: regulador e indutor
     P.por_caixa("U1", 3.0, 30.0, 0)
     P.por_caixa("L1", 22.5, 28.5, 0)
@@ -56,7 +69,7 @@ def montar():
         P.furos_borda.append((x - 1.6, Y_BARREIRA - 0.6, x + 2.54 + 1.6, Y_BARREIRA + 0.6))
 
     # CIs de passo fino: espaço livre em volta para as trilhas saírem dos pinos do meio
-    for ref in ("U13", "U14", "U15", "U16", "U12", "U17"):
+    for ref in ("U13", "U14", "U15", "U16", "U12", "U17", "U19"):
         P.margem[ref] = 1.2
     P.margem["U18"] = 0.8
     # ------------------------------------------------------------ regiões dos demais
@@ -71,7 +84,6 @@ def montar():
     P.regiao(["R44", "R45", "R15", "D9", "D23", "D24"], 48, 62, 67, 94.0)
     P.regiao(["R42", "Q1", "Q2", "R43", "D21", "R9", "D6", "R10", "C11", "D7",
               "D22", "R11", "R12", "C12", "R13", "R14", "C13", "D8"], 66, 58, X_BARREIRA - 1.2, 94.0)
-    P.regiao(["U4", "C8", "U5", "C9", "R4", "R5", "TP5", "TP6"], 75, 22, 104, 58)
     P.regiao(["U12", "C30", "R40", "R41", "TP7", "TP8"], 104, 20, 132.5, 50)
     # proteções coladas nos conectores (o surto/ESD é desviado antes de entrar na placa)
     P.regiao(["U14", "R47", "R48", "D31"], 123.0, 18, 132.6, 50)
@@ -80,19 +92,22 @@ def montar():
     P.regiao(["U16"], 12, 17.2, 24, 25)
     P.regiao(["D32", "F7"], 42, 17.2, 56, 31)
     P.regiao(["D33", "D34", "D35", "D36"], 54.5, 15.0, 78, 30)
-    P.regiao(["C5", "C6", "R2", "C7", "R3"], 66, 13, 100, 32)
-    P.regiao(["R22", "R23", "R24", "R25", "R26", "R27", "R28", "R29", "C17", "C18", "C19",
+    P.regiao(["R22", "R23", "R24", "R25", "R26", "R27", "C17",
               "R30", "R31", "R32", "R33", "R34", "R35", "Q3", "Q4", "Q5"], 1, 17.2, 66, 36)
+    # rádio LoRaMESH: conector do cabo do módulo e a chave da alimentação, onde era a bateria,
+    # à esquerda do relógio (as entradas isoladas descem pela direita do relógio)
+    P.por_caixa("J13", 52.0, 34.5, 0)
+    P.regiao(["U19", "R61", "R62", "R63", "Q8", "Q9", "R64", "R65", "R66", "R67", "C36", "C37",
+              "F9", "D39"], 50.0, 34.0, 74.0, 56.0)
     # lado lógico da isolação (acima da barreira)
     P.regiao(["C31", "R17", "R19", "R21", "C14", "C15", "C16"], 100, 50, 139.4, Y_BARREIRA - 1.3)
     # lado do campo (abaixo da barreira)
     P.regiao(["C32", "R46", "D25", "R16", "R18", "R20", "D10", "D11", "D12", "D13", "D14", "D15"],
              X_BARREIRA + 1.2, Y_BARREIRA + 1.2, 139.4, 94.0)
 
-    ordem = ["R53", "R54", "F8", "C34", "D38", "C35", "R55", "Q6", "R56", "Q7", "R57",
+    ordem = ["U19", "D39", "F9", "Q8", "Q9", "C36", "C37", "R61", "R62", "R63", "R64", "R65", "R66", "R67",
+             "R53", "R54", "F8", "C34", "D38", "C35", "R55", "Q6", "R56", "Q7", "R57",
              "F1", "D30", "D1", "D2", "C1", "D3", "C2", "C33", "D37", "U2", "C3", "C4", "R1", "D4",
-             "C5", "C6", "R2", "C7", "R3",
-             "U4", "C8", "U5", "C9", "R4", "R5",
              "U12", "C30", "R40", "R41", "U14", "R47", "R48", "D31", "U13",
              "U6", "C10", "R52", "R6", "R7", "R8", "JP1", "D5", "D20",
              "R42", "Q1", "Q2", "R43", "D21", "R9", "D6", "R10", "C11", "D7",
@@ -102,9 +117,16 @@ def montar():
              "R17", "R19", "R21", "C14", "C15", "C16",
              "D32", "F7", "U15", "U16", "R50", "R51", "D33", "D34", "D35", "D36",
              "Q3", "Q4", "Q5", "R30", "R31", "R32", "R33", "R34", "R35",
-             "R24", "R25", "R26", "R27", "R28", "R29", "C17", "C18", "C19", "R22", "R23",
-             "F2", "F3", "F4", "F5", "F6", "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8"]
-    P.auto(ordem)
+             "R24", "R25", "R26", "R27", "C17", "R22", "R23",
+             "F2", "F3", "F4", "F5", "F6", "TP1", "TP2", "TP3", "TP4", "TP7", "TP8"]
+    # O que não mudou desde a placa v2 (roteada e conferida no KiCad 10) fica onde estava; o
+    # posicionador automático só decide as peças novas (rádio). As colocadas acima mandam.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "posicoes_v2.json"), encoding="utf-8") as f:
+        v2 = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+    for ref, (x, y, rot) in v2.items():
+        if ref in P.inst and not P.inst[ref].colocado:
+            P.por(ref, x, y, rot)
+    P.auto([r for r in ordem if not P.inst[r].colocado])
     _rotulos(P)
     return P
 
@@ -114,10 +136,11 @@ ROTULOS = {
     "J4": ["TC", "TC"], "J7": ["+24i", "CHUVA"], "J8": ["+24i", "CONT", "EMERG"],
     "J9": ["3V3", "0V", "SDA", "SCL", "PARAR", "PULAR", "TELA", "0V"],
     "J11": ["+24V", "VERDE", "AZUL", "VERM"],
+    "J13": ["VCC", "0V", "RX1", "TX1"],
 }
 NOMES = {"J1": "24 Vcc", "J5": "RS485 clima", "J6": "DS18B20", "J3": "pressao", "J4": "corrente",
          "J7": "pluviometro", "J8": "contator/emerg.", "J9": "display e botoes (3,3 V)",
-         "J11": "sinaleiros 24 V"}
+         "J11": "sinaleiros 24 V", "J13": "radio LoRaMESH"}
 
 
 def _rotulos(P):
@@ -202,7 +225,7 @@ LARGURAS = {
     "/LIM_E": 0.5, "/+24V_DCDC": 0.5, "/+24V_ISO": 0.5, "/0V_ISO": 0.5, "/+24V_PAINEL": 0.6,
     "/+3V3_PAINEL": 0.5, "/AI_LOOP": 0.4, "/TC_A": 0.4, "/TC_BIAS": 0.4, "/+3V3_1W": 0.4,
     "/SIN_VERDE_K": 0.5, "/SIN_AZUL_K": 0.5, "/SIN_VERM_K": 0.5, "/VBAT": 0.4,
-    "/VBUS": 0.5, "/VBUS_F": 0.5, "/+5V_LDO": 0.8,
+    "/VBUS": 0.5, "/VBUS_F": 0.5, "/+5V_LDO": 0.8, "/RADIO_5V_SW": 0.5, "/+5V_RADIO": 0.5,
 }
 
 
@@ -236,6 +259,11 @@ def rotear(P, log=True):
             R.cobre_fixo(t["rede"], t["camada"], t["x0"], t["y0"], t["x1"], t["y1"], t["w"])
         for x, y, rede in vias_fixas:
             R.via_fixa(rede, x, y)
+        # GND do miolo do ESP32 (pad central com vias térmicas) até a face de baixo, pela faixa sem
+        # pinos do alto do módulo: sem isso, trilhas em volta podem ilhar o pad central
+        u3 = P.inst["U3"]
+        for dx in (-5.75, 0.25, 6.25):
+            R.via_fixa("/GND", u3.x + dx, u3.y - 9.15)
         _proibir(P, R)
         n = R.fanout_gnd()
         if log:

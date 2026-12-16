@@ -21,12 +21,14 @@ import uuid as _uuid
 AQUI = os.path.dirname(os.path.abspath(__file__))
 G = 2.54  # grade
 
-_contador = [0]
+# Identificadores estáveis: contados por placa, para uma peça nova na CPU não trocar todos os
+# identificadores do esquemático da placa de relés.
+_contador = {"placa": "", "n": 0}
 
 
 def uid():
-    _contador[0] += 1
-    return str(_uuid.uuid5(_uuid.NAMESPACE_URL, f"siir-renew/{_contador[0]}"))
+    _contador["n"] += 1
+    return str(_uuid.uuid5(_uuid.NAMESPACE_URL, f"siir-renew/{_contador['placa']}/{_contador['n']}"))
 
 
 def q(s):
@@ -143,6 +145,7 @@ SIMB = {
     "PNP_SOT223": Simbolo("BCP53", [("1", "B")], [("3", "E"), ("2", "C")], 10.16, "Q"),
     "PNP_SOT23": Simbolo("BC857", [("1", "B")], [("2", "E"), ("3", "C")], 10.16, "Q"),
     "NMOS": Simbolo("NMOS", [("1", "G")], [("3", "D"), ("2", "S")], 10.16, "Q"),
+    "PMOS": Simbolo("PMOS", [("1", "G")], [("3", "D"), ("2", "S")], 10.16, "Q"),
     "SRV05": Simbolo("SRV05-4", [("1", "IO1"), ("3", "IO2"), ("4", "IO3"), ("6", "IO4")],
                      [("5", "VCC"), ("2", "GND")], 12.7, "U"),
     "TP": Simbolo("PONTO_TESTE", [("1", "~")], [], 5.08, "TP", nomes_pinos=False),
@@ -202,7 +205,8 @@ FP = {
     "ESP32UE": "RF_Module:ESP32-WROOM-32UE", "SOT23_5": "Package_TO_SOT_SMD:SOT-23-5",
     "SOT223": "Package_TO_SOT_SMD:SOT-223-3_TabPin2", "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "DCDC": "Converter_DCDC:Converter_DCDC_Murata_MEE1SxxxxSC_THT",
-    "XH8": "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical", "MOV": "Varistor:RV_Disc_D7mm_W4.2mm_P5mm",
+    "XH8": "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical",
+    "XH4": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "MOV": "Varistor:RV_Disc_D7mm_W4.2mm_P5mm",
     "SMC": "Diode_SMD:D_SMC", "SOT23_6": "Package_TO_SOT_SMD:SOT-23-6",
     "USBC": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "SOIC16N": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "TP": "TestPoint:TestPoint_Pad_D1.5mm", "FID": "Fiducial:Fiducial_1mm_Mask2mm",
@@ -261,6 +265,7 @@ class Placa:
     # --------------------------------------------------------------- saída
     def gerar(self, pasta):
         os.makedirs(pasta, exist_ok=True)
+        _contador["placa"], _contador["n"] = os.path.basename(os.path.normpath(pasta)), 0
         raiz = uid()
         itens = []
         # posicionamento: um bloco por coluna, partes empilhadas
@@ -429,10 +434,10 @@ def placa_cpu():
         "2": V3, "3": "EN", "25": "BOOT", "35": "U0TXD", "34": "U0RXD", "33": "SDA", "36": "SCL",
         "27": "RS485_RO", "28": "RS485_DI", "26": "RS485_DE", "16": "ONEWIRE", "12": "IN_CHUVA",
         "1": GND, "15": GND, "38": GND, "39": GND,
-        "6": "PRESSAO_ADC", "7": "CORRENTE_ADC", "8": "IN_CONT", "9": "IN_EMERG", "10": "BTN_PARAR",
-        "11": "BTN_PULAR", "13": "BTN_TELA", "30": "LED_VERDE", "31": "LED_AZUL", "37": "LED_VERM",
+        "6": "PRESSAO_ADC", "7": "CORRENTE_ADC", "8": "IN_CONT", "9": "IN_EMERG", "10": "RADIO_TX",
+        "11": "RADIO_LIGA", "13": None, "30": "LED_VERDE", "31": "LED_AZUL", "37": "LED_VERM",
         "24": "WDI", "29": "SDA_P", "23": "SCL_P",
-        "4": None, "5": None, "14": None,
+        "4": "BTN_ADC", "5": "RADIO_RX", "14": None,
         "17": None, "18": None, "19": None, "20": None, "21": None, "22": None, "32": None},
         "Modulo ESP32 4 MB com conector U.FL: antena externa por cabo pigtail U.FL-RP-SMA, "
         "parafusada FORA da caixa (pinos iguais a src/placa.h)")
@@ -478,6 +483,29 @@ def placa_cpu():
     P.add("Q7", "NPN", "MMBT3904", "SOT23", {"1": "Q7_B", "2": "CH_DTR", "3": "BOOT"},
           "Modo de gravacao automatico (DTR=0, RTS=1 -> IO0 baixo)")
     P.add("R57", "R", "10k", "R", {"1": "CH_RTS", "2": "Q7_B"}, "")
+
+    P.bloco("RADIO LoRaMESH (J13): INTERNET PELA PONTE")
+    P.add("J13", conector(4), "RADIO", "XH4", {"1": "+5V_RADIO", "2": GND, "3": "RADIO_TX_C", "4": "RADIO_RX_C"},
+          "Cabo ate o modulo Radioenge LoRaMESH (homologado Anatel): 1 VCC (pinos 4 e 5 do modulo), 2 GND, "
+          "3 RX1 do modulo (pino 2), 4 TX1 do modulo (pino 3). Serial de comandos a 9600 bps")
+    P.add("R61", "R", "1k", "R", {"1": "RADIO_TX", "2": "RADIO_TX_C"}, "Serie: com o modulo desligado nao o alimenta pela serial")
+    P.add("R62", "R", "1k", "R", {"1": "RADIO_RX_C", "2": "RADIO_RX"}, "Serie da entrada (IO39, so entrada)")
+    P.add("R63", "R", "100k", "R", {"1": "RADIO_RX", "2": GND}, "Linha definida com o modulo desligado")
+    P.add("U19", "SRV05", "SRV05-4", "SOT23_6",
+          {"1": "RADIO_TX_C", "3": "RADIO_RX_C", "4": None, "6": None, "5": V3, "2": GND}, "ESD do cabo do radio")
+    P.add("Q8", "PMOS", "AO3401A", "SOT23", {"1": "RADIO_G", "2": V5, "3": "RADIO_5V_SW"},
+          "Liga a alimentacao do modulo: ele nao tem pino de reset, o firmware corta e religa se travar. "
+          "Vem do 5 V da fonte (com a placa so na USB-C o radio fica desligado)")
+    P.add("R64", "R", "100k", "R", {"1": V5, "2": "RADIO_G"}, "Modulo desligado com o ESP32 em reset")
+    P.add("C36", "C", "1uF", "C", {"1": V5, "2": "RADIO_G"},
+          "Partida suave: o modulo liga devagar e nao derruba o 3,3 V")
+    P.add("R65", "R", "10k", "R", {"1": "RADIO_G", "2": "RADIO_Q"}, "")
+    P.add("Q9", "NMOS", "2N7002", "SOT23", {"1": "RADIO_LIGA_G", "2": GND, "3": "RADIO_Q"}, "")
+    P.add("R66", "R", "1k", "R", {"1": "RADIO_LIGA", "2": "RADIO_LIGA_G"}, "")
+    P.add("R67", "R", "100k", "R", {"1": "RADIO_LIGA_G", "2": GND}, "")
+    P.add("F9", "F", "PTC 500mA", "PTC1206", {"1": "RADIO_5V_SW", "2": "+5V_RADIO"}, "Curto no cabo do radio")
+    P.add("C37", "C", "10uF", "C", {"1": "+5V_RADIO", "2": GND}, "")
+    P.add("D39", "D", "SMAJ5.0A", "SMA", {"1": "+5V_RADIO", "2": GND}, "TVS da alimentacao do radio")
 
     P.bloco("WATCHDOG DAS SAIDAS")
     P.add("U12", "TPS3823", "TPS3823-33DBV", "SOT23_5", {"5": V3, "3": V3, "4": "WDI", "1": "RST_WD", "2": GND},
@@ -602,10 +630,13 @@ def placa_cpu():
           "Protecao ESD do painel (descarga na mao do operador)")
     P.add("U16", "SRV05", "SRV05-4", "SOT23_6",
           {"1": "BTN_TELA_C", "3": None, "4": None, "6": None, "5": V3, "2": GND}, "Protecao ESD do botao TELA")
-    for i, b in enumerate(["BTN_PARAR", "BTN_PULAR", "BTN_TELA"]):
-        P.add(f"R{24 + i}", "R", "1k", "R", {"1": b + "_C", "2": b}, "Serie do botao")
-        P.add(f"R{27 + i}", "R", "22k", "R", {"1": V3, "2": b}, "Pull-up do botao")
-        P.add(f"C{17 + i}", "C", "100nF", "C", {"1": b, "2": GND}, "Filtro do botao")
+    # Os três botões numa escada de resistores, lidos num pino analógico só (IO36): solto 3,3 V,
+    # TELA ~1,5 V, PULAR ~0,8 V, PARAR ~0,3 V. Libera IO25, IO26 e IO14 (rádio LoRa).
+    for i, (b, r) in enumerate([("BTN_PARAR", "1k"), ("BTN_PULAR", "3k3"), ("BTN_TELA", "8k2")]):
+        P.add(f"R{24 + i}", "R", r, "R", {"1": b + "_C", "2": "BTN_ADC"},
+              "Escada dos botoes, 1% (a tensao de cada botao vem da divisao com o R27)")
+    P.add("R27", "R", "10k", "R", {"1": V3, "2": "BTN_ADC"}, "Pull-up da escada dos botoes, 1%")
+    P.add("C17", "C", "100nF", "C", {"1": "BTN_ADC", "2": GND}, "Filtro da escada dos botoes")
     for i, (led, sin) in enumerate([("LED_VERDE", "SIN_VERDE_K"), ("LED_AZUL", "SIN_AZUL_K"), ("LED_VERM", "SIN_VERM_K")]):
         P.add(f"R{30 + i}", "R", "100", "R", {"1": led, "2": f"G_{led}"}, "")
         P.add(f"R{33 + i}", "R", "100k", "R", {"1": f"G_{led}", "2": GND}, "Sinaleiro apagado com o ESP32 em reset")
@@ -708,7 +739,7 @@ def regras_cpu(P):
         return False
 
     # 1. todo fio que sai da placa (campo, porta, cabo dos reles, gravacao) passa por TVS ou protecao ESD
-    for j in ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "J12"]:
+    for j in ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "J12", "J13"]:
         for pino, rede in partes[j]["lig"].items():
             # CC1/CC2 da USB-C: so um resistor de 5,1 k ao GND, que absorve a descarga
             if rede in ("GND", "0V_ISO", "USB_CC1", "USB_CC2") or rede is None:

@@ -114,7 +114,7 @@ def placa_cpu(reusar=False):
     zonas.append(dict(rede=aba.rede, camadas=["F.Cu"], pts=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)],
                       nome="dissipacao Q1", prioridade=1))
     K.escrever_placa(P, trilhas, vias, zonas, os.path.join(pasta, "placa_cpu.kicad_pcb"),
-                     "Controlador de irrigacao - placa CPU (ESP32)")
+                     "Controlador de irrigacao - placa CPU (ESP32)", rev="v2.1")
     classes = [K.classe("Default", 0.2, 0.25), K.classe("Potencia", 0.2, 1.2), K.classe("Isolado", 0.2, 0.5),
                K.classe("USB", 0.15, 0.2)]
     padroes = [(r, "Potencia") for r in ["/+24V_IN", "/+24V_F", "/+24V", "/SW_5V", "/+5V"]] + \
@@ -132,7 +132,7 @@ def placa_cpu(reusar=False):
 """
     _projeto(pasta, "placa_cpu", classes, padroes, REGRAS_FAB, dru)
     previa.desenhar(P, os.path.join(pasta, "previa_pcb.png"), trilhas=trilhas, vias=vias, ratsnest=False,
-                    titulo="placa CPU v2 (vermelho: cima, azul: baixo; GND em plano nas duas camadas)")
+                    titulo="placa CPU v2.1 (vermelho: cima, azul: baixo; GND em plano nas duas camadas)")
     print(f"  gravado: {len(trilhas)} trechos, {len(vias)} vias ({time.time() - t0:.0f} s)")
     return P, trilhas, vias, viol, part
 
