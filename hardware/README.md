@@ -193,13 +193,13 @@ A mesma conferência roda no GitHub a cada envio (job "Placas (KiCad 10)", com
 `tools/conferir_placas.py` na imagem oficial do KiCad), que também gera os Gerbers. Relatórios
 e arquivos de fabricação ficam nos "artifacts" da execução.
 
-Última conferência, no KiCad 10.0.9 (GitHub), já com a USB-C (a anterior, sem ela, foi no 10.0.8 do PC):
+Última conferência, no KiCad 10.0.9 (GitHub), com a placa CPU v2.1 (rádio no J13 e botões no IO36):
 
 - ERC sem nenhuma violação nas duas placas;
 - DRC sem erro, sem item desconectado e sem diferença com o esquemático, incluindo a regra de 5 mm
   de escoamento do 220 V;
-- sobram só avisos de serigrafia: texto sobre texto, texto sobre pad e o desenho do relé cortado
-  pelas fresas. A fábrica apara a serigrafia nesses pontos.
+- sobram só avisos de serigrafia: texto sobre texto, texto sobre pad, texto perto da borda e o
+  desenho do relé cortado pelas fresas. A fábrica apara a serigrafia nesses pontos.
 
 ### Gerar de novo
 
