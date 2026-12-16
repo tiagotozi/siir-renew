@@ -141,7 +141,8 @@ Serverless**, que tem cota grátis por mês. Ela dá para várias pontes ligadas
 
 1. Crie uma conta no EMQX Cloud e uma implantação (*deployment*) **Serverless**, deixando o
    limite de gasto (*spend limit*) em **0**: assim nunca há cobrança. Se a cota do mês acabar,
-   o servidor para até o mês seguinte.
+   o servidor para e **não volta sozinho** no mês seguinte: religue-o no painel do EMQX. O EMQX
+   manda um e-mail quando o uso chega a 75% da cota.
 2. Na tela da implantação (*Overview*), anote o **endereço** (termina em `emqxsl.com`). As
    portas são **8883** (MQTT com TLS, da ponte) e **8084** (WebSocket com TLS, do celular).
 3. Em **Access Control → Authentication**, crie **dois usuários**: um para a ponte e outro para
